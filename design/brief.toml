@@ -140,3 +140,4 @@ lazy_highlight = "during a search the other matches in the window get the lazy s
 indent_offset = "R code indents by 2 spaces as in the RStudio style of ESS and the tidyverse style; the ESS default style RRR uses 4 (ADR 0036)"
 electric_indent = "in R buffers RET reindents the old line, trims it and indents the new line, and } reindents its line, as electric-indent-mode; each electric edit is its own undo step for now (ADR 0036)"
 tab_outside_r = "TAB outside R buffers inserts spaces up to the next multiple of 2; Emacs uses indent-relative in text modes (ADR 0036)"
+project_files = "C-x p f lists the files below the nearest folder with pixi.toml or .git; hidden folders are skipped; .gitignore is not read yet; 20000 files at most; without a project the folder of the buffer is the root (ADR 0037)"

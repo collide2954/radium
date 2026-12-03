@@ -202,10 +202,10 @@ can point to an old match. The text does not change during a search.
 | Hole | Reason |
 | --- | --- |
 | Iced views and the window system | Verus cannot analyze the toolkit. |
-| `radium-ui` layout, key translation, string table and visits | The code is pure, but it is in the crate that uses Iced, and Verus does not check this crate. Tests check it. The layout can move to a proved crate later. |
+| `radium-ui` layout, key translation, string table, visits, search keys, pointer cells, goto-line and electric indentation | The code is pure, but it is in the crate that uses Iced, and Verus does not check this crate. Tests check it. The layout can move to a proved crate later. |
 | `radium-env` and rattler | Network, files and a large dependency tree. |
 | `radium-r-sys` and the kernel | The R frontend API and R itself are C code. |
-| Files and processes | Input and output. `radium-files` reads and writes files. Tests check it with a temporary folder and with files in memory. |
+| Files and processes | Input and output. `radium-files` reads and writes files. `radium-project` finds the project root and lists its files through the file system trait. Tests check both with a temporary folder and with files in memory. |
 | `xtask` | The project tools are not part of radium. Tests and the coverage gate check the library of `xtask`. |
 | `radium-mode` `piece` | The proof trusts the contract of one `str` slice. See `radium-mode`. |
 | `vstd` specifications of the standard library | The proofs trust the specifications of `vstd` for `Vec`, `String` and `str`. |
