@@ -72,3 +72,4 @@ the next number. A change to a decision gets a new record.
 | [0065](0065-mark-a-word.md) | Mark a word and a paragraph |
 | [0066](0066-change-the-case-of-the-region.md) | Change the case of the region |
 | [0067](0067-delete-duplicate-lines.md) | Delete duplicate lines |
+| [0068](0068-untabify-the-region.md) | Untabify the region |

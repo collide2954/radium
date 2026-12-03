@@ -57,6 +57,7 @@ mod sexp;
 mod sort;
 mod trailing;
 mod transpose;
+mod untabify;
 mod view;
 mod visits;
 mod whole_line;

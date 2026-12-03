@@ -4,10 +4,10 @@ use super::{
     App, Purpose, assign, blank_lines, buffers, case, comment, count, defun, describe, dired,
     duplicates, echo_of, fill, goto, indent, indent_region, insert_file, isearch, mark_paragraph,
     mark_word, position, project, prompt, quoted, read_only, region_case, replace, revert, scroll,
-    sexp, sort, trailing, transpose, visits, whole_line, zap,
+    sexp, sort, trailing, transpose, untabify, visits, whole_line, zap,
 };
 
-pub(super) const APP_COMMANDS: [&str; 58] = [
+pub(super) const APP_COMMANDS: [&str; 59] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -66,6 +66,7 @@ pub(super) const APP_COMMANDS: [&str; 58] = [
     region_case::CAPITALIZE_REGION,
     duplicates::DELETE_DUPLICATE_LINES,
     position::WHAT_LINE,
+    untabify::UNTABIFY,
 ];
 
 impl App {
@@ -116,6 +117,7 @@ impl App {
             count::COUNT_WORDS => self.count_words(),
             position::WHAT_CURSOR_POSITION => self.what_cursor_position(),
             position::WHAT_LINE => self.what_line(),
+            untabify::UNTABIFY => self.untabify(),
             defun::BEGINNING_OF_DEFUN => self.move_over_defun(false),
             defun::END_OF_DEFUN => self.move_over_defun(true),
             defun::MARK_DEFUN => self.mark_defun(),
