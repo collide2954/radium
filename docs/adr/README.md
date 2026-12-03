@@ -1,0 +1,28 @@
+# Decision records
+
+Each record gives one technical decision, its context and its consequences. The next record gets
+the next number. A change to a decision gets a new record.
+
+| Number | Decision |
+| --- | --- |
+| [0001](0001-record-the-decisions.md) | Record the decisions |
+| [0002](0002-pin-the-toolchain-to-verus.md) | Pin the Rust toolchain to Verus |
+| [0003](0003-prove-all-code-without-input-or-output.md) | Prove all code without input or output |
+| [0004](0004-gates-hooks-and-ci.md) | Use gates, hooks and CI to keep the rules |
+| [0005](0005-write-no-comments.md) | Write no comments in code |
+| [0006](0006-approve-each-dependency.md) | Approve each dependency |
+| [0007](0007-coverage-mutants-and-fuzzing.md) | Measure coverage, mutants and fuzzing |
+| [0008](0008-start-a-new-codebase.md) | Start a new codebase |
+| [0009](0009-run-r-in-an-own-kernel.md) | Run R in an own kernel process |
+| [0010](0010-analyze-r-in-a-query-crate.md) | Analyze R in an in-process query crate |
+| [0011](0011-parse-r-with-an-own-lossless-parser.md) | Parse R with an own lossless parser |
+| [0012](0012-manage-environments-with-rattler.md) | Manage environments with rattler in one crate |
+| [0013](0013-keep-pixi-compatibility.md) | Keep full pixi compatibility and take R only from pixi |
+| [0014](0014-draw-plots-through-an-own-device.md) | Draw plots through an own graphics device |
+| [0015](0015-follow-the-emacs-model.md) | Follow the Emacs model |
+| [0016](0016-keep-text-in-an-own-rope.md) | Keep text in an own Verus-proved rope |
+| [0017](0017-read-and-write-own-formats.md) | Read and write own formats without serde |
+| [0018](0018-build-the-interface-with-iced.md) | Build the user interface with Iced |
+| [0019](0019-configure-with-toml.md) | Configure with TOML now and choose an extension language later |
+| [0020](0020-write-own-r-tools.md) | Write our own R tools |
+| [0021](0021-native-installers-and-no-traffic.md) | Ship native installers and send nothing by default |
