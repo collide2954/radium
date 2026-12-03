@@ -7,11 +7,13 @@ use vstd::utf8::{encode_utf8, is_char_boundary, valid_utf8};
 
 #[cfg(verus_only)]
 use self::history::{
-    applies, history_holds, inserted_bytes, lemma_history_push, lemma_history_redo,
-    lemma_splice_valid, lemma_undo, redo_holds, removed_bytes, step_holds, text_holds,
+    applies, history_holds, inserted_bytes, lemma_history_push, lemma_history_redo, lemma_undo,
+    redo_holds, removed_bytes, step_holds, text_holds,
 };
 #[cfg(verus_only)]
 use crate::rope::spliced;
+#[cfg(verus_only)]
+use crate::splice::lemma_splice_valid;
 
 use self::history::State;
 use crate::rope::{EditError, Rope, byte_length};
