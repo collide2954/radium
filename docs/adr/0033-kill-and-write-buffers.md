@@ -10,7 +10,7 @@ buffer under a new name. The mouse wheel must scroll the window (ADR 0031).
 | `kill-buffer` | `C-x k` reads a buffer name with the prompt `Kill buffer: `; it asks before it kills a modified buffer that visits a file | <https://github.com/emacs-mirror/emacs/blob/master/src/buffer.c> |
 | `write-file` | `C-x C-w` reads a file name with the prompt `Write file: ` and then visits the new file name | <https://github.com/emacs-mirror/emacs/blob/master/lisp/files.el> |
 | Mouse wheel | `mouse-wheel-scroll-amount` is 1 line for each wheel event, with `mouse-wheel-progressive-speed` | <https://github.com/emacs-mirror/emacs/blob/master/lisp/mwheel.el> |
-| Iced wheel | `mouse_area::on_scroll` gives a `ScrollDelta` in lines or in pixels | <https://docs.rs/iced/0.14.0/iced/widget/struct.MouseArea.html> |
+| Iced wheel | the `on_scroll` handler of `mouse_area` gives a `ScrollDelta` in lines or in pixels | <https://docs.rs/iced/0.14.0/iced/widget/fn.mouse_area.html> |
 
 ## Decision
 
