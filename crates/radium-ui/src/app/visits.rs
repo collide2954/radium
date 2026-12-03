@@ -15,10 +15,10 @@ mod tests;
 pub const FIND_FILE: &str = "find-file";
 pub const SAVE_BUFFER: &str = "save-buffer";
 pub const SWITCH_TO_BUFFER: &str = "switch-to-buffer";
-const PARENT: &str = "../";
-const FOLDER_MARK: char = '/';
+pub(super) const PARENT: &str = "../";
+pub(super) const FOLDER_MARK: char = '/';
 
-fn shown(path: &Path) -> String {
+pub(super) fn shown(path: &Path) -> String {
     path.display().to_string()
 }
 
@@ -44,6 +44,11 @@ fn problem(error: &FileError, path: &Path, failing: Text) -> String {
 
 impl App {
     pub(super) fn default_directory(&self) -> PathBuf {
+        if self.current.mode == Mode::Directory
+            && let Some(directory) = &self.current.path
+        {
+            return directory.clone();
+        }
         self.current
             .path
             .as_deref()
@@ -108,7 +113,7 @@ impl App {
         self.current.saved = text;
     }
 
-    fn visit_file(&mut self, path: PathBuf) {
+    pub(super) fn visit_file(&mut self, path: PathBuf) {
         if self.current.path.as_ref() == Some(&path) {
             return;
         }
@@ -151,7 +156,7 @@ impl App {
             || self.others.iter().any(|visit| visit.buffer.name() == name)
     }
 
-    fn unique_name(&self, path: &Path) -> String {
+    pub(super) fn unique_name(&self, path: &Path) -> String {
         let base = path
             .file_name()
             .map_or_else(|| shown(path), |name| name.to_string_lossy().into_owned());

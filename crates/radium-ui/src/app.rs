@@ -24,6 +24,7 @@ use crate::tokens::{ACCENT, BACKGROUND, DANGER, TEXT, WARNING};
 
 mod buffers;
 mod chrome;
+mod dired;
 mod goto;
 mod indent;
 mod isearch;
@@ -37,7 +38,7 @@ mod visits;
 #[cfg(test)]
 mod tests;
 
-const APP_COMMANDS: [&str; 13] = [
+const APP_COMMANDS: [&str; 14] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -51,6 +52,7 @@ const APP_COMMANDS: [&str; 13] = [
     goto::GOTO_LINE,
     indent::INDENT,
     project::PROJECT_FIND_FILE,
+    dired::DIRED,
 ];
 
 #[derive(Debug, Clone)]
@@ -253,13 +255,15 @@ impl App {
             self.press_in_minibuffer(minibuffer, key);
         } else if let Some(search) = self.search.take() {
             self.press_in_search(search, key);
-        } else {
+        } else if !self.press_in_dired(key) {
             self.dispatch(key);
         }
         self.follow_point();
     }
 
     fn dispatch(&mut self, key: Key) {
+        self.dispatcher
+            .set_read_only(self.current.mode == Mode::Directory);
         let outcome =
             self.dispatcher
                 .press(key, &self.keymap, &mut self.current.buffer, &mut self.ring);
@@ -288,6 +292,7 @@ impl App {
             goto::GOTO_LINE => self.open_goto_line(),
             indent::INDENT => self.indent_for_tab(),
             project::PROJECT_FIND_FILE => self.open_project_file(),
+            dired::DIRED => self.open_dired(self.default_directory()),
             _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }

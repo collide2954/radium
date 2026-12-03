@@ -3,6 +3,7 @@ use radium_indent::indent::{OFFSET, indentation};
 use radium_mode::mode::Mode;
 
 use super::App;
+use crate::strings::{Text, english};
 
 #[cfg(test)]
 mod tests;
@@ -75,6 +76,10 @@ impl App {
     }
 
     pub(super) fn indent_for_tab(&mut self) {
+        if self.current.mode == Mode::Directory {
+            english(Text::ReadOnly).clone_into(&mut self.echo);
+            return;
+        }
         if self.current.mode == Mode::R {
             self.reindent(self.point_line());
             return;
