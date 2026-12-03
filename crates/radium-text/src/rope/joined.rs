@@ -166,4 +166,14 @@ pub proof fn lemma_split_inside(chunks: Seq<String>, index: int, inner: int)
     assert((before + piece + after).skip(before.len() + inner) =~= piece.skip(inner) + after);
 }
 
+pub proof fn lemma_prefix_within(chunks: Seq<String>, count: int)
+    requires
+        0 <= count <= chunks.len(),
+    ensures
+        joined(chunks.take(count)).len() <= joined(chunks).len(),
+{
+    assert(chunks =~= chunks.take(count) + chunks.skip(count));
+    lemma_joined_concat(chunks.take(count), chunks.skip(count));
+}
+
 }

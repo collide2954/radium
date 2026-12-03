@@ -16,6 +16,7 @@ use self::pieces::{byte_length, push_pieces};
 
 mod edit;
 mod joined;
+mod lines;
 mod pieces;
 
 #[cfg(test)]
@@ -135,6 +136,16 @@ impl Rope {
             result == chunk_bytes(self.chunks@[index as int]).len(),
     {
         byte_length(self.chunks[index].as_str())
+    }
+
+    #[allow(clippy::redundant_as_str, reason = "Verus specifies str::as_bytes, not String::as_bytes")]
+    fn chunk_slice(&self, index: usize) -> (result: &[u8])
+        requires
+            index < self.chunks@.len(),
+        ensures
+            result@ == chunk_bytes(self.chunks@[index as int]),
+    {
+        self.chunks[index].as_str().as_bytes()
     }
 
     fn locate(&self, offset: usize) -> (result: (usize, usize))
