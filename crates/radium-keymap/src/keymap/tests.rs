@@ -85,6 +85,7 @@ fn has_the_emacs_keys_by_default() {
         ("C-x C-w", "write-file"),
         ("M-g g", "goto-line"),
         ("M-g M-g", "goto-line"),
+        ("C-x p f", "project-find-file"),
     ] {
         assert_eq!(
             find(&keymap, keys),
