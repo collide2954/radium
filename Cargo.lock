@@ -66,6 +66,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "radium-completion"
+version = "0.1.0"
+dependencies = [
+ "vstd",
+]
+
+[[package]]
 name = "radium-face"
 version = "0.1.0"
 dependencies = [

@@ -49,6 +49,9 @@ Add a name here before you use a new concept.
 | self-insert | The command that inserts the typed character. It runs for a plain key with no binding. |
 | minibuffer | The one-line area at the bottom of the frame for prompts and completion. |
 | candidate | One possible answer in a completion list. |
+| pattern | The input of the user in the minibuffer, split at spaces into components. |
+| component | One space-separated part of a pattern. A candidate must contain each component. |
+| smart case | A component with an upper-case letter matches case-sensitively, other components do not. |
 | annotation | Short extra text after a candidate, for example a file size. |
 | preview | The effect of a candidate, shown before the user accepts it. |
 | completion popup | The list of candidates next to the point in a buffer. |

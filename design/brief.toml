@@ -112,3 +112,5 @@ self_insert = "a plain key without a binding inserts its character; a shifted le
 command_names = "commands use the Emacs names, for example forward-char and kill-line"
 yank_pop = "yank-pop works only directly after yank or yank-pop, as in Emacs"
 toml_version = "radium reads TOML 1.1.0, the newest version (ADR 0024)"
+completion_matcher = "the minibuffer matches literal components in any order with smart case, as the orderless defaults without regular expressions; case folding is only for ASCII letters (ADR 0025)"
+completion_order = "the filter keeps the order of the candidates; sorting by history, length and name as in vertico comes with the minibuffer"

@@ -35,3 +35,5 @@ All notable changes to radium are in this file. The format follows
 - `radium-toml`: highlighting faces for TOML, with table headings, keys, strings, numbers and
   the constants `true` and `false`.
 - `radium-face`: the faces and runs that all highlighters share.
+- `radium-completion`: the matcher for the minibuffer. It matches space-separated components in
+  any order with smart case, as orderless does. Verus proves that the filter is exact.

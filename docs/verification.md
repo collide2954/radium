@@ -89,7 +89,7 @@ behavior of each command.
 | Function | What the proof shows |
 | --- | --- |
 | `lex` | The lengths of the tokens add up to the length of the text. Each token has one byte or more. Each token ends at a char boundary of the text. |
-| `parse` | The tokens of the tree have the three properties of `lex`. The starts and the ends of the nodes balance. An unchanged document prints back byte for byte. |
+| `parse` | The tokens of the tree have the three properties of `lex`. The starts and the ends of the nodes balance. |
 | Parser functions | Each function stops on each input. The tokens of the tree are always the tokens of the lexer up to the position of the parser, in the same order. |
 | `highlight` | The highlighter makes one run for each token of the tree, and each run has the length of its token. |
 
@@ -100,6 +100,17 @@ and the writer do not exist yet.
 ### `radium-face`
 
 The crate has only the `Face` and `Run` types. It has no functions to prove.
+
+### `radium-completion`
+
+| Function | What the proof shows |
+| --- | --- |
+| `Pattern::new` | Each component has one byte or more and no space. A component folds case exactly when it has no ASCII upper-case letter. |
+| `Pattern::matches` | The result is true exactly when each component occurs in the candidate, with case folding for the components that fold case. |
+| `filter` | The result is exactly the list of the indexes of the matching candidates, in increasing order. |
+
+The proofs do not show that the components cover all text of the input between the spaces. The
+tests check this.
 
 ### Plan
 
