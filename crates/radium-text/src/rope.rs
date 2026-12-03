@@ -12,7 +12,8 @@ use self::joined::{
 #[cfg(verus_only)]
 use self::pieces::chunks_fit;
 
-use self::pieces::{byte_length, push_pieces};
+pub(crate) use self::pieces::byte_length;
+use self::pieces::push_pieces;
 
 mod edit;
 mod joined;
@@ -60,6 +61,13 @@ impl Rope {
 
     pub closed spec fn spec_bytes(&self) -> Seq<u8> {
         joined(self.chunks@)
+    }
+
+    pub proof fn lemma_fits(tracked &self)
+        ensures
+            self.spec_bytes().len() <= usize::MAX,
+    {
+        use_type_invariant(self);
     }
 
     #[must_use]
