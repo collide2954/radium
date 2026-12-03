@@ -21,7 +21,7 @@ fn splits_runs_into_lines() {
         "ab\ncd",
         &[run(Face::Keyword, 3), run(Face::String, 2)],
         5,
-        Shades::default(),
+        &Shades::default(),
     );
     assert_eq!(
         lines,
@@ -37,7 +37,7 @@ fn splits_runs_into_lines() {
 
 #[test]
 fn marks_the_character_at_the_point() {
-    let lines = layout("xéz", &[run(Face::Default, 4)], 1, Shades::default());
+    let lines = layout("xéz", &[run(Face::Default, 4)], 1, &Shades::default());
     assert_eq!(
         lines,
         [vec![
@@ -58,7 +58,7 @@ fn shows_the_point_at_a_line_end() {
             run(Face::Number, 1),
         ],
         1,
-        Shades::default(),
+        &Shades::default(),
     );
     assert_eq!(
         lines,
@@ -75,14 +75,14 @@ fn shows_the_point_at_a_line_end() {
 #[test]
 fn keeps_empty_lines_and_empty_text() {
     assert_eq!(
-        layout("", &[], 0, Shades::default()),
+        layout("", &[], 0, &Shades::default()),
         [vec![piece(" ", Face::Default, true)]]
     );
     let lines = layout(
         "\n\n",
         &[run(Face::Default, 1), run(Face::Default, 1)],
         1,
-        Shades::default(),
+        &Shades::default(),
     );
     assert_eq!(
         lines,
@@ -92,9 +92,9 @@ fn keeps_empty_lines_and_empty_text() {
 
 #[test]
 fn survives_runs_that_do_not_fit_the_text() {
-    let lines = layout("abc", &[run(Face::Number, 10)], 9, Shades::default());
+    let lines = layout("abc", &[run(Face::Number, 10)], 9, &Shades::default());
     assert_eq!(lines, [vec![piece("abc", Face::Number, false)]]);
-    let lines = layout("abc", &[run(Face::Number, 1)], 0, Shades::default());
+    let lines = layout("abc", &[run(Face::Number, 1)], 0, &Shades::default());
     assert_eq!(
         lines,
         [vec![
@@ -108,9 +108,10 @@ fn survives_runs_that_do_not_fit_the_text() {
 fn shades_the_match_over_the_region() {
     let shades = Shades {
         found: Some((1, 3)),
+        lazy: vec![(3, 4), (5, 6)],
         region: Some((0, 2)),
     };
-    let lines = layout("abcd", &[run(Face::Default, 4)], 3, shades);
+    let lines = layout("abcde", &[run(Face::Default, 5)], 2, &shades);
     assert_eq!(
         lines,
         [vec![
@@ -120,9 +121,17 @@ fn shades_the_match_over_the_region() {
             },
             Piece {
                 shade: Shade::Found,
-                ..piece("bc", Face::Default, false)
+                ..piece("b", Face::Default, false)
             },
-            piece("d", Face::Default, true),
+            Piece {
+                shade: Shade::Found,
+                ..piece("c", Face::Default, true)
+            },
+            Piece {
+                shade: Shade::Lazy,
+                ..piece("d", Face::Default, false)
+            },
+            piece("e", Face::Default, false),
         ]]
     );
 }

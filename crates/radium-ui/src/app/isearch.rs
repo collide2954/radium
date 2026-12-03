@@ -1,5 +1,7 @@
 use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
 use radium_search::isearch::Isearch;
+use radium_search::matching::insensitive;
+use radium_search::search::find_all;
 
 use super::App;
 use crate::strings::{Text, english, fill};
@@ -97,6 +99,24 @@ impl App {
             let _moved = buffer.goto(point);
             english(Text::MarkSaved).clone_into(&mut self.echo);
         }
+    }
+
+    pub(super) fn lazy_matches(&self) -> Vec<(usize, usize)> {
+        let Some(search) = self.search.as_ref() else {
+            return Vec::new();
+        };
+        let rope = self.current.buffer.document().rope();
+        let top = self.top_line();
+        let from = rope.line_start(top).unwrap_or(0);
+        let to = rope
+            .line_start(top.saturating_add(self.rows()))
+            .unwrap_or(rope.len());
+        let string = search.string();
+        let text = self.text();
+        find_all(text.as_bytes(), string, insensitive(string), from, to)
+            .into_iter()
+            .map(|at| (at, at.saturating_add(string.len())))
+            .collect()
     }
 
     #[must_use]

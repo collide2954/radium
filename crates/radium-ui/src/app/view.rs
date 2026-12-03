@@ -9,8 +9,8 @@ use super::{App, Message};
 use crate::fonts::{CODE, INTERFACE};
 use crate::layout::{Piece, Shade, Shades, layout};
 use crate::tokens::{
-    ACCENT, BACKGROUND, CODE_SIZE, INTERFACE_SIZE, MATCH, MUTED, ON_ACCENT, REGION, SPACE_MEDIUM,
-    SPACE_SMALL, SURFACE, TEXT, face_color,
+    ACCENT, BACKGROUND, CODE_SIZE, INTERFACE_SIZE, LAZY, MATCH, MUTED, ON_ACCENT, REGION,
+    SPACE_MEDIUM, SPACE_SMALL, SURFACE, TEXT, face_color,
 };
 
 fn piece_span(piece: Piece) -> Span<'static, (), Font> {
@@ -22,6 +22,7 @@ fn piece_span(piece: Piece) -> Span<'static, (), Font> {
         match piece.shade {
             Shade::Plain => colored,
             Shade::Region => colored.background(REGION),
+            Shade::Lazy => colored.background(LAZY),
             Shade::Found => colored.color(TEXT).background(MATCH),
         }
     }
@@ -85,12 +86,13 @@ impl App {
         let buffer = &self.current.buffer;
         let shades = Shades {
             found: self.search.as_ref().and_then(Isearch::span),
+            lazy: self.lazy_matches(),
             region: buffer
                 .region()
                 .filter(|_| buffer.active())
                 .map(|span| (span.start(), span.end())),
         };
-        let lines = layout(&content, &runs, buffer.point(), shades);
+        let lines = layout(&content, &runs, buffer.point(), &shades);
         let shown = lines
             .into_iter()
             .skip(self.top_line())

@@ -95,6 +95,10 @@ fn searches_backward_and_repeats_the_last_string() {
     app.press(control('s'));
     assert_eq!(app.search_line(), Some("I-search: is".to_owned()));
     assert_eq!(app.current.buffer.point(), end_of(&app, "is"));
+    let first = app.text().find("is").unwrap_or(0);
+    let lazy = app.lazy_matches();
+    assert_eq!(lazy.len(), 3);
+    assert_eq!(lazy.first(), Some(&(first, first + 2)));
     let _element = app.view();
 }
 

@@ -15,12 +15,14 @@ pub struct Piece {
 pub enum Shade {
     Plain,
     Region,
+    Lazy,
     Found,
 }
 
-#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+#[derive(Clone, Default, PartialEq, Eq, Debug)]
 pub struct Shades {
     pub found: Option<(usize, usize)>,
+    pub lazy: Vec<(usize, usize)>,
     pub region: Option<(usize, usize)>,
 }
 
@@ -29,9 +31,11 @@ fn contains(span: Option<(usize, usize)>, offset: usize) -> bool {
 }
 
 impl Shades {
-    fn at(self, offset: usize) -> Shade {
+    fn at(&self, offset: usize) -> Shade {
         if contains(self.found, offset) {
             Shade::Found
+        } else if self.lazy.iter().any(|span| contains(Some(*span), offset)) {
+            Shade::Lazy
         } else if contains(self.region, offset) {
             Shade::Region
         } else {
@@ -78,7 +82,7 @@ fn push(line: &mut Vec<Piece>, letter: char, face: Face, point: bool, shade: Sha
 }
 
 #[must_use]
-pub fn layout(text: &str, runs: &[Run], point: usize, shades: Shades) -> Vec<Vec<Piece>> {
+pub fn layout(text: &str, runs: &[Run], point: usize, shades: &Shades) -> Vec<Vec<Piece>> {
     let mut lines: Vec<Vec<Piece>> = Vec::new();
     let mut line: Vec<Piece> = Vec::new();
     let mut cursor = Cursor {
