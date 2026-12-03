@@ -55,3 +55,4 @@ the next number. A change to a decision gets a new record.
 | [0048](0048-transpose-characters.md) | Transpose characters |
 | [0049](0049-move-over-paragraphs.md) | Move over paragraphs |
 | [0050](0050-zap-to-a-character.md) | Zap to a character |
+| [0051](0051-describe-a-key.md) | Describe a key |

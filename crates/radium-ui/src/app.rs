@@ -29,6 +29,7 @@ mod case;
 mod chrome;
 mod commands;
 mod comment;
+mod describe;
 mod dired;
 mod goto;
 mod indent;
@@ -109,6 +110,7 @@ pub struct App {
     drag: Option<usize>,
     replace: Option<replace::Replace>,
     zapping: bool,
+    describing: Option<Vec<Key>>,
 }
 
 impl Default for App {
@@ -197,6 +199,7 @@ impl App {
             pointer: None,
             drag: None,
             zapping: false,
+            describing: None,
             replace: None,
         }
     }
@@ -257,7 +260,8 @@ impl App {
             self.press_in_minibuffer(minibuffer, key);
         } else if let Some(search) = self.search.take() {
             self.press_in_search(search, key);
-        } else if !self.press_in_zap(key)
+        } else if !self.press_in_describe(key)
+            && !self.press_in_zap(key)
             && !self.press_in_replace(key)
             && !self.press_in_dired(key)
             && !self.press_electric(key)

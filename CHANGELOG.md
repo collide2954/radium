@@ -68,6 +68,7 @@ All notable changes to radium are in this file. The format follows
 - `upcase-word` (`M-u`), `downcase-word` (`M-l`) and `capitalize-word` (`M-c`).
 - `transpose-chars` (`C-t`).
 - `zap-to-char` (`M-z`).
+- `describe-key-briefly` (`C-h c` and `C-h k`) names the command of a key.
 - `forward-paragraph` (`M-}`) and `backward-paragraph` (`M-{`) move over blocks between blank
   lines.
 - `back-to-indentation` (`M-m`), `delete-horizontal-space` (`M-\`), `just-one-space`

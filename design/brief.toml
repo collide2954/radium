@@ -157,3 +157,4 @@ word_case = "M-u, M-l and M-c change the case from the point to the end of the n
 transpose_chars = "C-t swaps the characters around the point as in Emacs; no prefix argument, M-t or C-x C-t yet (ADR 0048)"
 paragraphs = "M-}, M-{, C-<down> and C-<up> move over blocks between lines of only blanks in all modes; no form feed and no mode rule yet (ADR 0049)"
 zap_to_char = "M-z reads one key and kills through the next match of that character with the case rule of Emacs 28; the kill joins a kill just before; no prefix argument yet (ADR 0050)"
+describe_key = "C-h c and C-h k show the command of a key in the echo area; C-h k does not open a help buffer as in Emacs because there is no help buffer yet; no other help keys yet (ADR 0051)"

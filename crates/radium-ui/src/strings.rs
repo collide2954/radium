@@ -65,10 +65,12 @@ pub enum Text {
     Unbalanced,
     ZapToChar,
     SearchFailed,
+    DescribeKey,
+    RunsCommand,
 }
 
 impl Text {
-    pub const ALL: [Text; 62] = [
+    pub const ALL: [Text; 64] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -131,6 +133,8 @@ impl Text {
         Text::Unbalanced,
         Text::ZapToChar,
         Text::SearchFailed,
+        Text::DescribeKey,
+        Text::RunsCommand,
     ];
 }
 
@@ -207,6 +211,8 @@ fn command_english(text: Text) -> &'static str {
         Text::Unbalanced => "Unbalanced parentheses",
         Text::ZapToChar => "Zap to char: ",
         Text::SearchFailed => "Search failed: \"{string}\"",
+        Text::DescribeKey => "Describe the following key: ",
+        Text::RunsCommand => "{keys} runs the command {command}",
         _ => "",
     }
 }

@@ -37,7 +37,8 @@ impl Default for Dispatcher {
     }
 }
 
-fn inserted_char(key: Key) -> Option<char> {
+#[must_use]
+pub fn inserted_char(key: Key) -> Option<char> {
     let modifiers = key.modifiers();
     if modifiers.control || modifiers.meta || modifiers.shift || modifiers.super_key {
         return None;
