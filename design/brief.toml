@@ -172,3 +172,4 @@ revert_buffer = "M-x revert-buffer asks yes or no; C-x x g asks only for a chang
 sort_lines = "M-x sort-lines sorts by character codes with capitals first, as sort-fold-case nil in Emacs; M-x reverse-region reverses lines; no prefix argument and no keys (ADR 0062)"
 insert_file = "C-x i inserts a file at the point with the find-file prompt and sets the mark after it, as in Emacs (ADR 0063)"
 read_only_mode = "C-x C-q toggles a read-only flag of the buffer with the Emacs messages and the %% mode line; in Dired it gives Buffer is read-only, because there is no Wdired; files that cannot be written do not start read-only yet (ADR 0064)"
+mark_word = "M-@ marks the next word and each new M-@ adds one word, as in Emacs; no prefix argument yet (ADR 0065)"

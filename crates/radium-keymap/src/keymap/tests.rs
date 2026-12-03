@@ -153,6 +153,7 @@ fn has_the_emacs_help_and_count_keys() {
         ("C-x x g", "revert-buffer-quick"),
         ("C-x i", "insert-file"),
         ("C-x C-q", "read-only-mode"),
+        ("M-@", "mark-word"),
     ] {
         assert_eq!(
             find(&keymap, keys),
