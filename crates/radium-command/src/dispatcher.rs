@@ -16,6 +16,7 @@ verus! {
 pub enum Outcome {
     Ran(Command),
     Refused(Command),
+    ReadOnly(Command),
     Pending(String),
     Undefined(String),
     Other(String),
@@ -24,6 +25,7 @@ pub enum Outcome {
 pub struct Dispatcher {
     pending: Vec<Key>,
     last: Option<Command>,
+    read_only: bool,
 }
 
 impl Default for Dispatcher {
@@ -124,10 +126,23 @@ fn act(command: Command, last: Option<Command>, buffer: &mut Buffer, ring: &mut 
 impl Dispatcher {
     #[must_use]
     pub fn new() -> Dispatcher {
-        Dispatcher { pending: Vec::new(), last: None }
+        Dispatcher { pending: Vec::new(), last: None, read_only: false }
+    }
+
+    pub fn set_read_only(&mut self, read_only: bool) {
+        self.read_only = read_only;
+    }
+
+    #[must_use]
+    pub fn waiting(&self) -> bool {
+        !self.pending.is_empty()
     }
 
     fn run(&mut self, command: Command, buffer: &mut Buffer, ring: &mut KillRing) -> Outcome {
+        if self.read_only && command.edits() {
+            self.last = None;
+            return Outcome::ReadOnly(command);
+        }
         let done = act(command, self.last, buffer, ring);
         self.last = Some(command);
         if done {

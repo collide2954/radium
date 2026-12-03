@@ -218,3 +218,24 @@ fn deactivates_the_mark_on_quit() {
     assert!(!session.buffer.active());
     assert_eq!(session.buffer.mark(), Some(0));
 }
+
+#[test]
+fn refuses_edits_in_a_read_only_buffer() {
+    let mut session = Session::new("ab");
+    session.dispatcher.set_read_only(true);
+    assert_eq!(
+        session.press("x C-d C-f"),
+        [
+            Outcome::ReadOnly(Command::SelfInsert('x')),
+            Outcome::ReadOnly(Command::DeleteChar),
+            Outcome::Ran(Command::ForwardChar)
+        ]
+    );
+    assert_eq!(session.text(), "ab");
+    assert!(!session.dispatcher.waiting());
+    session.press("C-x");
+    assert!(session.dispatcher.waiting());
+    session.dispatcher.set_read_only(false);
+    session.press("C-g x");
+    assert_eq!(session.text(), "axb");
+}

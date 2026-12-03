@@ -54,10 +54,12 @@ pub enum Text {
     GotoLine,
     MarkSet,
     ProjectFile,
+    ReadOnly,
+    DiredMode,
 }
 
 impl Text {
-    pub const ALL: [Text; 51] = [
+    pub const ALL: [Text; 53] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -109,6 +111,8 @@ impl Text {
         Text::GotoLine,
         Text::MarkSet,
         Text::ProjectFile,
+        Text::ReadOnly,
+        Text::DiredMode,
     ];
 }
 
@@ -168,6 +172,8 @@ pub fn english(text: Text) -> &'static str {
         Text::GotoLine => "Goto line: ",
         Text::MarkSet => "Mark set",
         Text::ProjectFile => "Find file in {root}: ",
+        Text::ReadOnly => "Buffer is read-only",
+        Text::DiredMode => "Dired",
     }
 }
 

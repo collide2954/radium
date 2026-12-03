@@ -40,6 +40,16 @@ impl Command {
     pub fn is_yank(self) -> bool {
         matches!(self, Command::Yank | Command::YankPop)
     }
+
+    #[must_use]
+    pub fn edits(self) -> bool {
+        matches!(
+            self,
+            Command::DeleteChar | Command::DeleteBackwardChar | Command::Newline | Command::KillRegion
+                | Command::KillLine | Command::Yank | Command::YankPop | Command::Undo
+                | Command::UndoRedo | Command::SelfInsert(_)
+        )
+    }
 }
 
 fn motion_named(name: &[u8]) -> Option<Command> {

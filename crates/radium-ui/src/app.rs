@@ -156,6 +156,7 @@ fn echo_of(outcome: &Outcome) -> String {
         Outcome::Ran(Command::KeyboardQuit) => english(Text::Quit).to_owned(),
         Outcome::Ran(_) => String::new(),
         Outcome::Refused(command) => english(refusal(*command)).to_owned(),
+        Outcome::ReadOnly(_) => english(Text::ReadOnly).to_owned(),
         Outcome::Pending(keys) => fill(english(Text::Pending), &[("keys", keys)]),
         Outcome::Undefined(keys) => fill(english(Text::Undefined), &[("keys", keys)]),
         Outcome::Other(name) => fill(english(Text::NotReady), &[("command", name)]),
