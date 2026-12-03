@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use iced::theme::Palette;
-use iced::{Subscription, Theme};
+use iced::{Subscription, Task, Theme};
 use iced::{keyboard, window};
 use radium_buffer::buffer::Buffer;
 use radium_buffer::kill_ring::KillRing;
@@ -16,10 +16,12 @@ use radium_minibuffer::minibuffer::Minibuffer;
 use radium_mode::mode::Mode;
 use radium_window::window::{Place, Window};
 
+use crate::frame::FrameAction;
 use crate::keys::translate;
 use crate::strings::{Text, english, fill};
 use crate::tokens::{ACCENT, BACKGROUND, DANGER, TEXT, WARNING};
 
+mod chrome;
 mod prompt;
 mod scroll;
 mod view;
@@ -41,6 +43,7 @@ const APP_COMMANDS: [&str; 6] = [
 pub enum Message {
     Key(keyboard::Event),
     Window(window::Event),
+    Frame(FrameAction),
 }
 
 struct Visit {
@@ -232,7 +235,7 @@ impl App {
         }
     }
 
-    pub fn update(&mut self, message: Message) {
+    pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Key(event) => {
                 if let Some(key) = translate(&event) {
@@ -244,7 +247,11 @@ impl App {
                 self.follow_point();
             }
             Message::Window(_) => {}
+            Message::Frame(action) => {
+                return window::latest().and_then(move |id| crate::frame::task(id, action));
+            }
         }
+        Task::none()
     }
 
     pub fn subscription(&self) -> Subscription<Message> {

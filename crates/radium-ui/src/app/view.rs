@@ -3,6 +3,7 @@ use iced::widget::{column, container, rich_text, span, text};
 use iced::{Background, Element, Font, Length};
 use radium_mode::highlight::highlight;
 
+use super::chrome::framed;
 use super::{App, Message};
 use crate::fonts::{CODE, INTERFACE};
 use crate::layout::{Piece, layout};
@@ -101,10 +102,10 @@ impl App {
             .padding([SPACE_SMALL, SPACE_MEDIUM])
             .width(Length::Fill);
         let candidates = column(self.shown_candidates().into_iter().map(candidate_view));
-        container(column![editor, mode, candidates, echo])
+        let content = container(column![self.title_bar(), editor, mode, candidates, echo])
             .width(Length::Fill)
             .height(Length::Fill)
-            .style(backdrop)
-            .into()
+            .style(backdrop);
+        framed(content.into())
     }
 }

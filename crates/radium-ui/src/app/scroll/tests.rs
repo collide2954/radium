@@ -14,8 +14,8 @@ fn meta(letter: char) -> Key {
 
 fn long_scratch(newlines: usize) -> App {
     let mut app = App::new();
-    app.update(Message::Window(window::Event::Resized(Size::new(
-        800.0, 400.0,
+    let _task = app.update(Message::Window(window::Event::Resized(Size::new(
+        800.0, 432.0,
     ))));
     app.press(meta('>'));
     for _ in 0..newlines {
@@ -28,8 +28,8 @@ fn long_scratch(newlines: usize) -> App {
 fn counts_the_visible_rows() {
     assert_eq!(visible_rows(None, 0), DEFAULT_ROWS);
     assert_eq!(visible_rows(Some(10.0), 0), 1);
-    assert_eq!(visible_rows(Some(400.0), 0), 18);
-    assert_eq!(visible_rows(Some(400.0), 10), 9);
+    assert_eq!(visible_rows(Some(432.0), 0), 18);
+    assert_eq!(visible_rows(Some(432.0), 10), 9);
 }
 
 #[test]
@@ -92,10 +92,10 @@ fn takes_the_size_of_a_new_window_and_ignores_other_events() {
     let mut app = App::new();
     let opened = window::Event::Opened {
         position: None,
-        size: Size::new(800.0, 400.0),
+        size: Size::new(800.0, 432.0),
     };
-    app.update(Message::Window(opened));
+    let _task = app.update(Message::Window(opened));
     assert_eq!(app.rows(), 18);
-    app.update(Message::Window(window::Event::Focused));
+    let _task = app.update(Message::Window(window::Event::Focused));
     assert_eq!(app.rows(), 18);
 }

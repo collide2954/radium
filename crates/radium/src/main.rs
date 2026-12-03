@@ -2,6 +2,7 @@
 
 use radium_ui::app::App;
 use radium_ui::fonts::{FILES, INTERFACE};
+use radium_ui::frame::settings;
 
 fn main() -> iced::Result {
     let directory = std::env::current_dir().unwrap_or_default();
@@ -13,6 +14,7 @@ fn main() -> iced::Result {
             iced::Application::font,
         )
         .default_font(INTERFACE)
+        .window(settings())
         .title(App::title)
         .subscription(App::subscription)
         .theme(App::theme)

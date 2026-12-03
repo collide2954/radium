@@ -4,7 +4,7 @@ use radium_window::window::Place;
 
 use super::App;
 use crate::strings::{Text, english};
-use crate::tokens::{CODE_SIZE, INTERFACE_SIZE, SPACE_MEDIUM, SPACE_SMALL};
+use crate::tokens::{CODE_SIZE, INTERFACE_SIZE, SPACE_MEDIUM, SPACE_SMALL, TITLE_BAR_HEIGHT};
 
 #[cfg(test)]
 mod tests;
@@ -27,7 +27,7 @@ pub(super) fn visible_rows(height: Option<f32>, candidates: usize) -> usize {
     };
     let interface_line = INTERFACE_SIZE * LINE_FACTOR;
     let bars = 2.0 * (interface_line + 2.0 * SPACE_SMALL);
-    let chrome = 2.0 * SPACE_MEDIUM + bars + candidates as f32 * interface_line;
+    let chrome = TITLE_BAR_HEIGHT + 2.0 * SPACE_MEDIUM + bars + candidates as f32 * interface_line;
     let rows = ((height - chrome) / (CODE_SIZE * LINE_FACTOR)).floor();
     if rows < 1.0 { 1 } else { rows as usize }
 }

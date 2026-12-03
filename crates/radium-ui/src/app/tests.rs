@@ -87,9 +87,9 @@ fn takes_key_messages() {
         text: None,
         repeat: false,
     };
-    app.update(Message::Key(event));
+    let _task = app.update(Message::Key(event));
     assert_eq!(app.echo(), "C-x-");
-    app.update(Message::Key(
+    let _task = app.update(Message::Key(
         Event::ModifiersChanged(IcedModifiers::empty()),
     ));
     assert_eq!(app.echo(), "C-x-");

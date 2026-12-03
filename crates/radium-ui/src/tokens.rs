@@ -3,6 +3,7 @@ use radium_face::Face;
 
 pub const BACKGROUND: Color = Color::from_rgb8(0x1C, 0x1F, 0x23);
 pub const SURFACE: Color = Color::from_rgb8(0x26, 0x2A, 0x2F);
+pub const RAISED: Color = Color::from_rgb8(0x33, 0x38, 0x3F);
 pub const TEXT: Color = Color::from_rgb8(0xD8, 0xDE, 0xE4);
 pub const MUTED: Color = Color::from_rgb8(0x8B, 0x94, 0x9E);
 pub const ACCENT: Color = Color::from_rgb8(0x6E, 0xE7, 0xA8);
@@ -14,6 +15,11 @@ pub const CODE_SIZE: f32 = 14.0;
 pub const INTERFACE_SIZE: f32 = 13.0;
 pub const SPACE_SMALL: f32 = 4.0;
 pub const SPACE_MEDIUM: f32 = 8.0;
+pub const TITLE_BAR_HEIGHT: f32 = 32.0;
+pub const CONTROL_WIDTH: f32 = 46.0;
+pub const ICON_SIZE: f32 = 16.0;
+pub const TRAFFIC_LIGHTS: f32 = 72.0;
+pub const EDGE: f32 = 4.0;
 
 #[must_use]
 pub fn face_color(face: Face) -> Color {
