@@ -5,7 +5,7 @@ use crate::notation::read;
 
 verus! {
 
-pub const EMACS_KEYS: [(&str, &str); 110] = [
+pub const EMACS_KEYS: [(&str, &str); 111] = [
     ("C-f", "forward-char"),
     ("<right>", "forward-char"),
     ("C-b", "backward-char"),
@@ -64,6 +64,7 @@ pub const EMACS_KEYS: [(&str, &str); 110] = [
     ("C-q", "quoted-insert"),
     ("M-q", "fill-paragraph"),
     ("C-x x g", "revert-buffer-quick"),
+    ("C-x i", "insert-file"),
     ("M-DEL", "backward-kill-word"),
     ("C-y", "yank"),
     ("M-y", "yank-pop"),

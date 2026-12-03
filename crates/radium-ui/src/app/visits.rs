@@ -70,6 +70,7 @@ impl App {
         let template = match purpose {
             Purpose::Visit => Text::FindFile,
             Purpose::Write => Text::WriteFile,
+            Purpose::Insert => Text::InsertFile,
         };
         let prompt = fill(
             english(template),
@@ -89,6 +90,8 @@ impl App {
             self.open_file_prompt(path, purpose);
         } else if purpose == Purpose::Write {
             self.write_to(path);
+        } else if purpose == Purpose::Insert {
+            self.insert_file(&path);
         } else {
             self.visit_file(path);
         }

@@ -84,10 +84,12 @@ pub enum Text {
     RevertBuffer,
     FileGone,
     NoRevertFile,
+    InsertFile,
+    NoInputFile,
 }
 
 impl Text {
-    pub const ALL: [Text; 81] = [
+    pub const ALL: [Text; 83] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -169,6 +171,8 @@ impl Text {
         Text::RevertBuffer,
         Text::FileGone,
         Text::NoRevertFile,
+        Text::InsertFile,
+        Text::NoInputFile,
     ];
 }
 
@@ -266,6 +270,8 @@ fn command_english(text: Text) -> &'static str {
         Text::RevertBuffer => "Revert buffer from file {path}? ",
         Text::FileGone => "File {path} no longer exists!",
         Text::NoRevertFile => "Buffer does not seem to be associated with any file",
+        Text::InsertFile => "Insert file: {directory}",
+        Text::NoInputFile => "Opening input file: No such file or directory, {path}",
         _ => "",
     }
 }

@@ -151,6 +151,7 @@ fn has_the_emacs_help_and_count_keys() {
         ("C-q", "quoted-insert"),
         ("M-q", "fill-paragraph"),
         ("C-x x g", "revert-buffer-quick"),
+        ("C-x i", "insert-file"),
     ] {
         assert_eq!(
             find(&keymap, keys),

@@ -38,6 +38,7 @@ mod fill;
 mod goto;
 mod indent;
 mod indent_region;
+mod insert_file;
 mod isearch;
 mod pointer;
 mod position;
@@ -88,6 +89,7 @@ impl Visit {
 enum Purpose {
     Visit,
     Write,
+    Insert,
 }
 
 enum Asking {

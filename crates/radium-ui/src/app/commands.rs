@@ -2,11 +2,11 @@ use radium_command::dispatcher::Outcome;
 
 use super::{
     App, Purpose, assign, blank_lines, buffers, case, comment, count, defun, describe, dired,
-    echo_of, fill, goto, indent, indent_region, isearch, position, project, prompt, quoted,
-    replace, revert, scroll, sexp, sort, trailing, transpose, visits, whole_line, zap,
+    echo_of, fill, goto, indent, indent_region, insert_file, isearch, position, project, prompt,
+    quoted, replace, revert, scroll, sexp, sort, trailing, transpose, visits, whole_line, zap,
 };
 
-pub(super) const APP_COMMANDS: [&str; 49] = [
+pub(super) const APP_COMMANDS: [&str; 50] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -55,6 +55,7 @@ pub(super) const APP_COMMANDS: [&str; 49] = [
     revert::REVERT_BUFFER_QUICK,
     sort::SORT_LINES,
     sort::REVERSE_REGION,
+    insert_file::INSERT_FILE,
     goto::GOTO_CHAR,
 ];
 
@@ -95,6 +96,12 @@ impl App {
             assign::INSERT_ASSIGN => self.insert_assign(),
             assign::INSERT_PIPE => self.insert_pipe(),
             zap::ZAP_TO_CHAR => self.open_zap(),
+            _ => self.run_editing(name),
+        }
+    }
+
+    fn run_editing(&mut self, name: &str) {
+        match name {
             describe::DESCRIBE_KEY_BRIEFLY => self.open_describe(),
             count::COUNT_WORDS_REGION => self.count_words_region(),
             count::COUNT_WORDS => self.count_words(),
@@ -114,6 +121,7 @@ impl App {
             revert::REVERT_BUFFER_QUICK => self.open_revert(true),
             sort::SORT_LINES => self.sort_lines(),
             sort::REVERSE_REGION => self.reverse_region(),
+            insert_file::INSERT_FILE => self.open_insert_file(),
             goto::GOTO_CHAR => self.open_goto_char(),
             case::UPCASE_WORD | case::DOWNCASE_WORD | case::CAPITALIZE_WORD => {
                 self.change_word_case(name);
