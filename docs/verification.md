@@ -26,6 +26,11 @@ UTF-8 encoding of its characters.
 | `Document::edit` | The new text is the old text with the edit. After the edit, undo gives back the old text, and redo has no target. |
 | `Document::undo` | Undo gives back the text of the parent state. After the undo, redo gives back the text before the undo. At the first state, undo does nothing. |
 | `Document::redo` | Redo gives back the text of the most recent child state. After the redo, undo gives back the text before the redo. |
+| `Rope::byte_at` | The result is the byte at the offset. The result is `None` only if the offset is at or after the end. |
+| `Rope::next_boundary` | The result is the first char boundary after the offset. No char boundary is between the offset and the result. |
+| `Rope::floor_boundary` | The result is the last char boundary at or before the offset, and at or before the end. |
+| `Rope::line_end` | The result is the offset of the line feed that ends the line, or the end of the text for the last line. |
+| `lemma_moved_boundary` | If an edit has char boundaries at both ends, an offset that was a char boundary moves to a char boundary of the new text. A position before the edit stays. A position in the removed span moves to the start of the edit. A position after the edit moves by the change in length. |
 
 The proofs do not show anything about speed. The rope is a flat list of chunks for now (see
 `[pending_review]` in the brief).
@@ -40,6 +45,44 @@ The proofs do not show anything about speed. The rope is a flat list of chunks f
 
 The proofs do not show that the tree follows the R grammar. The tests check the shape of the tree.
 A fuzz target for the lexer and the parser does not exist yet (see `[pending_review]`).
+
+The highlighter has a proof too:
+
+| Function | What the proof shows |
+| --- | --- |
+| `highlight` | The highlighter makes one run for each token of the tree, and each run has the length of its token. With the proof of `parse`, the runs cover the text exactly. |
+
+The proofs do not show that the faces are correct. The tests check them.
+
+### `radium-buffer`
+
+| Function | What the proof shows |
+| --- | --- |
+| Buffer invariant | The point is always a char boundary of the text. The mark is a char boundary of the text, or there is no mark. |
+| Motion commands | The text and the mark do not change. `forward_char` and `backward_char` move to the next and the previous char boundary. |
+| `insert` | The new text is the old text with the inserted text at the point. The point moves to the end of the inserted text. The mark moves by the rule of `lemma_moved_boundary`. |
+| `delete_char`, `delete_backward_char`, `kill_region`, `kill_line` | The text gets shorter by the removed text. The point and the mark move by the rule of `lemma_moved_boundary`. |
+| `yank`, `yank_pop` | The mark goes to the start of the inserted kill. |
+| `undo`, `redo` | The text is the text of the target state. The point and the mark move to the nearest char boundary at or before them. |
+| `KillRing` | The ring never has more kills than its limit, and the limit is 1 or more. The current kill is always a kill of the ring. `rotate` moves the current kill by the given count, modulo the number of kills. `append` and `prepend` join the text to the newest kill. |
+
+The proofs do not show that line motion goes to the correct column. The tests check it.
+
+### `radium-keymap`
+
+| Function | What the proof shows |
+| --- | --- |
+| Keymap invariant | No key sequence of the keymap is empty. No key sequence starts with another key sequence of the keymap. |
+| `Keymap::lookup` | A command result has a key sequence equal to the given keys. A prefix result has a longer key sequence that starts with the given keys. An unbound result has no key sequence that starts with the given keys. |
+| `Keymap::bind` | After success, the keymap binds the keys to the command. Each error leaves the keymap unchanged, and the error names a key sequence that conflicts. |
+| `Keymap::unbind` | The keymap loses exactly one binding, or it does not change. |
+| `same_key` | The result is true only for equal keys. |
+| `read`, `describe` | The functions stop and do not overflow. The proofs do not show that `read` gives back what `describe` writes. The tests check this for all named keys, all function keys and the modifiers. |
+
+### `radium-command`
+
+The proofs show only that the dispatcher stops and does not overflow. The tests check the
+behavior of each command.
 
 ### Plan
 

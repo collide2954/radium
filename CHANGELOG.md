@@ -19,3 +19,14 @@ All notable changes to radium are in this file. The format follows
 - `radium-text`: a Verus-proved document with a tree of states for undo and redo.
 - `radium-syntax`: an R lexer and a lossless, error-tolerant R parser. Verus proves that the
   tree keeps each byte of the text in order and that the parser stops on each input.
+- `radium-syntax`: highlighting faces for R tokens, with names of called functions and
+  parameters.
+- `radium-text`: navigation by bytes, char boundaries and line ends, and a proof that offsets
+  move to char boundaries after an edit.
+- `radium-buffer`: the Emacs buffer model with point, mark, goal column, motion, insert,
+  delete, kill and undo. Verus proves that the point and the mark stay on char boundaries.
+- `radium-buffer`: the kill ring with yank and yank pop.
+- `radium-keymap`: keys, the Emacs key notation, a prefix-free keymap and the default Emacs
+  keys.
+- `radium-command`: the dispatcher that runs buffer commands from key sequences, with
+  self-insert and joined consecutive kills.
