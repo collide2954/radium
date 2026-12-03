@@ -2096,6 +2096,7 @@ dependencies = [
  "radium-keymap",
  "radium-minibuffer",
  "radium-mode",
+ "radium-project",
  "radium-search",
  "radium-window",
 ]

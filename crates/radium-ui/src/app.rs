@@ -28,6 +28,7 @@ mod goto;
 mod indent;
 mod isearch;
 mod pointer;
+mod project;
 mod prompt;
 mod scroll;
 mod view;
@@ -36,7 +37,7 @@ mod visits;
 #[cfg(test)]
 mod tests;
 
-const APP_COMMANDS: [&str; 12] = [
+const APP_COMMANDS: [&str; 13] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -49,6 +50,7 @@ const APP_COMMANDS: [&str; 12] = [
     isearch::ISEARCH_BACKWARD,
     goto::GOTO_LINE,
     indent::INDENT,
+    project::PROJECT_FIND_FILE,
 ];
 
 #[derive(Debug, Clone)]
@@ -88,6 +90,7 @@ enum Asking {
     Kill,
     KillChanged(String),
     Line,
+    ProjectFile(PathBuf),
 }
 
 pub struct App {
@@ -282,6 +285,7 @@ impl App {
             isearch::ISEARCH_BACKWARD => self.open_search(false),
             goto::GOTO_LINE => self.open_goto_line(),
             indent::INDENT => self.indent_for_tab(),
+            project::PROJECT_FIND_FILE => self.open_project_file(),
             _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }

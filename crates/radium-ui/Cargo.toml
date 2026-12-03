@@ -17,6 +17,7 @@ radium-indent = { path = "../radium-indent" }
 radium-keymap = { path = "../radium-keymap" }
 radium-minibuffer = { path = "../radium-minibuffer" }
 radium-mode = { path = "../radium-mode" }
+radium-project = { path = "../radium-project" }
 radium-search = { path = "../radium-search" }
 radium-window = { path = "../radium-window" }
 

@@ -53,10 +53,11 @@ pub enum Text {
     MarkSaved,
     GotoLine,
     MarkSet,
+    ProjectFile,
 }
 
 impl Text {
-    pub const ALL: [Text; 50] = [
+    pub const ALL: [Text; 51] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -107,6 +108,7 @@ impl Text {
         Text::MarkSaved,
         Text::GotoLine,
         Text::MarkSet,
+        Text::ProjectFile,
     ];
 }
 
@@ -165,6 +167,7 @@ pub fn english(text: Text) -> &'static str {
         Text::MarkSaved => "Mark saved where search started",
         Text::GotoLine => "Goto line: ",
         Text::MarkSet => "Mark set",
+        Text::ProjectFile => "Find file in {root}: ",
     }
 }
 

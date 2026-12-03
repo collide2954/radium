@@ -3,7 +3,7 @@ use radium_command::dispatcher::Outcome;
 use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
 use radium_minibuffer::minibuffer::Minibuffer;
 
-use super::{APP_COMMANDS, App, Asking, echo_of};
+use super::{APP_COMMANDS, App, Asking, Purpose, echo_of};
 use crate::strings::{Text, english, fill};
 
 #[cfg(test)]
@@ -83,6 +83,9 @@ impl App {
             (Asking::Buffer, Some(name)) => self.switch_to(&name),
             (Asking::Kill, Some(name)) => self.kill_buffer(&name),
             (Asking::KillChanged(name), Some(answer)) => self.confirm_kill(&name, &answer),
+            (Asking::ProjectFile(root), Some(name)) => {
+                self.accept_file(&root, &name, Purpose::Visit);
+            }
             (Asking::Line, Some(input)) => {
                 if !self.goto_line(&input) {
                     self.minibuffer = Some(minibuffer);
