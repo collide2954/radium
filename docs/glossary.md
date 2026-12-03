@@ -64,6 +64,8 @@ Add a name here before you use a new concept.
 | --- | --- |
 | token | The smallest unit of R text, for example a name, a number or an operator. |
 | lexer | The code that divides R text into tokens. |
+| face | The kind of look of a piece of text, for example keyword or string. The theme gives each face a color. |
+| run | A piece of text with one face. The highlighter makes one run for each token. |
 | syntax tree | The lossless tree of an R file. It keeps each byte of the text. |
 | node | One element of the syntax tree. |
 | entry | One item of the flat syntax tree: the start of a node, a token or the end of a node. |
