@@ -63,6 +63,7 @@ All notable changes to radium are in this file. The format follows
 - A mouse click moves the point. The active region has a shade.
 - `goto-line` (`M-g g`) and `goto-char` (`M-g c`). The other matches of a search in the window have a shade.
 - `radium-indent` and R indentation: `TAB`, and electric indentation after `RET` and `}`.
+- `indent-region` (`C-M-\`) indents the R lines of the region.
 - `radium-project` and `project-find-file` (`C-x p f`).
 - The directory buffer (`C-x d`) with `RET`, `^`, `g`, `n`, `p` and `q`. Read-only buffers.
 - `kill-ring-save` (`M-w`) and `mark-whole-buffer` (`C-x h`).

@@ -2,11 +2,11 @@ use radium_command::dispatcher::Outcome;
 
 use super::{
     App, Purpose, assign, blank_lines, buffers, case, comment, count, defun, describe, dired,
-    echo_of, goto, indent, isearch, position, project, prompt, replace, scroll, sexp, trailing,
-    transpose, visits, whole_line, zap,
+    echo_of, goto, indent, indent_region, isearch, position, project, prompt, replace, scroll,
+    sexp, trailing, transpose, visits, whole_line, zap,
 };
 
-pub(super) const APP_COMMANDS: [&str; 42] = [
+pub(super) const APP_COMMANDS: [&str; 43] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -48,6 +48,7 @@ pub(super) const APP_COMMANDS: [&str; 42] = [
     trailing::DELETE_TRAILING_WHITESPACE,
     transpose::TRANSPOSE_LINES,
     transpose::TRANSPOSE_WORDS,
+    indent_region::INDENT_REGION,
     goto::GOTO_CHAR,
 ];
 
@@ -100,6 +101,7 @@ impl App {
             trailing::DELETE_TRAILING_WHITESPACE => self.delete_trailing_whitespace(),
             transpose::TRANSPOSE_LINES => self.transpose_lines(),
             transpose::TRANSPOSE_WORDS => self.transpose_words(),
+            indent_region::INDENT_REGION => self.indent_region(),
             goto::GOTO_CHAR => self.open_goto_char(),
             case::UPCASE_WORD | case::DOWNCASE_WORD | case::CAPITALIZE_WORD => {
                 self.change_word_case(name);

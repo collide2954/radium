@@ -36,6 +36,7 @@ mod describe;
 mod dired;
 mod goto;
 mod indent;
+mod indent_region;
 mod isearch;
 mod pointer;
 mod position;
