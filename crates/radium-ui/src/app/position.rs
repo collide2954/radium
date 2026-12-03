@@ -5,6 +5,7 @@ use crate::strings::{Text, english, fill};
 mod tests;
 
 pub const WHAT_CURSOR_POSITION: &str = "what-cursor-position";
+pub const WHAT_LINE: &str = "what-line";
 const CONTROL_OFFSET: u32 = 0x60;
 
 fn key_name(letter: char) -> String {
@@ -33,6 +34,15 @@ fn percent(before: usize, total: usize) -> usize {
 }
 
 impl App {
+    pub(super) fn what_line(&mut self) {
+        let rope = self.current.buffer.document().rope();
+        let line = rope
+            .line_of(self.current.buffer.point())
+            .unwrap_or(0)
+            .saturating_add(1);
+        self.echo = fill(english(Text::WhatLine), &[("line", &line.to_string())]);
+    }
+
     pub(super) fn what_cursor_position(&mut self) {
         let text = self.text();
         let point = self.current.buffer.point();

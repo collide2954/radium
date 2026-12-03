@@ -16,6 +16,7 @@ help in R scripts, R Markdown documents and Quarto documents.
 | Sentences | `count-sentences` uses `forward-sentence` and the paragraph rules | <https://github.com/emacs-mirror/emacs/blob/master/lisp/textmodes/paragraphs.el> |
 | Position | `Char: %s %s point=%d of %d (%d%%) column=%d`, and at the end `point=%d of %d (EOB) column=%d` | <https://github.com/emacs-mirror/emacs/blob/master/lisp/simple.el> |
 | Percent | `round` of `100 * (point - 1) / size`, with ties to the even number | <https://github.com/emacs-mirror/emacs/blob/master/src/floatfns.c> |
+| Line | `what-line` shows `Line %d` when the buffer is not narrowed | <https://github.com/emacs-mirror/emacs/blob/master/lisp/simple.el> |
 
 ## Decision
 
@@ -29,6 +30,7 @@ help in R scripts, R Markdown documents and Quarto documents.
   position in characters from 1, the percent and the column. A control character has its key
   name, for example `C-j` or `TAB`. A character that is not ASCII adds `file ...`, because
   UTF-8 encodes it in more than one byte.
+- `M-x what-line` shows `Line N` for the line of the point. It has no key, as in Emacs.
 
 ## Consequences
 

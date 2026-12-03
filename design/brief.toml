@@ -176,3 +176,4 @@ mark_word = "M-@ marks the next word and each new M-@ adds one word, as in Emacs
 mark_paragraph = "M-h marks the paragraph around the point with blank lines as separators, and each new M-h adds one paragraph; no prefix argument yet (ADR 0065)"
 region_case = "C-x C-u and C-x C-l change the case of the region at once, without the disabled-command question of Emacs; M-x capitalize-region has no key (ADR 0066)"
 delete_duplicate_lines = "M-x delete-duplicate-lines keeps the first copy of each line in the region, as in Emacs; no prefix variants and no key (ADR 0067)"
+what_line = "M-x what-line shows Line N with no key, as in Emacs (ADR 0053)"

@@ -7,7 +7,7 @@ use super::{
     sexp, sort, trailing, transpose, visits, whole_line, zap,
 };
 
-pub(super) const APP_COMMANDS: [&str; 57] = [
+pub(super) const APP_COMMANDS: [&str; 58] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -65,6 +65,7 @@ pub(super) const APP_COMMANDS: [&str; 57] = [
     region_case::DOWNCASE_REGION,
     region_case::CAPITALIZE_REGION,
     duplicates::DELETE_DUPLICATE_LINES,
+    position::WHAT_LINE,
 ];
 
 impl App {
@@ -114,6 +115,7 @@ impl App {
             count::COUNT_WORDS_REGION => self.count_words_region(),
             count::COUNT_WORDS => self.count_words(),
             position::WHAT_CURSOR_POSITION => self.what_cursor_position(),
+            position::WHAT_LINE => self.what_line(),
             defun::BEGINNING_OF_DEFUN => self.move_over_defun(false),
             defun::END_OF_DEFUN => self.move_over_defun(true),
             defun::MARK_DEFUN => self.mark_defun(),

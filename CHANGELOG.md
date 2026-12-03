@@ -66,6 +66,7 @@ All notable changes to radium are in this file. The format follows
 - `upcase-region` (`C-x C-u`), `downcase-region` (`C-x C-l`) and `capitalize-region` change the
   case of the region.
 - `delete-duplicate-lines` deletes the later copies of the lines in the region.
+- `what-line` shows the line number of the point.
 - `radium-search` and incremental search with `C-s` and `C-r`. Verus proves that each shown
   match is a true match and that the search functions skip no match.
 - A mouse click moves the point. The active region has a shade.

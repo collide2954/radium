@@ -58,3 +58,14 @@ fn rounds_the_percent_to_even() {
     assert!(describe_at(&mut app, 3).contains("(38%)"));
     assert!(describe_at(&mut app, 2).contains("(25%)"));
 }
+
+#[test]
+fn shows_the_line_of_the_point() {
+    let mut app = with_text("a\nb\nc");
+    assert!(app.current.buffer.goto(3));
+    app.run_other(super::WHAT_LINE);
+    assert_eq!(app.echo(), "Line 2");
+    assert!(app.current.buffer.goto(5));
+    app.run_other(super::WHAT_LINE);
+    assert_eq!(app.echo(), "Line 3");
+}
