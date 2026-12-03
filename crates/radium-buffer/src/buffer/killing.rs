@@ -1,9 +1,16 @@
 use vstd::prelude::*;
 
 #[cfg(verus_only)]
-use vstd::utf8::{encode_utf8, is_char_boundary};
+use vstd::string::StringSliceAdditionalSpecFns;
+#[cfg(verus_only)]
+use vstd::utf8::{encode_utf8, is_char_boundary, valid_utf8};
+
+#[cfg(verus_only)]
+use radium_text::splice::lemma_splice_valid;
 
 use super::Buffer;
+use crate::kill_ring::KillRing;
+use radium_text::rope::byte_length;
 use radium_text::span::Span;
 
 verus! {
@@ -72,6 +79,65 @@ impl Buffer {
             end = self.document.rope().next_boundary(point)?;
         }
         Some(self.kill(point, end))
+    }
+
+    pub fn yank(&mut self, ring: &KillRing) -> (result: bool)
+        ensures
+            result ==> ring.spec_current() is Some,
+            result ==> final(self).spec_mark() == Some(old(self).spec_point()),
+            !result ==> *final(self) == *old(self),
+    {
+        proof {
+            use_type_invariant(&*self);
+            self.lemma_placed();
+        }
+        let Some(text) = ring.current() else {
+            return false;
+        };
+        let start = self.point;
+        let ghost before = self.spec_text();
+        if self.insert(text).is_err() {
+            return false;
+        }
+        proof {
+            use_type_invariant(&*self);
+            assert(valid_utf8(encode_utf8(text@)));
+            lemma_splice_valid(before, start as int, start as int, text.spec_bytes());
+        }
+        self.mark = Some(start);
+        true
+    }
+
+    pub fn yank_pop(&mut self, ring: &mut KillRing) -> (result: bool)
+        ensures
+            result ==> final(self).spec_mark() is Some,
+            old(self).spec_mark() is None ==> !result && *final(self) == *old(self),
+    {
+        proof {
+            use_type_invariant(&*self);
+            self.lemma_placed();
+        }
+        let Some(span) = self.region() else {
+            return false;
+        };
+        let start = span.start();
+        let end = span.end();
+        let Some(text) = ring.rotate(1) else {
+            return false;
+        };
+        let ghost before = self.spec_text();
+        if self.replace(start, end, text).is_err() {
+            return false;
+        }
+        proof {
+            use_type_invariant(&*self);
+            self.lemma_placed();
+            assert(valid_utf8(encode_utf8(text@)));
+            lemma_splice_valid(before, start as int, end as int, text.spec_bytes());
+        }
+        self.mark = Some(start);
+        self.point = start + byte_length(text);
+        true
     }
 }
 

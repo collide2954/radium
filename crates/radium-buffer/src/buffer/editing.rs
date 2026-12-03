@@ -50,7 +50,7 @@ fn shift(
 
 impl Buffer {
     #[allow(clippy::manual_map, reason = "a match keeps the Verus proof simple")]
-    fn replace(&mut self, start: usize, end: usize, text: &str) -> (result: Result<(), EditError>)
+    pub(super) fn replace(&mut self, start: usize, end: usize, text: &str) -> (result: Result<(), EditError>)
         requires
             start <= end <= old(self).spec_text().len(),
             is_char_boundary(old(self).spec_text(), start as int),

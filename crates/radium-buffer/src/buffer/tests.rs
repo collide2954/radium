@@ -1,4 +1,5 @@
 use super::Buffer;
+use crate::kill_ring::KillRing;
 
 fn text(buffer: &Buffer) -> String {
     buffer.document().rope().to_text()
@@ -179,4 +180,30 @@ fn keeps_a_valid_mark_after_undo() {
     buffer.set_mark();
     assert!(buffer.undo());
     assert_eq!(buffer.mark(), Some(1));
+}
+
+#[test]
+fn yanks_the_current_kill_and_marks_its_start() {
+    let mut ring = KillRing::new();
+    let mut buffer = at("ab", 1);
+    assert!(!buffer.yank(&ring));
+    ring.kill("xy".to_owned());
+    assert!(buffer.yank(&ring));
+    assert_eq!(text(&buffer), "axyb");
+    assert_eq!((buffer.point(), buffer.mark()), (3, Some(1)));
+}
+
+#[test]
+fn replaces_the_yank_with_an_older_kill() {
+    let mut ring = KillRing::new();
+    ring.kill("old".to_owned());
+    ring.kill("new".to_owned());
+    let mut buffer = Buffer::new("test", "");
+    assert!(!buffer.yank_pop(&mut ring));
+    assert!(buffer.yank(&ring));
+    assert!(buffer.yank_pop(&mut ring));
+    assert_eq!(text(&buffer), "old");
+    assert_eq!((buffer.point(), buffer.mark()), (3, Some(0)));
+    assert!(buffer.yank_pop(&mut ring));
+    assert_eq!(text(&buffer), "new");
 }
