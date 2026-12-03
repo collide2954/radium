@@ -50,5 +50,7 @@ All notable changes to radium are in this file. The format follows
   `**` for a changed buffer.
 - `radium-mode`: the major mode from the file name, and highlighting for R, TOML, Markdown with
   R cells, and plain text. Verus proves that the faces cover the text.
+- `radium-window` and the scroll commands `C-v`, `M-v` and `C-l`. The window follows the point.
+  Verus proves that the line of the point stays in the window.
 - The bundled fonts JetBrains Mono 2.304 and Inter 4.1 (SIL Open Font License 1.1), recorded in
   `design/assets.toml`.

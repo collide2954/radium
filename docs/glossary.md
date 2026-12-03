@@ -30,6 +30,7 @@ Add a name here before you use a new concept.
 | file buffer | A buffer that shows a file. |
 | special buffer | A buffer that radium makes, for example the console or the directory buffer. |
 | window | An area of the frame that shows one buffer. |
+| top line | The first line of the buffer that a window shows. |
 | frame | A top-level window of the operating system. |
 | point | The position of the cursor in a buffer. |
 | mark | A saved position in a buffer. |

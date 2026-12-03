@@ -147,6 +147,16 @@ The proof of `highlight` trusts the contract of `piece`: the slice of the text f
 `end` has exactly the bytes from `start` to `end`. `vstd` has no postcondition for the `str`
 slice operator.
 
+### `radium-window`
+
+| Function | What the proof shows |
+| --- | --- |
+| `Window::new` and `Window::resize` | The window has one row or more. |
+| `Window::follow` | The line is in the window after the call. When the line was in the window before, the window does not change. |
+| `Window::place` | The line is in the window after the call, at each place. |
+| `Window::scroll_forward` and `Window::scroll_backward` | A scroll that moves changes the top in the correct direction, and the top stays before the line count. A scroll that does not move does not change the window. |
+| `Window::nearest` | The result is a line in the window. A line in the window gives itself. |
+
 ### Plan
 
 | Part | Crate | Property to prove |
