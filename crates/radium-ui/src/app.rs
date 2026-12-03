@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use iced::theme::Palette;
 use iced::{Subscription, Task, Theme};
-use iced::{keyboard, window};
+use iced::{keyboard, mouse, window};
 use radium_buffer::buffer::Buffer;
 use radium_buffer::kill_ring::KillRing;
 use radium_command::command::Command;
@@ -44,6 +44,7 @@ pub enum Message {
     Key(keyboard::Event),
     Window(window::Event),
     Frame(FrameAction),
+    Wheel(mouse::ScrollDelta),
 }
 
 struct Visit {
@@ -247,6 +248,7 @@ impl App {
                 self.follow_point();
             }
             Message::Window(_) => {}
+            Message::Wheel(delta) => self.wheel(delta),
             Message::Frame(action) => {
                 return window::latest().and_then(move |id| crate::frame::task(id, action));
             }

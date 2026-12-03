@@ -1,7 +1,9 @@
 use iced::{Size, window};
 use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
 
-use super::{DEFAULT_ROWS, visible_rows};
+use iced::mouse::ScrollDelta;
+
+use super::{DEFAULT_ROWS, visible_rows, wheel_lines};
 use crate::app::{App, Message};
 
 fn control(letter: char) -> Key {
@@ -98,4 +100,21 @@ fn takes_the_size_of_a_new_window_and_ignores_other_events() {
     assert_eq!(app.rows(), 18);
     let _task = app.update(Message::Window(window::Event::Focused));
     assert_eq!(app.rows(), 18);
+}
+
+#[test]
+fn scrolls_with_the_mouse_wheel_and_keeps_the_point_inside() {
+    let mut app = long_scratch(60);
+    app.press(meta('<'));
+    let down = ScrollDelta::Lines { x: 0.0, y: -2.0 };
+    let _task = app.update(Message::Wheel(down));
+    assert_eq!(app.top_line(), 6);
+    assert!(app.mode_line().contains("(7,0)"), "{}", app.mode_line());
+    let up = ScrollDelta::Pixels { x: 0.0, y: 40.0 };
+    let _task = app.update(Message::Wheel(up));
+    assert_eq!(app.top_line(), 4);
+    assert_eq!(
+        wheel_lines(ScrollDelta::Lines { x: 3.0, y: 0.0 }),
+        (false, 0)
+    );
 }

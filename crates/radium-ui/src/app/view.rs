@@ -1,5 +1,5 @@
 use iced::widget::text::Span;
-use iced::widget::{column, container, rich_text, span, text};
+use iced::widget::{column, container, mouse_area, rich_text, span, text};
 use iced::{Background, Element, Font, Length};
 use radium_mode::highlight::highlight;
 
@@ -82,11 +82,12 @@ impl App {
             .skip(self.top_line())
             .take(self.rows())
             .map(line_view);
-        let editor = container(column(shown))
+        let page = container(column(shown))
             .clip(true)
             .padding(SPACE_MEDIUM)
             .width(Length::Fill)
             .height(Length::Fill);
+        let editor = mouse_area(page).on_scroll(Message::Wheel);
         let mode = container(text(self.mode_line()).size(INTERFACE_SIZE).color(TEXT))
             .padding([SPACE_SMALL, SPACE_MEDIUM])
             .width(Length::Fill)

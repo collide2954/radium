@@ -1,5 +1,7 @@
 use std::cmp::Ordering;
 
+use iced::mouse::ScrollDelta;
+
 use radium_window::window::Place;
 
 use super::App;
@@ -14,6 +16,7 @@ pub const SCROLL_DOWN: &str = "scroll-down-command";
 pub const RECENTER: &str = "recenter-top-bottom";
 pub const DEFAULT_ROWS: usize = 40;
 const LINE_FACTOR: f32 = 1.3;
+const WHEEL_LINES: f32 = 3.0;
 
 #[allow(
     clippy::cast_precision_loss,
@@ -32,7 +35,31 @@ pub(super) fn visible_rows(height: Option<f32>, candidates: usize) -> usize {
     if rows < 1.0 { 1 } else { rows as usize }
 }
 
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "the line count is rounded and not negative"
+)]
+pub(super) fn wheel_lines(delta: ScrollDelta) -> (bool, usize) {
+    let lines = match delta {
+        ScrollDelta::Lines { y, .. } => y * WHEEL_LINES,
+        ScrollDelta::Pixels { y, .. } => y / (CODE_SIZE * LINE_FACTOR),
+    };
+    (lines < 0.0, lines.abs().round() as usize)
+}
+
 impl App {
+    pub(super) fn wheel(&mut self, delta: ScrollDelta) {
+        let (forward, amount) = wheel_lines(delta);
+        if forward {
+            let count = self.line_count();
+            self.current.window.scroll_lines_forward(amount, count);
+        } else {
+            self.current.window.scroll_lines_backward(amount);
+        }
+        self.keep_point_inside();
+    }
+
     fn point_line(&self) -> usize {
         let buffer = &self.current.buffer;
         buffer
