@@ -10,7 +10,7 @@ as a character with `C-q`.
 | --- | --- | --- |
 | Key | `C-q` runs `quoted-insert` | <https://github.com/emacs-mirror/emacs/blob/master/lisp/bindings.el> |
 | Command | it reads one character with `read-quoted-char` and inserts it | <https://github.com/emacs-mirror/emacs/blob/master/lisp/simple.el> |
-| Control keys | a control key gives the control character, for example `C-j` gives a line feed and `C-l` a form feed | <https://github.com/emacs-mirror/emacs/blob/master/lisp/subr.el> |
+| Control keys | a control key gives the control character, for example `C-j` gives a line feed and `C-l` a form feed | <https://github.com/emacs-mirror/emacs/blob/master/lisp/simple.el> |
 
 ## Decision
 
