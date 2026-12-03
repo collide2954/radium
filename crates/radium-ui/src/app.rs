@@ -40,6 +40,7 @@ mod indent;
 mod indent_region;
 mod insert_file;
 mod isearch;
+mod mark_paragraph;
 mod mark_word;
 mod pointer;
 mod position;

@@ -2,12 +2,12 @@ use radium_command::dispatcher::Outcome;
 
 use super::{
     App, Purpose, assign, blank_lines, buffers, case, comment, count, defun, describe, dired,
-    echo_of, fill, goto, indent, indent_region, insert_file, isearch, mark_word, position, project,
-    prompt, quoted, read_only, replace, revert, scroll, sexp, sort, trailing, transpose, visits,
-    whole_line, zap,
+    echo_of, fill, goto, indent, indent_region, insert_file, isearch, mark_paragraph, mark_word,
+    position, project, prompt, quoted, read_only, replace, revert, scroll, sexp, sort, trailing,
+    transpose, visits, whole_line, zap,
 };
 
-pub(super) const APP_COMMANDS: [&str; 52] = [
+pub(super) const APP_COMMANDS: [&str; 53] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -60,6 +60,7 @@ pub(super) const APP_COMMANDS: [&str; 52] = [
     goto::GOTO_CHAR,
     read_only::READ_ONLY_MODE,
     mark_word::MARK_WORD,
+    mark_paragraph::MARK_PARAGRAPH,
 ];
 
 impl App {
@@ -128,6 +129,7 @@ impl App {
             goto::GOTO_CHAR => self.open_goto_char(),
             read_only::READ_ONLY_MODE => self.toggle_read_only(),
             mark_word::MARK_WORD => self.mark_word(),
+            mark_paragraph::MARK_PARAGRAPH => self.mark_paragraph(),
             case::UPCASE_WORD | case::DOWNCASE_WORD | case::CAPITALIZE_WORD => {
                 self.change_word_case(name);
             }

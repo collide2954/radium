@@ -62,6 +62,7 @@ All notable changes to radium are in this file. The format follows
 - `insert-file` (`C-x i`) inserts a file at the point.
 - `read-only-mode` (`C-x C-q`) makes a buffer read-only or writable.
 - `mark-word` (`M-@`) marks the next word and extends the region by one word.
+- `mark-paragraph` (`M-h`) marks the paragraph around the point.
 - `radium-search` and incremental search with `C-s` and `C-r`. Verus proves that each shown
   match is a true match and that the search functions skip no match.
 - A mouse click moves the point. The active region has a shade.
