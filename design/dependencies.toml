@@ -1,6 +1,6 @@
 [vstd]
 requirement = "=0.0.0-2026-11-22-0344"
-used_by = ["radium-text"]
+used_by = ["radium-syntax", "radium-text"]
 reason = "the Verus standard library: the verus macro, the specifications and the proof lemmas"
 adr = "0003"
 license = "MIT"
