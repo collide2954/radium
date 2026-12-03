@@ -21,6 +21,14 @@ pub fn blank_byte(byte: u8) -> (result: bool)
     byte == b' ' || byte == b'\t'
 }
 
+fn opens(byte: Option<u8>) -> bool {
+    matches!(byte, None | Some(b'\n' | b'(' | b'[' | b'{'))
+}
+
+fn closes(byte: Option<u8>) -> bool {
+    matches!(byte, None | Some(b'\n' | b')' | b']' | b'}'))
+}
+
 impl Buffer {
     fn blanks_after(&self, from: usize) -> (result: usize)
         requires
@@ -114,6 +122,39 @@ impl Buffer {
         let changed = self.change(start, end, " ");
         if changed {
             let _moved = self.goto(start) && self.forward_char();
+        }
+        changed
+    }
+
+    pub fn delete_indentation(&mut self) -> (result: bool)
+        ensures
+            !result ==> final(self).spec_text() == old(self).spec_text(),
+    {
+        self.beginning_of_line();
+        proof {
+            use_type_invariant(&*self);
+            self.lemma_placed();
+        }
+        let start = self.point;
+        if start == 0 {
+            return false;
+        }
+        let before = self.blanks_before(start - 1);
+        let end = self.blanks_after(start);
+        let rope = self.document.rope();
+        let previous = if before == 0 {
+            None
+        } else {
+            rope.byte_at(before - 1)
+        };
+        let joined = if opens(previous) || closes(rope.byte_at(end)) {
+            ""
+        } else {
+            " "
+        };
+        let changed = self.change(before, end, joined);
+        if changed {
+            let _moved = self.goto(before);
         }
         changed
     }

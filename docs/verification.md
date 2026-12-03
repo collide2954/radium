@@ -86,7 +86,7 @@ the stops are correct. The tests check them.
 | `mark_whole_buffer` | The point goes to the start, the mark goes to the end and the mark is active. The text does not change. |
 | `forward_word`, `backward_word` | When the result is true, the point moved in that direction. The text and the mark do not change. The word rule itself is not proved. |
 | `back_to_indentation` | The text and the mark do not change. The proof does not show where the point goes. The tests check this. |
-| `delete_horizontal_space`, `just_one_space`, `open_line` | A result of false keeps the text. For `open_line`, a result of false keeps the whole buffer. The proofs do not show which blanks change. The tests check this. |
+| `delete_horizontal_space`, `just_one_space`, `open_line`, `delete_indentation` | A result of false keeps the text. For `open_line`, a result of false keeps the whole buffer. The proofs do not show which blanks change. The tests check this. |
 | `kill_word`, `backward_kill_word`, `kill_span` | When there is a result, the text is shorter by the length of the result, and the result is not empty. Otherwise the buffer does not change. |
 | `KillRing` | The ring never has more kills than its limit, and the limit is 1 or more. The current kill is always a kill of the ring. `rotate` moves the current kill by the given count, modulo the number of kills. `append` and `prepend` join the text to the newest kill. |
 

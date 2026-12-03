@@ -63,3 +63,23 @@ fn kills_a_span_on_char_boundaries_only() {
     assert_eq!(buffer.kill_span(0, 3), Some("aé".to_owned()));
     assert_eq!(text(&buffer), " b");
 }
+
+#[test]
+fn joins_the_line_to_the_line_before() {
+    let mut buffer = at("f(a,  \n    b)\n", 10);
+    assert!(buffer.delete_indentation());
+    assert_eq!(text(&buffer), "f(a, b)\n");
+    assert_eq!(buffer.point(), 4);
+    let mut open = at("f(\n  a)", 5);
+    assert!(open.delete_indentation());
+    assert_eq!(text(&open), "f(a)");
+    let mut close = at("f(a\n  )", 5);
+    assert!(close.delete_indentation());
+    assert_eq!(text(&close), "f(a)");
+    let mut empty = at("x\n\n", 2);
+    assert!(empty.delete_indentation());
+    assert_eq!(text(&empty), "x\n");
+    let mut first = at("a b", 2);
+    assert!(!first.delete_indentation());
+    assert_eq!(text(&first), "a b");
+}

@@ -109,6 +109,7 @@ fn has_the_emacs_keys_by_default() {
         ("C-M-<down>", "down-list"),
         ("M--", "insert-assign"),
         ("C-M", "insert-pipe"),
+        ("M-^", "delete-indentation"),
     ] {
         assert_eq!(
             find(&keymap, keys),

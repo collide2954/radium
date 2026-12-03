@@ -139,6 +139,7 @@ fn act(command: Command, last: Option<Command>, buffer: &mut Buffer, ring: &mut 
         Command::DeleteHorizontalSpace => buffer.delete_horizontal_space(),
         Command::JustOneSpace => buffer.just_one_space(),
         Command::OpenLine => buffer.open_line(),
+        Command::DeleteIndentation => buffer.delete_indentation(),
         Command::SelfInsert(letter) => {
             let mut text = String::new();
             text.push(letter);

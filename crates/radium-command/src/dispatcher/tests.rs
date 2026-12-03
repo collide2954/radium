@@ -376,3 +376,20 @@ fn joins_a_kill_of_the_window_with_the_last_kill() {
     session.press("C-k");
     assert_eq!(session.ring.len(), 2);
 }
+
+#[test]
+fn joins_lines_with_m_caret() {
+    let mut session = Session::new("x <-\n  1");
+    assert_eq!(
+        session.press("M-> M-^"),
+        [
+            Outcome::Ran(Command::EndOfBuffer),
+            Outcome::Ran(Command::DeleteIndentation)
+        ]
+    );
+    assert_eq!(session.text(), "x <- 1");
+    assert_eq!(
+        session.press("M-^"),
+        [Outcome::Refused(Command::DeleteIndentation)]
+    );
+}
