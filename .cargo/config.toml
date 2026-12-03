@@ -1,0 +1,8 @@
+[alias]
+xtask = "run --quiet --package xtask --target-dir target/xtask --"
+
+[build]
+jobs = 4
+
+[env]
+ICED_TEST_BACKEND = "tiny-skia"
