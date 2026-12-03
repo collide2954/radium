@@ -19,6 +19,7 @@ mod columns;
 mod edit;
 mod joined;
 mod lines;
+mod navigate;
 mod pieces;
 mod slice;
 mod units;
