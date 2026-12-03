@@ -36,7 +36,7 @@ fn lists_a_folder_and_visits_its_entries() {
     assert_eq!(app.current.buffer.point(), root.len() + 6);
     app.press(plain('n'));
     app.press(Key::plain(KeyCode::Named(NamedKey::Return)));
-    let inner = shown("/p/R");
+    let inner = Path::new("/p").join("R").display().to_string();
     assert_eq!(app.text(), format!("  {inner}:\n  ../\n  b.R\n"));
     app.press(plain('^'));
     assert_eq!(app.text(), format!("  {root}:\n  ../\n  R/\n  a.R\n"));
