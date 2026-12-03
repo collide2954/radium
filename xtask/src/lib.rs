@@ -5,6 +5,7 @@ pub mod coverage;
 pub mod dependencies;
 pub mod files;
 pub mod json;
+pub mod release;
 pub mod sha256;
 pub mod sizes;
 pub mod toml;
