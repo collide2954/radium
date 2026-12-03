@@ -14,9 +14,10 @@ fn counts_the_line_feeds_before_an_end() {
 #[test]
 fn finds_the_line_feed_with_a_number() {
     let bytes = b"a\nbc\n\nd";
-    assert_eq!(find_line_feed(bytes, 0), Some(1));
-    assert_eq!(find_line_feed(bytes, 1), Some(4));
-    assert_eq!(find_line_feed(bytes, 2), Some(5));
-    assert_eq!(find_line_feed(bytes, 3), None);
-    assert_eq!(find_line_feed(b"", 0), None);
+    assert_eq!(find_line_feed(bytes, 0), Ok(1));
+    assert_eq!(find_line_feed(bytes, 1), Ok(4));
+    assert_eq!(find_line_feed(bytes, 2), Ok(5));
+    assert_eq!(find_line_feed(bytes, 3), Err(3));
+    assert_eq!(find_line_feed(bytes, 9), Err(3));
+    assert_eq!(find_line_feed(b"", 0), Err(0));
 }

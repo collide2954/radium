@@ -87,14 +87,13 @@ pub fn count_line_feeds(bytes: &[u8], end: usize) -> (result: usize)
     count
 }
 
-#[must_use]
-pub fn find_line_feed(bytes: &[u8], number: usize) -> (result: Option<usize>)
+pub fn find_line_feed(bytes: &[u8], number: usize) -> (result: Result<usize, usize>)
     ensures
         match result {
-            Some(at) => at < bytes@.len() && bytes@[at as int] == 10u8 && line_feeds(
+            Ok(at) => at < bytes@.len() && bytes@[at as int] == 10u8 && line_feeds(
                 bytes@.take(at as int),
             ) == number,
-            None => line_feeds(bytes@) <= number,
+            Err(count) => count == line_feeds(bytes@) && count <= number,
         },
 {
     let mut seen: usize = 0;
@@ -111,7 +110,7 @@ pub fn find_line_feed(bytes: &[u8], number: usize) -> (result: Option<usize>)
         }
         if bytes[index] == 10 {
             if seen == number {
-                return Some(index);
+                return Ok(index);
             }
             seen += 1;
         }
@@ -120,7 +119,7 @@ pub fn find_line_feed(bytes: &[u8], number: usize) -> (result: Option<usize>)
     proof {
         assert(bytes@.take(index as int) =~= bytes@);
     }
-    None
+    Err(seen)
 }
 
 }
