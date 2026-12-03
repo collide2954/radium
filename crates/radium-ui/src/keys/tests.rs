@@ -120,3 +120,38 @@ fn ignores_other_events_and_keys() {
         None
     );
 }
+
+#[test]
+fn reads_meta_keys_that_the_option_key_changes() {
+    let meta = |letter| Some(Key::new(Modifiers::META, KeyCode::Char(letter)));
+    let event = press(character("f"), character("ƒ"), IcedModifiers::ALT);
+    assert_eq!(translate(&event), meta('f'));
+    let event = press(
+        character("5"),
+        character("ﬁ"),
+        IcedModifiers::ALT | IcedModifiers::SHIFT,
+    );
+    assert_eq!(translate(&event), meta('%'));
+    let event = press(
+        character("."),
+        character("˘"),
+        IcedModifiers::ALT | IcedModifiers::SHIFT,
+    );
+    assert_eq!(translate(&event), meta('>'));
+    let event = press(
+        character("x"),
+        character("˛"),
+        IcedModifiers::ALT | IcedModifiers::SHIFT,
+    );
+    assert_eq!(translate(&event), meta('X'));
+    let event = press(character("e"), IcedKey::Unidentified, IcedModifiers::ALT);
+    assert_eq!(translate(&event), meta('e'));
+    let event = press(character("é"), character("é"), IcedModifiers::ALT);
+    assert_eq!(translate(&event), meta('é'));
+    let event = press(
+        character("e"),
+        IcedKey::Unidentified,
+        IcedModifiers::empty(),
+    );
+    assert_eq!(translate(&event), None);
+}

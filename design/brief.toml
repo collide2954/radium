@@ -151,3 +151,4 @@ balanced_motion = "C-M-f, C-M-b, C-M-<right> and C-M-<left> move over R tokens a
 comment_dwim = "M-; comments the region, inserts # on a blank line, or aligns the comment of the line at column 32 as comment-column in Emacs; no fancy comments of ESS; no C-u M-; and no comment-set-column yet (ADR 0044)"
 blank_commands = "M-m, M-\\, M-SPC and C-o work as in Emacs; M-SPC runs just-one-space, not the full cycle-spacing of Emacs 29; a blank is a space or a tab (ADR 0045)"
 insert_assign = "M-- inserts \" <- \" in R code as ess-insert-assign and Alt+- in RStudio; a second press gives -; it is not negative-argument because there are no prefix arguments; no cycle of assignment operators yet (ADR 0046)"
+mac_option_keys = "Iced 0.14 cannot set option_as_alt, so with Meta the key without modifiers gives the character and Shift uses the US layout; not tested on a real Mac (ADR 0027)"

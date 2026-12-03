@@ -74,6 +74,55 @@ fn single(text: &str) -> Option<char> {
     }
 }
 
+const SHIFTED: [(char, char); 21] = [
+    ('1', '!'),
+    ('2', '@'),
+    ('3', '#'),
+    ('4', '$'),
+    ('5', '%'),
+    ('6', '^'),
+    ('7', '&'),
+    ('8', '*'),
+    ('9', '('),
+    ('0', ')'),
+    ('-', '_'),
+    ('=', '+'),
+    ('[', '{'),
+    (']', '}'),
+    ('\\', '|'),
+    (';', ':'),
+    ('\'', '"'),
+    (',', '<'),
+    ('.', '>'),
+    ('/', '?'),
+    ('`', '~'),
+];
+
+fn shifted(letter: char) -> char {
+    if letter.is_ascii_lowercase() {
+        return letter.to_ascii_uppercase();
+    }
+    SHIFTED
+        .iter()
+        .find(|(base, _)| *base == letter)
+        .map_or(letter, |(_, upper)| *upper)
+}
+
+fn meta_char(base: &str, modified: &IcedKey, shift: bool) -> Option<char> {
+    let letter = single(base);
+    let changed = match modified {
+        IcedKey::Character(text) => single(text),
+        _ => None,
+    };
+    match (letter, changed) {
+        (_, Some(changed)) if changed.is_ascii() => Some(changed),
+        (Some(letter), _) if letter.is_ascii() => {
+            Some(if shift { shifted(letter) } else { letter })
+        }
+        (letter, changed) => changed.or(letter),
+    }
+}
+
 #[must_use]
 pub fn translate(event: &Event) -> Option<Key> {
     let Event::KeyPressed {
@@ -95,6 +144,9 @@ pub fn translate(event: &Event) -> Option<Key> {
         (IcedKey::Named(named), _) => {
             chosen.shift = modifiers.shift();
             named_code(*named)?
+        }
+        (IcedKey::Character(base), modified) if chosen.meta => {
+            KeyCode::Char(meta_char(base, modified, modifiers.shift())?)
         }
         (IcedKey::Character(_), IcedKey::Character(text)) => KeyCode::Char(single(text)?),
         _ => return None,

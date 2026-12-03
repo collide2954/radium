@@ -82,3 +82,8 @@ All notable changes to radium are in this file. The format follows
   Verus proves that the scan stops and stays in the text.
 - The bundled fonts JetBrains Mono 2.304 and Inter 4.1 (SIL Open Font License 1.1), recorded in
   `design/assets.toml`.
+
+### Fixed
+
+- On macOS, Option with a letter or a digit gives the Meta key, not the character that Option
+  types, for example `M-f` and not `M-ƒ`.
