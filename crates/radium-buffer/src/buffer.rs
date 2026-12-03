@@ -11,6 +11,7 @@ mod editing;
 mod killing;
 mod marking;
 mod motion;
+mod words;
 
 #[cfg(test)]
 mod tests;

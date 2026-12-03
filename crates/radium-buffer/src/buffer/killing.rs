@@ -111,6 +111,48 @@ impl Buffer {
         Some(self.kill(point, end))
     }
 
+    pub fn kill_word(&mut self) -> (result: Option<String>)
+        ensures
+            match result {
+                Some(text) => final(self).spec_text().len() + encode_utf8(text@).len() == old(
+                    self,
+                ).spec_text().len() && encode_utf8(text@).len() > 0,
+                None => *final(self) == *old(self),
+            },
+    {
+        proof {
+            use_type_invariant(&*self);
+            self.lemma_placed();
+        }
+        let point = self.point;
+        let end = self.word_end();
+        if end == point || !self.document.rope().is_char_boundary(end) {
+            return None;
+        }
+        Some(self.kill(point, end))
+    }
+
+    pub fn backward_kill_word(&mut self) -> (result: Option<String>)
+        ensures
+            match result {
+                Some(text) => final(self).spec_text().len() + encode_utf8(text@).len() == old(
+                    self,
+                ).spec_text().len() && encode_utf8(text@).len() > 0,
+                None => *final(self) == *old(self),
+            },
+    {
+        proof {
+            use_type_invariant(&*self);
+            self.lemma_placed();
+        }
+        let point = self.point;
+        let start = self.word_start();
+        if start == point || !self.document.rope().is_char_boundary(start) {
+            return None;
+        }
+        Some(self.kill(start, point))
+    }
+
     pub fn yank(&mut self, ring: &KillRing) -> (result: bool)
         ensures
             result ==> ring.spec_current() is Some,

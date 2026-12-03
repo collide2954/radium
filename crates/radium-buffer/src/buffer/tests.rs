@@ -281,3 +281,28 @@ fn marks_the_whole_buffer() {
     assert_eq!(buffer.mark(), Some(5));
     assert!(buffer.active());
 }
+
+#[test]
+fn moves_over_words() {
+    let mut buffer = at("x <- foo.bar(é1)", 0);
+    let mut ends = Vec::new();
+    while buffer.forward_word() {
+        ends.push(buffer.point());
+    }
+    assert_eq!(ends, [1, 8, 12, 16, 17]);
+    let mut starts = Vec::new();
+    while buffer.backward_word() {
+        starts.push(buffer.point());
+    }
+    assert_eq!(starts, [13, 9, 5, 0]);
+}
+
+#[test]
+fn kills_words_on_each_side() {
+    let mut buffer = at("foo bar", 4);
+    assert_eq!(buffer.kill_word().as_deref(), Some("bar"));
+    assert_eq!(buffer.kill_word(), None);
+    assert_eq!(buffer.backward_kill_word().as_deref(), Some("foo "));
+    assert_eq!(text(&buffer), "");
+    assert_eq!(buffer.backward_kill_word(), None);
+}
