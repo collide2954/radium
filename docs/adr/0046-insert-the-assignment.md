@@ -11,7 +11,7 @@ the operator with spaces around it.
 | ESS repeat | when the text before the point is `" <- "`, a second press replaces it with the typed character | <https://github.com/emacs-ess/ESS/blob/master/lisp/ess-s-lang.el> |
 | ESS strings | in a string or a comment, the command inserts the typed character | <https://github.com/emacs-ess/ESS/blob/master/lisp/ess-s-lang.el> |
 | ESS key | ESS 18.10 removed the default key (`ess-smart-S-assign-key` is obsolete); `C-c C-=` runs `ess-cycle-assign` | <https://github.com/emacs-ess/ESS/blob/master/lisp/ess-custom.el>, <https://github.com/emacs-ess/ESS/blob/master/lisp/ess-r-mode.el> |
-| RStudio key | `Alt+-` inserts the assignment operator | <https://support.posit.co/hc/en-us/articles/200711853-Keyboard-Shortcuts-in-the-RStudio-IDE> |
+| RStudio key | `Alt+-` inserts the assignment operator | <https://docs.posit.co/ide/user/ide/reference/shortcuts.html> (`Alt+-`, `Option+-` on macOS) |
 | Emacs key | `M--` is `negative-argument` | <https://github.com/emacs-mirror/emacs/blob/master/lisp/bindings.el> |
 
 ## Decision
