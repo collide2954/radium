@@ -14,6 +14,7 @@ use radium_keymap::key::Key;
 use radium_keymap::keymap::Keymap;
 use radium_minibuffer::minibuffer::Minibuffer;
 use radium_mode::mode::Mode;
+use radium_search::isearch::Isearch;
 use radium_window::window::{Place, Window};
 
 use crate::frame::FrameAction;
@@ -23,6 +24,7 @@ use crate::tokens::{ACCENT, BACKGROUND, DANGER, TEXT, WARNING};
 
 mod buffers;
 mod chrome;
+mod isearch;
 mod prompt;
 mod scroll;
 mod view;
@@ -31,7 +33,7 @@ mod visits;
 #[cfg(test)]
 mod tests;
 
-const APP_COMMANDS: [&str; 8] = [
+const APP_COMMANDS: [&str; 10] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -40,6 +42,8 @@ const APP_COMMANDS: [&str; 8] = [
     scroll::SCROLL_UP,
     scroll::SCROLL_DOWN,
     scroll::RECENTER,
+    isearch::ISEARCH_FORWARD,
+    isearch::ISEARCH_BACKWARD,
 ];
 
 #[derive(Debug, Clone)]
@@ -92,6 +96,8 @@ pub struct App {
     height: Option<f32>,
     place: Option<Place>,
     previous_place: Option<Place>,
+    search: Option<Isearch>,
+    last_search: Vec<u8>,
 }
 
 impl Default for App {
@@ -171,6 +177,8 @@ impl App {
             height: None,
             place: None,
             previous_place: None,
+            search: None,
+            last_search: Vec::new(),
         }
     }
 
@@ -228,16 +236,22 @@ impl App {
         self.previous_place = self.place.take();
         if let Some(minibuffer) = self.minibuffer.take() {
             self.press_in_minibuffer(minibuffer, key);
+        } else if let Some(search) = self.search.take() {
+            self.press_in_search(search, key);
         } else {
-            let outcome =
-                self.dispatcher
-                    .press(key, &self.keymap, &mut self.current.buffer, &mut self.ring);
-            match outcome {
-                Outcome::Other(name) => self.run_other(&name),
-                outcome => self.echo = echo_of(&outcome),
-            }
+            self.dispatch(key);
         }
         self.follow_point();
+    }
+
+    fn dispatch(&mut self, key: Key) {
+        let outcome =
+            self.dispatcher
+                .press(key, &self.keymap, &mut self.current.buffer, &mut self.ring);
+        match outcome {
+            Outcome::Other(name) => self.run_other(&name),
+            outcome => self.echo = echo_of(&outcome),
+        }
     }
 
     fn run_other(&mut self, name: &str) {
@@ -249,6 +263,8 @@ impl App {
             visits::SAVE_BUFFER => self.save(),
             visits::SWITCH_TO_BUFFER => self.open_switch_buffer(),
             scroll::SCROLL_UP | scroll::SCROLL_DOWN | scroll::RECENTER => self.scroll(name),
+            isearch::ISEARCH_FORWARD => self.open_search(true),
+            isearch::ISEARCH_BACKWARD => self.open_search(false),
             _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }

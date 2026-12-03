@@ -2,20 +2,23 @@ use iced::widget::text::Span;
 use iced::widget::{column, container, mouse_area, rich_text, span, text};
 use iced::{Background, Element, Font, Length};
 use radium_mode::highlight::highlight;
+use radium_search::isearch::Isearch;
 
 use super::chrome::framed;
 use super::{App, Message};
 use crate::fonts::{CODE, INTERFACE};
 use crate::layout::{Piece, layout};
 use crate::tokens::{
-    ACCENT, BACKGROUND, CODE_SIZE, INTERFACE_SIZE, MUTED, ON_ACCENT, SPACE_MEDIUM, SPACE_SMALL,
-    SURFACE, TEXT, face_color,
+    ACCENT, BACKGROUND, CODE_SIZE, INTERFACE_SIZE, MATCH, MUTED, ON_ACCENT, SPACE_MEDIUM,
+    SPACE_SMALL, SURFACE, TEXT, face_color,
 };
 
 fn piece_span(piece: Piece) -> Span<'static, (), Font> {
     let shown = span(piece.text);
     if piece.point {
         shown.color(ON_ACCENT).background(ACCENT)
+    } else if piece.found {
+        shown.color(TEXT).background(MATCH)
     } else {
         shown.color(face_color(piece.face))
     }
@@ -76,7 +79,8 @@ impl App {
     pub fn view(&self) -> Element<'_, Message> {
         let content = self.text();
         let runs = highlight(self.current.mode, &content);
-        let lines = layout(&content, &runs, self.current.buffer.point());
+        let found = self.search.as_ref().and_then(Isearch::span);
+        let lines = layout(&content, &runs, self.current.buffer.point(), found);
         let shown = lines
             .into_iter()
             .skip(self.top_line())
@@ -92,9 +96,10 @@ impl App {
             .padding([SPACE_SMALL, SPACE_MEDIUM])
             .width(Length::Fill)
             .style(surface);
-        let message: Element<'_, Message> = match self.prompt_line() {
-            Some(line) => prompt_view(line),
-            None => text(self.echo.clone())
+        let message: Element<'_, Message> = match (self.prompt_line(), self.search_line()) {
+            (Some(line), _) => prompt_view(line),
+            (None, Some(line)) => text(line).size(INTERFACE_SIZE).color(TEXT).into(),
+            (None, None) => text(self.echo.clone())
                 .size(INTERFACE_SIZE)
                 .color(MUTED)
                 .into(),

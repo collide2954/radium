@@ -45,10 +45,16 @@ pub enum Text {
     Yes,
     No,
     WriteFile,
+    Isearch,
+    Failing,
+    Wrapped,
+    FailingWrapped,
+    Backward,
+    MarkSaved,
 }
 
 impl Text {
-    pub const ALL: [Text; 42] = [
+    pub const ALL: [Text; 48] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -91,6 +97,12 @@ impl Text {
         Text::Yes,
         Text::No,
         Text::WriteFile,
+        Text::Isearch,
+        Text::Failing,
+        Text::Wrapped,
+        Text::FailingWrapped,
+        Text::Backward,
+        Text::MarkSaved,
     ];
 }
 
@@ -141,6 +153,12 @@ pub fn english(text: Text) -> &'static str {
         Text::Yes => "yes",
         Text::No => "no",
         Text::WriteFile => "Write file: {directory}",
+        Text::Isearch => "{state}I-search{direction}: {string}",
+        Text::Failing => "Failing ",
+        Text::Wrapped => "Wrapped ",
+        Text::FailingWrapped => "Failing wrapped ",
+        Text::Backward => " backward",
+        Text::MarkSaved => "Mark saved where search started",
     }
 }
 

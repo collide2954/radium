@@ -16,6 +16,7 @@ radium-files = { path = "../radium-files" }
 radium-keymap = { path = "../radium-keymap" }
 radium-minibuffer = { path = "../radium-minibuffer" }
 radium-mode = { path = "../radium-mode" }
+radium-search = { path = "../radium-search" }
 radium-window = { path = "../radium-window" }
 
 [lints]

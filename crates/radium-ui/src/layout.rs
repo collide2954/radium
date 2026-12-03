@@ -8,6 +8,7 @@ pub struct Piece {
     pub text: String,
     pub face: Face,
     pub point: bool,
+    pub found: bool,
 }
 
 struct Cursor<'a> {
@@ -29,11 +30,12 @@ impl Cursor<'_> {
     }
 }
 
-fn push(line: &mut Vec<Piece>, letter: char, face: Face, point: bool) {
+fn push(line: &mut Vec<Piece>, letter: char, face: Face, point: bool, found: bool) {
     if let Some(last) = line.last_mut()
         && !point
         && !last.point
         && last.face == face
+        && last.found == found
     {
         last.text.push(letter);
         return;
@@ -42,11 +44,18 @@ fn push(line: &mut Vec<Piece>, letter: char, face: Face, point: bool) {
         text: letter.to_string(),
         face,
         point,
+        found,
     });
 }
 
 #[must_use]
-pub fn layout(text: &str, runs: &[Run], point: usize) -> Vec<Vec<Piece>> {
+pub fn layout(
+    text: &str,
+    runs: &[Run],
+    point: usize,
+    found: Option<(usize, usize)>,
+) -> Vec<Vec<Piece>> {
+    let inside = |offset: usize| found.is_some_and(|(start, end)| start <= offset && offset < end);
     let mut lines: Vec<Vec<Piece>> = Vec::new();
     let mut line: Vec<Piece> = Vec::new();
     let mut cursor = Cursor {
@@ -57,15 +66,16 @@ pub fn layout(text: &str, runs: &[Run], point: usize) -> Vec<Vec<Piece>> {
     for (offset, letter) in text.char_indices() {
         if letter == '\n' {
             if offset == point {
-                push(&mut line, ' ', Face::Default, true);
+                push(&mut line, ' ', Face::Default, true, false);
             }
             lines.push(std::mem::take(&mut line));
         } else {
-            push(&mut line, letter, cursor.face_at(offset), offset == point);
+            let face = cursor.face_at(offset);
+            push(&mut line, letter, face, offset == point, inside(offset));
         }
     }
     if point == text.len() {
-        push(&mut line, ' ', Face::Default, true);
+        push(&mut line, ' ', Face::Default, true, false);
     }
     lines.push(line);
     lines
