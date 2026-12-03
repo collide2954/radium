@@ -146,6 +146,27 @@ impl Buffer {
         let _ = self.replace(start, end, nothing);
     }
 
+    pub fn change(&mut self, start: usize, end: usize, text: &str) -> (result: bool)
+        ensures
+            result ==> final(self).spec_text() == spliced(
+                old(self).spec_text(),
+                start as int,
+                end as int,
+                text.spec_bytes(),
+            ),
+            !result ==> final(self).spec_text() == old(self).spec_text(),
+    {
+        proof {
+            use_type_invariant(&*self);
+            self.lemma_placed();
+        }
+        let rope = self.document.rope();
+        if start > end || end > rope.len() || !rope.is_char_boundary(start) || !rope.is_char_boundary(end) {
+            return false;
+        }
+        self.replace(start, end, text).is_ok()
+    }
+
     pub fn insert(&mut self, text: &str) -> (result: Result<(), EditError>)
         ensures
             match result {

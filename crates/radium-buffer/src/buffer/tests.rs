@@ -247,3 +247,17 @@ fn keeps_the_mark_active_until_an_edit_or_a_quit() {
     assert!(buffer.undo());
     assert!(!buffer.active());
 }
+
+#[test]
+fn changes_a_span_in_one_edit() {
+    let mut buffer = Buffer::new("t", "aé c");
+    assert!(buffer.change(1, 3, "e"));
+    assert_eq!(text(&buffer), "ae c");
+    assert!(!buffer.change(3, 2, ""));
+    assert!(!buffer.change(0, 9, ""));
+    let mut accented = Buffer::new("t", "é");
+    assert!(!accented.change(1, 2, ""));
+    assert!(!accented.change(0, 1, ""));
+    assert!(buffer.undo());
+    assert_eq!(text(&buffer), "aé c");
+}
