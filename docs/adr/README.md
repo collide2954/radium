@@ -27,3 +27,4 @@ the next number. A change to a decision gets a new record.
 | [0020](0020-write-own-r-tools.md) | Write our own R tools |
 | [0021](0021-native-installers-and-no-traffic.md) | Ship native installers and send nothing by default |
 | [0022](0022-pin-the-gate-tools.md) | Pin the gate tools in xtask |
+| [0023](0023-keep-the-syntax-tree-flat.md) | Keep the syntax tree as a flat list of entries |

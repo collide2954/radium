@@ -30,6 +30,17 @@ UTF-8 encoding of its characters.
 The proofs do not show anything about speed. The rope is a flat list of chunks for now (see
 `[pending_review]` in the brief).
 
+### `radium-syntax`
+
+| Function | What the proof shows |
+| --- | --- |
+| `lex` | The lengths of the tokens add up to the length of the text. Each token has one byte or more. Each token ends at a char boundary of the text. |
+| `parse` | The tokens of the tree have the three properties of `lex`. The starts and the ends of the nodes balance. |
+| Parser functions | Each function stops on each input. The tokens of the tree are always the tokens of the lexer up to the position of the parser, in the same order. |
+
+The proofs do not show that the tree follows the R grammar. The tests check the shape of the tree.
+A fuzz target for the lexer and the parser does not exist yet (see `[pending_review]`).
+
 ### Plan
 
 | Part | Crate | Property to prove |
@@ -37,7 +48,6 @@ The proofs do not show anything about speed. The rope is a flat list of chunks f
 | UTF-16 positions | `radium-text` | Each conversion between offsets and UTF-16 positions is correct. |
 | Protocol codec | `radium-protocol` | The reader gives back each message that the writer writes. |
 | TOML | `radium-toml` | The reader gives back each value that the writer writes. An unchanged document prints back byte for byte. |
-| R lexer and parser | `radium-syntax` | The syntax tree prints back to the same text. |
 | Analysis | `radium-query` | To be specified with the first analysis. |
 | Formatter | `radium-format` | To be specified with the first formatter rules. |
 

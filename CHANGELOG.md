@@ -17,3 +17,5 @@ All notable changes to radium are in this file. The format follows
 - `radium-text`: a Verus-proved rope of UTF-8 chunks with edits, slices, char boundaries,
   lines and columns.
 - `radium-text`: a Verus-proved document with a tree of states for undo and redo.
+- `radium-syntax`: an R lexer and a lossless, error-tolerant R parser. Verus proves that the
+  tree keeps each byte of the text in order and that the parser stops on each input.

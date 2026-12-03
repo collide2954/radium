@@ -65,6 +65,8 @@ Add a name here before you use a new concept.
 | lexer | The code that divides R text into tokens. |
 | syntax tree | The lossless tree of an R file. It keeps each byte of the text. |
 | node | One element of the syntax tree. |
+| entry | One item of the flat syntax tree: the start of a node, a token or the end of a node. |
+| nesting limit | The deepest nesting that the parser reads. Deeper text goes into error nodes. |
 | trivia | Spaces, line feeds and comments of the R text. |
 | error node | A node that contains text that the parser cannot read. |
 | reparse | The update of the syntax tree after an edit. |

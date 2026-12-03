@@ -100,3 +100,7 @@ flat_rope = "the rope is a flat list of chunks of 1 to 1024 bytes, not yet the b
 undo_model = "the document keeps a tree of states; undo goes to the parent state, redo goes to the most recent child; the Emacs undo command, where an undo is a new edit, comes later on top of this tree, as in vundo"
 columns = "a column counts characters (Unicode scalar values) from the start of the line; display width (tabs, wide characters) comes with the view"
 utf16 = "UTF-16 positions wait until a tool needs them"
+r_tokens = "the lexer follows gram.y of R: raw strings r\"(...)\" with dashes, %op% specials, ** as ^, := as an assignment, |> and => pipes, \\ lambdas; ]] is two ] tokens and the parser pairs them; non-ASCII characters can start and continue a name"
+syntax_tree = "a flat list of entries instead of a tree of node objects (ADR 0023)"
+nesting_limit = "the parser reads 256 levels of nesting; deeper text goes into error nodes"
+fuzz_targets = "the fuzz targets for the lexer and the parser need cargo-fuzz and a nightly toolchain; add them with the milestone gate"
