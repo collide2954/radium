@@ -77,6 +77,11 @@ fn has_the_emacs_keys_by_default() {
         ("C-SPC", "set-mark-command"),
         ("M-y", "yank-pop"),
         ("C-/", "undo"),
+        ("C-v", "scroll-up-command"),
+        ("<next>", "scroll-up-command"),
+        ("M-v", "scroll-down-command"),
+        ("<prior>", "scroll-down-command"),
+        ("C-l", "recenter-top-bottom"),
     ] {
         assert_eq!(
             find(&keymap, keys),
