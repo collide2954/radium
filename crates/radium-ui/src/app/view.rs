@@ -1,5 +1,5 @@
 use iced::widget::text::Span;
-use iced::widget::{column, container, rich_text, scrollable, span, text};
+use iced::widget::{column, container, rich_text, span, text};
 use iced::{Background, Element, Font, Length};
 use radium_mode::highlight::highlight;
 
@@ -76,8 +76,13 @@ impl App {
         let content = self.text();
         let runs = highlight(self.current.mode, &content);
         let lines = layout(&content, &runs, self.current.buffer.point());
-        let body = column(lines.into_iter().map(line_view));
-        let editor = container(scrollable(body).height(Length::Fill))
+        let shown = lines
+            .into_iter()
+            .skip(self.top_line())
+            .take(self.rows())
+            .map(line_view);
+        let editor = container(column(shown))
+            .clip(true)
             .padding(SPACE_MEDIUM)
             .width(Length::Fill)
             .height(Length::Fill);

@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
-use iced::keyboard;
 use iced::theme::Palette;
 use iced::{Subscription, Theme};
+use iced::{keyboard, window};
 use radium_buffer::buffer::Buffer;
 use radium_buffer::kill_ring::KillRing;
 use radium_command::command::Command;
@@ -14,12 +14,14 @@ use radium_keymap::key::Key;
 use radium_keymap::keymap::Keymap;
 use radium_minibuffer::minibuffer::Minibuffer;
 use radium_mode::mode::Mode;
+use radium_window::window::Window;
 
 use crate::keys::translate;
 use crate::strings::{Text, english, fill};
 use crate::tokens::{ACCENT, BACKGROUND, DANGER, TEXT, WARNING};
 
 mod prompt;
+mod scroll;
 mod view;
 mod visits;
 
@@ -29,6 +31,7 @@ mod tests;
 #[derive(Debug, Clone)]
 pub enum Message {
     Key(keyboard::Event),
+    Window(window::Event),
 }
 
 struct Visit {
@@ -36,6 +39,7 @@ struct Visit {
     path: Option<PathBuf>,
     saved: String,
     mode: Mode,
+    window: Window,
 }
 
 impl Visit {
@@ -61,6 +65,7 @@ pub struct App {
     asking: Asking,
     files: Box<dyn FileSystem>,
     directory: PathBuf,
+    height: Option<f32>,
 }
 
 impl Default for App {
@@ -122,6 +127,7 @@ impl App {
                 path: None,
                 saved: scratch.to_owned(),
                 mode: Mode::R,
+                window: Window::new(scroll::DEFAULT_ROWS),
             },
             others: Vec::new(),
             ring: KillRing::new(),
@@ -132,6 +138,7 @@ impl App {
             asking: Asking::Command,
             files,
             directory,
+            height: None,
         }
     }
 
@@ -188,15 +195,16 @@ impl App {
     pub fn press(&mut self, key: Key) {
         if let Some(minibuffer) = self.minibuffer.take() {
             self.press_in_minibuffer(minibuffer, key);
-            return;
+        } else {
+            let outcome =
+                self.dispatcher
+                    .press(key, &self.keymap, &mut self.current.buffer, &mut self.ring);
+            match outcome {
+                Outcome::Other(name) => self.run_other(&name),
+                outcome => self.echo = echo_of(&outcome),
+            }
         }
-        let outcome =
-            self.dispatcher
-                .press(key, &self.keymap, &mut self.current.buffer, &mut self.ring);
-        match outcome {
-            Outcome::Other(name) => self.run_other(&name),
-            outcome => self.echo = echo_of(&outcome),
-        }
+        self.follow_point();
     }
 
     fn run_other(&mut self, name: &str) {
@@ -205,6 +213,7 @@ impl App {
             visits::FIND_FILE => self.open_find_file(self.default_directory()),
             visits::SAVE_BUFFER => self.save(),
             visits::SWITCH_TO_BUFFER => self.open_switch_buffer(),
+            scroll::SCROLL_UP | scroll::SCROLL_DOWN | scroll::RECENTER => self.scroll(name),
             _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }
@@ -216,11 +225,19 @@ impl App {
                     self.press(key);
                 }
             }
+            Message::Window(window::Event::Opened { size, .. } | window::Event::Resized(size)) => {
+                self.height = Some(size.height);
+                self.follow_point();
+            }
+            Message::Window(_) => {}
         }
     }
 
     pub fn subscription(&self) -> Subscription<Message> {
-        keyboard::listen().map(Message::Key)
+        Subscription::batch([
+            keyboard::listen().map(Message::Key),
+            window::events().map(|(_, event)| Message::Window(event)),
+        ])
     }
 
     #[must_use]

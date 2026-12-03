@@ -3,7 +3,9 @@ use std::path::{MAIN_SEPARATOR, Path, PathBuf};
 use radium_buffer::buffer::Buffer;
 use radium_files::FileError;
 use radium_mode::mode::{Mode, mode_of};
+use radium_window::window::Window;
 
+use super::scroll::DEFAULT_ROWS;
 use super::{App, Asking, Visit};
 use crate::strings::{Text, english, fill};
 
@@ -115,6 +117,7 @@ impl App {
             path: Some(path),
             saved: text,
             mode,
+            window: Window::new(DEFAULT_ROWS),
         });
     }
 

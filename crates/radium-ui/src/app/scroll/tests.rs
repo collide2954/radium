@@ -1,0 +1,92 @@
+use iced::{Size, window};
+use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
+
+use super::{DEFAULT_ROWS, visible_rows};
+use crate::app::{App, Message};
+
+fn control(letter: char) -> Key {
+    Key::new(Modifiers::CONTROL, KeyCode::Char(letter))
+}
+
+fn meta(letter: char) -> Key {
+    Key::new(Modifiers::META, KeyCode::Char(letter))
+}
+
+fn long_scratch(newlines: usize) -> App {
+    let mut app = App::new();
+    app.update(Message::Window(window::Event::Resized(Size::new(
+        800.0, 400.0,
+    ))));
+    app.press(meta('>'));
+    for _ in 0..newlines {
+        app.press(Key::plain(KeyCode::Named(NamedKey::Return)));
+    }
+    app
+}
+
+#[test]
+fn counts_the_visible_rows() {
+    assert_eq!(visible_rows(None, 0), DEFAULT_ROWS);
+    assert_eq!(visible_rows(Some(10.0), 0), 1);
+    assert_eq!(visible_rows(Some(400.0), 0), 18);
+    assert_eq!(visible_rows(Some(400.0), 10), 9);
+}
+
+#[test]
+fn follows_the_point_down_the_buffer() {
+    let app = long_scratch(30);
+    assert_eq!(app.rows(), 18);
+    assert_eq!(app.top_line(), 18);
+    assert!(app.mode_line().contains("(34,0)"), "{}", app.mode_line());
+}
+
+#[test]
+fn scrolls_by_screens_and_recenters() {
+    let mut app = long_scratch(60);
+    app.press(meta('<'));
+    assert_eq!(app.top_line(), 0);
+    app.press(control('v'));
+    assert_eq!(app.top_line(), 16);
+    assert!(app.mode_line().contains("(17,0)"), "{}", app.mode_line());
+    app.press(meta('v'));
+    assert_eq!(app.top_line(), 0);
+    assert!(app.mode_line().contains("(17,0)"), "{}", app.mode_line());
+    app.press(meta('v'));
+    assert_eq!(app.echo(), "Beginning of buffer");
+    for _ in 0..3 {
+        app.press(control('v'));
+    }
+    assert_eq!(app.top_line(), 48);
+    app.press(control('v'));
+    assert_eq!(app.echo(), "End of buffer");
+    app.press(control('l'));
+    assert_eq!(app.top_line(), 39);
+}
+
+#[test]
+fn moves_the_point_up_when_the_window_scrolls_back() {
+    let mut app = long_scratch(60);
+    app.press(meta('<'));
+    app.press(control('v'));
+    app.press(control('v'));
+    for _ in 0..17 {
+        app.press(control('n'));
+    }
+    assert!(app.mode_line().contains("(50,0)"), "{}", app.mode_line());
+    app.press(meta('v'));
+    assert_eq!(app.top_line(), 16);
+    assert!(app.mode_line().contains("(34,0)"), "{}", app.mode_line());
+}
+
+#[test]
+fn takes_the_size_of_a_new_window_and_ignores_other_events() {
+    let mut app = App::new();
+    let opened = window::Event::Opened {
+        position: None,
+        size: Size::new(800.0, 400.0),
+    };
+    app.update(Message::Window(opened));
+    assert_eq!(app.rows(), 18);
+    app.update(Message::Window(window::Event::Focused));
+    assert_eq!(app.rows(), 18);
+}

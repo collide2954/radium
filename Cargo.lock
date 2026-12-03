@@ -2072,6 +2072,7 @@ dependencies = [
  "radium-keymap",
  "radium-minibuffer",
  "radium-mode",
+ "radium-window",
 ]
 
 [[package]]
