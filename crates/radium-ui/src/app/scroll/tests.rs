@@ -61,6 +61,15 @@ fn scrolls_by_screens_and_recenters() {
     assert_eq!(app.echo(), "End of buffer");
     app.press(control('l'));
     assert_eq!(app.top_line(), 39);
+    app.press(control('l'));
+    assert_eq!(app.top_line(), 48);
+    app.press(control('l'));
+    assert_eq!(app.top_line(), 31);
+    app.press(control('l'));
+    assert_eq!(app.top_line(), 39);
+    app.press(control('f'));
+    app.press(control('l'));
+    assert_eq!(app.top_line(), 40);
 }
 
 #[test]

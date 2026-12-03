@@ -14,7 +14,7 @@ use radium_keymap::key::Key;
 use radium_keymap::keymap::Keymap;
 use radium_minibuffer::minibuffer::Minibuffer;
 use radium_mode::mode::Mode;
-use radium_window::window::Window;
+use radium_window::window::{Place, Window};
 
 use crate::keys::translate;
 use crate::strings::{Text, english, fill};
@@ -66,6 +66,8 @@ pub struct App {
     files: Box<dyn FileSystem>,
     directory: PathBuf,
     height: Option<f32>,
+    place: Option<Place>,
+    previous_place: Option<Place>,
 }
 
 impl Default for App {
@@ -139,6 +141,8 @@ impl App {
             files,
             directory,
             height: None,
+            place: None,
+            previous_place: None,
         }
     }
 
@@ -193,6 +197,7 @@ impl App {
     }
 
     pub fn press(&mut self, key: Key) {
+        self.previous_place = self.place.take();
         if let Some(minibuffer) = self.minibuffer.take() {
             self.press_in_minibuffer(minibuffer, key);
         } else {

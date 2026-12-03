@@ -13,6 +13,24 @@ pub struct Window {
     rows: usize,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Place {
+    Middle,
+    Top,
+    Bottom,
+}
+
+impl Place {
+    #[must_use]
+    pub fn next(self) -> Place {
+        match self {
+            Place::Middle => Place::Top,
+            Place::Top => Place::Bottom,
+            Place::Bottom => Place::Middle,
+        }
+    }
+}
+
 pub open spec fn holds(top: int, rows: int, line: int) -> bool {
     top <= line < top + rows
 }
@@ -118,7 +136,7 @@ impl Window {
         }
     }
 
-    pub fn recenter(&mut self, line: usize)
+    pub fn place(&mut self, line: usize, place: Place)
         requires
             old(self).well(),
         ensures
@@ -126,7 +144,11 @@ impl Window {
             final(self).shows(line as int),
             final(self).spec_rows() == old(self).spec_rows(),
     {
-        self.top = centered(line, self.rows);
+        self.top = match place {
+            Place::Middle => centered(line, self.rows),
+            Place::Top => line,
+            Place::Bottom => line.saturating_sub(self.rows - 1),
+        };
     }
 
     pub fn scroll_forward(&mut self, count: usize) -> (moved: bool)

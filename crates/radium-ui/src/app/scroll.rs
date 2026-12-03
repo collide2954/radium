@@ -1,5 +1,7 @@
 use std::cmp::Ordering;
 
+use radium_window::window::Place;
+
 use super::App;
 use crate::strings::{Text, english};
 use crate::tokens::{CODE_SIZE, INTERFACE_SIZE, SPACE_MEDIUM, SPACE_SMALL};
@@ -77,7 +79,9 @@ impl App {
             SCROLL_DOWN => self.current.window.scroll_backward(),
             _ => {
                 let line = self.point_line();
-                self.current.window.recenter(line);
+                let place = self.previous_place.map_or(Place::Middle, Place::next);
+                self.current.window.place(line, place);
+                self.place = Some(place);
                 true
             }
         };
