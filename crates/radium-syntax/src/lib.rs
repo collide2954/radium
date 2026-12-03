@@ -1,3 +1,4 @@
+pub mod balance;
 pub mod highlight;
 pub mod lexer;
 pub mod parser;
