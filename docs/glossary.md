@@ -32,6 +32,8 @@ Add a name here before you use a new concept.
 | window | An area of the frame that shows one buffer. |
 | top line | The first line of the buffer that a window shows. |
 | frame | A top-level window of the operating system. |
+| title bar | The bar at the top of the frame with the title and the window controls. |
+| control | A button of the title bar that minimizes, maximizes or closes the frame. |
 | point | The position of the cursor in a buffer. |
 | mark | A saved position in a buffer. |
 | region | The text between the point and the mark. |
