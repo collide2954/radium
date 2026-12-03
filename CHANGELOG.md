@@ -42,3 +42,6 @@ All notable changes to radium are in this file. The format follows
 - `radium-ui` and the `radium` program: the first frame with Iced. It shows the `*scratch*`
   buffer with R highlighting, the point, the mode line and the echo area, and it runs the Emacs
   keys through the dispatcher.
+- `radium-minibuffer` and `M-x`: a vertical list of commands that narrows while the user types,
+  as in vertico and orderless. Verus proves that the selection is always valid.
+- `radium-command`: the list of command names and a run of a command by its name.

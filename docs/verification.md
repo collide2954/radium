@@ -121,6 +121,16 @@ tests check this.
 The proofs do not show that the blocks follow the CommonMark rules for fences. The tests check
 this.
 
+### `radium-minibuffer`
+
+| Function | What the proof shows |
+| --- | --- |
+| All functions of `Minibuffer` | Each match index is an index of a candidate. When there are matches, the selection is an index of a match. When there are none, the selection is zero. |
+
+The proofs do not show that the matches are the result of the filter for the current input. The
+proof of the filter in `radium-completion` shows that the filter is exact, and the tests check
+the minibuffer.
+
 ### Plan
 
 | Part | Crate | Property to prove |
