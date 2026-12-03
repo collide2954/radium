@@ -51,6 +51,8 @@ Add a name here before you use a new concept.
 | candidate | One possible answer in a completion list. |
 | prompt | The text before the input in the minibuffer, for example `M-x `. |
 | selection | The candidate that `RET` accepts. |
+| visit | A buffer together with the file that it shows and the text of the last save. |
+| file system | The trait that reads, writes and lists files. Tests use files in memory. |
 | pattern | The input of the user in the minibuffer, split at spaces into components. |
 | component | One space-separated part of a pattern. A candidate must contain each component. |
 | smart case | A component with an upper-case letter matches case-sensitively, other components do not. |
