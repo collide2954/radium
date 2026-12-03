@@ -152,6 +152,7 @@ the minibuffer.
 | --- | --- |
 | `highlight` | For each mode, the lengths of the runs add up to the length of the text in bytes. |
 | `mode_of` | The function stops and does not overflow. The proof does not show which mode a name gets. The tests check this. |
+| `r_code_span` | A result contains the offset, ends at or before the end of the text and has char boundaries at both ends. The proof does not show that the span is an R cell. The tests check this. |
 
 The proof of `highlight` trusts the contract of `piece`: the slice of the text from `start` to
 `end` has exactly the bytes from `start` to `end`. `vstd` has no postcondition for the `str`

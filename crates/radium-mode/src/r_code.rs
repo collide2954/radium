@@ -33,7 +33,7 @@ pub open spec fn spans(text: Seq<u8>, offset: int, result: Option<(usize, usize)
     }
 }
 
-fn markdown_region(text: &str, offset: usize) -> (result: Option<(usize, usize)>)
+fn markdown_span(text: &str, offset: usize) -> (result: Option<(usize, usize)>)
     ensures
         spans(text.spec_bytes(), offset as int, result),
 {
@@ -72,7 +72,7 @@ fn markdown_region(text: &str, offset: usize) -> (result: Option<(usize, usize)>
 }
 
 #[must_use]
-pub fn r_region(mode: Mode, text: &str, offset: usize) -> (result: Option<(usize, usize)>)
+pub fn r_code_span(mode: Mode, text: &str, offset: usize) -> (result: Option<(usize, usize)>)
     ensures
         spans(text.spec_bytes(), offset as int, result),
 {
@@ -85,7 +85,7 @@ pub fn r_region(mode: Mode, text: &str, offset: usize) -> (result: Option<(usize
                 None
             }
         },
-        Mode::Markdown => markdown_region(text, offset),
+        Mode::Markdown => markdown_span(text, offset),
         Mode::Toml | Mode::Text | Mode::Directory => None,
     }
 }

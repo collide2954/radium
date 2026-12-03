@@ -1,6 +1,7 @@
 use radium_indent::indent::{OFFSET, indentation};
 use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
 use radium_mode::mode::Mode;
+use radium_mode::r_code::r_code_span;
 
 use super::App;
 use crate::strings::{Text, english};
@@ -28,12 +29,21 @@ fn piece(text: &str, start: usize, end: usize) -> &str {
 }
 
 impl App {
+    fn indent_in(&self, text: &str, start: usize) -> Option<usize> {
+        let (from, to) = r_code_span(self.current.mode, text, start)?;
+        indentation(piece(text, from, to), start.checked_sub(from)?)
+    }
+
+    fn in_r(&self) -> bool {
+        r_code_span(self.current.mode, &self.text(), self.current.buffer.point()).is_some()
+    }
+
     fn reindent(&mut self, line: usize) {
         let text = self.text();
         let Some(start) = self.current.buffer.document().rope().line_start(line) else {
             return;
         };
-        let Some(target) = indentation(&text, start) else {
+        let Some(target) = self.indent_in(&text, start) else {
             return;
         };
         let blank = blank_end(&text, start);
@@ -62,7 +72,7 @@ impl App {
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;
         }
-        if self.current.mode == Mode::R {
+        if self.in_r() {
             self.reindent(self.point_line());
             return;
         }
@@ -76,10 +86,7 @@ impl App {
     }
 
     pub(super) fn press_electric(&mut self, key: Key) -> bool {
-        if self.current.mode != Mode::R
-            || self.dispatcher.waiting()
-            || key.modifiers() != Modifiers::NONE
-        {
+        if self.dispatcher.waiting() || key.modifiers() != Modifiers::NONE || !self.in_r() {
             return false;
         }
         let done = match key.code() {
@@ -116,7 +123,7 @@ impl App {
         };
         let blank = blank_end(&text, start).min(point);
         let kept = piece(&text, blank, point).trim_end_matches([' ', '\t']);
-        let prefix = match indentation(&text, start) {
+        let prefix = match self.indent_in(&text, start) {
             Some(target) => format!("{}{kept}", " ".repeat(target)),
             None => piece(&text, start, point).to_owned(),
         };
@@ -127,7 +134,7 @@ impl App {
             piece(&text, rest, text.len())
         );
         let new_start = start + prefix.len() + 1;
-        let indent = indentation(&after, new_start).unwrap_or(0);
+        let indent = self.indent_in(&after, new_start).unwrap_or(0);
         let replacement = format!("{prefix}\n{}", " ".repeat(indent));
         self.replace_before_point(start, rest, &replacement)
     }
@@ -147,7 +154,7 @@ impl App {
             piece(&text, 0, point),
             piece(&text, point, text.len())
         );
-        let Some(target) = indentation(&after, start) else {
+        let Some(target) = self.indent_in(&after, start) else {
             return false;
         };
         let replacement = format!("{}{}}}", " ".repeat(target), piece(&text, blank, point));

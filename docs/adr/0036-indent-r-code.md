@@ -35,9 +35,13 @@ correct indentation. A new line must also start at the correct indentation, as w
   line. `}` reindents its line. Each of the two keys makes one change of the buffer, so one
   undo removes the key and its indentation. `TAB` reindents the line; when the point is in the
   indentation, it goes to the end of the indentation.
-- In other major modes, `TAB` inserts spaces up to the next multiple of 2.
+- In R cells and R code blocks of Markdown and Quarto buffers, `TAB`, `RET` and `}` work as
+  in R buffers. The rules read only the lines of the cell. `r_code_span` in `radium-mode` finds
+  the cell around the point with the blocks of `radium-markdown`. Verus proves that the span
+  contains the offset and has char boundaries at both ends.
+- In other places, `TAB` inserts spaces up to the next multiple of 2.
 
 ## Consequences
 
 - The proofs do not show that the rules are correct. The tests check them.
-- R code in Markdown and Quarto cells does not get R indentation yet.
+- On the fence lines and in prose of a Markdown buffer, `TAB` inserts spaces.

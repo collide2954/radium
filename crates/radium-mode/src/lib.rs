@@ -1,3 +1,3 @@
 pub mod highlight;
 pub mod mode;
-pub mod region;
+pub mod r_code;

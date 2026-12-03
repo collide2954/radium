@@ -92,6 +92,7 @@ Add a name here before you use a new concept.
 | face | The kind of look of a piece of text, for example keyword or string. The theme gives each face a color. |
 | run | A piece of text with one face. The highlighter makes one run for each token. |
 | block | A run of whole lines of a Markdown document with one role: prose, a fence line, code or a cell. |
+| R code span | The bytes of R code around an offset: the whole buffer in R mode, or the R cell or R code block in Markdown. |
 | fence | A line of three or more backticks or tildes that opens or closes a fenced block. |
 | code cell | A fenced block that can run, for example a block that starts with ```` ```{r} ````. Also "cell". knitr calls it a chunk. |
 | syntax tree | The lossless tree of an R file. It keeps each byte of the text. |

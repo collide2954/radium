@@ -90,3 +90,23 @@ fn leaves_strings_and_indentation_alone() {
     typed(&mut app, "}");
     assert!(app.text().ends_with("\n\"\n}  "));
 }
+
+#[test]
+fn indents_r_cells_in_markdown() {
+    let mut app = at_end();
+    app.current.mode = Mode::Markdown;
+    typed(&mut app, "\n```{r}\nf <- function() {\nx\n}\n```\ntext");
+    assert!(
+        app.text()
+            .ends_with("\n```{r}\nf <- function() {\n  x\n}\n```\ntext")
+    );
+    app.press(named(NamedKey::Tab));
+    assert!(app.text().ends_with("\ntext  "));
+    app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('p')));
+    app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('p')));
+    app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('p')));
+    app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('a')));
+    typed(&mut app, "    ");
+    app.press(named(NamedKey::Tab));
+    assert!(app.text().contains("\n  x\n}\n```\n"));
+}
