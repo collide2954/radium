@@ -97,6 +97,7 @@ Add a name here before you use a new concept.
 | run | A piece of text with one face. The highlighter makes one run for each token. |
 | block | A run of whole lines of a Markdown document with one role: prose, a fence line, code or a cell. |
 | balanced expression | An R name, number or string, or a group from `(`, `{`, `[` or `[[` to its close. Emacs calls it a sexp. |
+| fill | To join the words of a paragraph and break the lines at the fill column, which is 70. |
 | top-level expression | An R expression that is not in a group or in another expression, for example a function definition or a call at the start of a line. Emacs calls it a defun. |
 | R code span | The bytes of R code around an offset: the whole buffer in R mode, or the R cell or R code block in Markdown. |
 | fence | A line of three or more backticks or tildes that opens or closes a fenced block. |

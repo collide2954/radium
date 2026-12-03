@@ -34,6 +34,7 @@ mod count;
 mod defun;
 mod describe;
 mod dired;
+mod fill;
 mod goto;
 mod indent;
 mod indent_region;

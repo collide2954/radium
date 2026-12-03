@@ -167,3 +167,4 @@ trailing_whitespace = "M-x delete-trailing-whitespace removes spaces and tabs at
 goto_char = "M-g c reads a character position from 1 with the prompt Go to char: and does not set the mark, as in Emacs; no default from the number at the point (ADR 0058)"
 indent_region = "C-M-\\ indents the lines of the region with the R rules and keeps the lines outside R code; no message (ADR 0036)"
 quoted_insert = "C-q inserts the next key as one character with the control characters of Emacs; Meta keys quit; no octal codes yet (ADR 0059)"
+fill_paragraph = "M-q fills R comments and roxygen fields as ESS does, and prose in text and Markdown buffers, at column 70; no fill of R code or call arguments, and no set-fill-column yet (ADR 0060)"

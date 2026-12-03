@@ -65,6 +65,7 @@ All notable changes to radium are in this file. The format follows
 - `radium-indent` and R indentation: `TAB`, and electric indentation after `RET` and `}`.
 - `indent-region` (`C-M-\`) indents the R lines of the region.
 - `quoted-insert` (`C-q`) inserts the next key as a character.
+- `fill-paragraph` (`M-q`) fills R comments, roxygen fields and prose at column 70.
 - `radium-project` and `project-find-file` (`C-x p f`).
 - The directory buffer (`C-x d`) with `RET`, `^`, `g`, `n`, `p` and `q`. Read-only buffers.
 - `kill-ring-save` (`M-w`) and `mark-whole-buffer` (`C-x h`).
