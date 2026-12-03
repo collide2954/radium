@@ -63,6 +63,16 @@ impl Document {
         }
     }
 
+    pub proof fn lemma_valid(tracked &self)
+        ensures
+            valid_utf8(self.spec_text()),
+            self.spec_text().len() <= usize::MAX,
+    {
+        use_type_invariant(self);
+        self.rope.lemma_valid();
+        self.rope.lemma_fits();
+    }
+
     #[must_use]
     pub fn new(text: &str) -> (result: Document)
         ensures

@@ -53,4 +53,56 @@ pub proof fn lemma_splice_valid(before: Seq<u8>, start: int, end: int, inserted:
     assert(head + inserted + tail =~= spliced(before, start, end, inserted));
 }
 
+pub open spec fn moved(offset: int, start: int, end: int, inserted: int) -> int {
+    if offset <= start {
+        offset
+    } else if offset < end {
+        start
+    } else {
+        offset - (end - start) + inserted
+    }
+}
+
+pub proof fn lemma_moved_boundary(
+    before: Seq<u8>,
+    start: int,
+    end: int,
+    inserted: Seq<u8>,
+    offset: int,
+)
+    requires
+        valid_utf8(before),
+        valid_utf8(inserted),
+        0 <= start <= end <= before.len(),
+        is_char_boundary(before, start),
+        is_char_boundary(before, end),
+        0 <= offset <= before.len(),
+        is_char_boundary(before, offset),
+    ensures
+        0 <= moved(offset, start, end, inserted.len() as int) <= spliced(
+            before,
+            start,
+            end,
+            inserted,
+        ).len(),
+        is_char_boundary(
+            spliced(before, start, end, inserted),
+            moved(offset, start, end, inserted.len() as int),
+        ),
+{
+    let after = spliced(before, start, end, inserted);
+    let target = moved(offset, start, end, inserted.len() as int);
+    lemma_splice_valid(before, start, end, inserted);
+    if offset == 0 || offset == start || offset == end || (start < offset && offset < end) {
+        assert(is_char_boundary(after, target));
+    } else if offset == before.len() {
+        assert(target == after.len());
+        assert(is_char_boundary(after, after.len() as int));
+    } else {
+        assert(after[target] == before[offset]);
+        assert(is_char_boundary(before, offset) <==> !is_continuation_byte(before[offset]));
+        assert(is_char_boundary(after, target) <==> !is_continuation_byte(after[target]));
+    }
+}
+
 }
