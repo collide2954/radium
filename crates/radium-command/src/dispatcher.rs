@@ -93,6 +93,10 @@ fn move_point(command: Command, buffer: &mut Buffer) -> bool {
             buffer.deactivate_mark();
             true
         },
+        Command::MarkWholeBuffer => {
+            buffer.mark_whole_buffer();
+            true
+        },
         _ => true,
     }
 }
@@ -104,6 +108,11 @@ fn act(command: Command, last: Option<Command>, buffer: &mut Buffer, ring: &mut 
         Command::Newline => buffer.insert("\n").is_ok(),
         Command::KillRegion => keep_kill(buffer.kill_region(), last, ring),
         Command::KillLine => keep_kill(buffer.kill_line(), last, ring),
+        Command::KillRingSave => {
+            let copied = keep_kill(buffer.copy_region(), last, ring);
+            buffer.deactivate_mark();
+            copied
+        },
         Command::Yank => buffer.yank(ring),
         Command::YankPop => {
             let after_yank = match last {

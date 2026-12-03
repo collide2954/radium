@@ -248,3 +248,37 @@ fn forgets_the_last_command_after_an_outside_change() {
     session.press("C-k");
     assert_eq!(session.ring.len(), 2);
 }
+
+#[test]
+fn copies_the_region_and_marks_the_whole_buffer() {
+    let mut session = Session::new("ab cd");
+    assert_eq!(
+        session.press("M-w"),
+        [Outcome::Refused(Command::KillRingSave)]
+    );
+    assert_eq!(
+        session.press("C-x h"),
+        [
+            Outcome::Pending("C-x".to_owned()),
+            Outcome::Ran(Command::MarkWholeBuffer)
+        ]
+    );
+    assert_eq!(session.buffer.point(), 0);
+    assert_eq!(session.buffer.mark(), Some(5));
+    assert_eq!(session.press("M-w"), [Outcome::Ran(Command::KillRingSave)]);
+    assert!(!session.buffer.active());
+    assert_eq!(session.text(), "ab cd");
+    session.press("C-y");
+    assert_eq!(session.text(), "ab cdab cd");
+    session.dispatcher.set_read_only(true);
+    session.press("C-x h");
+    assert_eq!(session.press("M-w"), [Outcome::Ran(Command::KillRingSave)]);
+}
+
+#[test]
+fn appends_a_copy_to_a_kill() {
+    let mut session = Session::new("ab\ncd");
+    session.press("C-x h C-k M-w");
+    assert_eq!(session.text(), "\ncd");
+    assert_eq!(session.ring.current(), Some("ab\ncd"));
+}

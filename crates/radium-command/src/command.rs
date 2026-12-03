@@ -27,6 +27,8 @@ pub enum Command {
     Undo,
     UndoRedo,
     KeyboardQuit,
+    KillRingSave,
+    MarkWholeBuffer,
     SelfInsert(char),
 }
 
@@ -75,6 +77,8 @@ fn motion_named(name: &[u8]) -> Option<Command> {
         Some(Command::ExchangePointAndMark)
     } else if name == b"keyboard-quit".as_slice() {
         Some(Command::KeyboardQuit)
+    } else if name == b"mark-whole-buffer".as_slice() {
+        Some(Command::MarkWholeBuffer)
     } else {
         None
     }
@@ -99,12 +103,14 @@ fn edit_named(name: &[u8]) -> Option<Command> {
         Some(Command::Undo)
     } else if name == b"undo-redo".as_slice() {
         Some(Command::UndoRedo)
+    } else if name == b"kill-ring-save".as_slice() {
+        Some(Command::KillRingSave)
     } else {
         None
     }
 }
 
-pub const COMMAND_NAMES: [&str; 20] = [
+pub const COMMAND_NAMES: [&str; 22] = [
     "forward-char",
     "backward-char",
     "next-line",
@@ -125,6 +131,8 @@ pub const COMMAND_NAMES: [&str; 20] = [
     "yank-pop",
     "undo",
     "undo-redo",
+    "kill-ring-save",
+    "mark-whole-buffer",
 ];
 
 #[must_use]
