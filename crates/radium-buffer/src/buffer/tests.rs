@@ -216,3 +216,14 @@ fn takes_a_new_name_and_keeps_the_text() {
     assert_eq!(text(&buffer), "abc");
     assert_eq!(buffer.point(), 2);
 }
+
+#[test]
+fn goes_to_a_char_boundary_only() {
+    let mut buffer = at("aé b", 0);
+    assert!(buffer.goto(3));
+    assert_eq!(buffer.point(), 3);
+    assert!(!buffer.goto(2));
+    assert!(!buffer.goto(9));
+    assert_eq!(buffer.point(), 3);
+    assert!(buffer.goto(5));
+}

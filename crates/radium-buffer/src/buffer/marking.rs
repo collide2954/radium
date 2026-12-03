@@ -70,6 +70,26 @@ impl Buffer {
             Span::new(self.point, mark)
         }
     }
+
+    pub fn goto(&mut self, offset: usize) -> (result: bool)
+        ensures
+            final(self).spec_text() == old(self).spec_text(),
+            final(self).spec_mark() == old(self).spec_mark(),
+            result ==> final(self).spec_point() == offset,
+            !result ==> final(self).spec_point() == old(self).spec_point(),
+    {
+        proof {
+            use_type_invariant(&*self);
+            self.lemma_placed();
+        }
+        let rope = self.document.rope();
+        if offset > rope.len() || !rope.is_char_boundary(offset) {
+            return false;
+        }
+        self.goal = None;
+        self.point = offset;
+        true
+    }
 }
 
 }
