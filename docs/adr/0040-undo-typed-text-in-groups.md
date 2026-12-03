@@ -15,16 +15,22 @@ time. Emacs removes typed text in groups.
 ## Decision
 
 - `Document::join_last` joins the last undo state with the state before it. It does this only
-  when the last state is the newest state, its parent is the state before it, it removes no
-  text, and it inserts at the end of the text that the state before it inserted. The text does
-  not change. After the join, one undo goes back to the text before both states.
+  when the last state is the newest state and its parent is the state before it, and in one of
+  three cases:
+  - The last state removes no text and inserts at the end of the text that the state before
+    it inserted.
+  - Both states only remove text, and the last state removes the text directly before the
+    text that the state before it removed (`DEL` again).
+  - Both states only remove text at the same offset (`C-d` again).
+  The text does not change. After the join, one undo goes back to the text before both states.
 - Verus proves that the history stays correct after a join: each state still changes its
   parent text into its own text, and each redo link still points to a child.
-- The dispatcher joins a typed character with the typed characters directly before it. A group
-  has 20 characters at most. Each other command starts a new group.
+- The dispatcher joins a typed character with the typed characters directly before it, a
+  `delete-char` with the `delete-char` commands directly before it and a
+  `delete-backward-char` with the `delete-backward-char` commands directly before it. A group
+  has 20 changes at most. Each other command starts a new group.
 
 ## Consequences
 
-- `delete-char` and `delete-backward-char` do not join yet. Emacs joins them too.
 - Electric `RET` and `}` are their own undo steps, because they do not go through the
   dispatcher as typed characters.

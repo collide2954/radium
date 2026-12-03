@@ -7,7 +7,7 @@ use vstd::utf8::{encode_utf8, is_char_boundary, valid_utf8};
 
 #[cfg(verus_only)]
 use self::history::{
-    applies, history_holds, inserted_bytes, lemma_history_join, lemma_history_push,
+    applies, history_holds, inserted_bytes, joins, lemma_history_join, lemma_history_push,
     lemma_history_redo, lemma_undo, redo_holds, removed_bytes, step_holds, text_holds,
 };
 #[cfg(verus_only)]
@@ -178,24 +178,11 @@ impl Document {
             return false;
         }
         let middle = current - 1;
-        let last = &self.states[current];
-        let before = &self.states[middle];
-        if last.parent != middle || !last.removed.is_empty() {
+        if self.states[current].parent != middle {
             return false;
         }
-        let Some(end) = before.start.checked_add(byte_length(before.inserted.as_str())) else {
+        let Some(merged) = merged_state(&self.states[middle], &self.states[current]) else {
             return false;
-        };
-        if last.start != end {
-            return false;
-        }
-        let mut inserted = before.inserted.clone();
-        inserted.push_str(last.inserted.as_str());
-        let merged = State {
-            parent: before.parent,
-            start: before.start,
-            removed: before.removed.clone(),
-            inserted,
         };
         let previous = self.take();
         let rope = previous.rope;
@@ -283,6 +270,43 @@ impl Document {
         rope.splice(state.start, end, state.inserted.as_str());
         *self = Document { rope, states, redo, current: child, texts };
         true
+    }
+}
+
+fn joined(first: &str, second: &str) -> (result: String)
+    ensures
+        result@ == first@ + second@,
+{
+    let mut text = first.to_owned();
+    text.push_str(second);
+    text
+}
+
+fn merged_state(first: &State, second: &State) -> (result: Option<State>)
+    ensures
+        match result {
+            Some(merged) => joins(*first, *second, merged),
+            None => true,
+        },
+{
+    let first_end = first.start.checked_add(byte_length(first.inserted.as_str()))?;
+    if second.removed.is_empty() && second.start == first_end {
+        let inserted = joined(first.inserted.as_str(), second.inserted.as_str());
+        let removed = first.removed.clone();
+        return Some(State { parent: first.parent, start: first.start, removed, inserted });
+    }
+    if !first.inserted.is_empty() || !second.inserted.is_empty() {
+        return None;
+    }
+    let second_end = second.start.checked_add(byte_length(second.removed.as_str()))?;
+    if second_end == first.start {
+        let removed = joined(second.removed.as_str(), first.removed.as_str());
+        Some(State { parent: first.parent, start: second.start, removed, inserted: String::new() })
+    } else if second.start == first.start {
+        let removed = joined(first.removed.as_str(), second.removed.as_str());
+        Some(State { parent: first.parent, start: first.start, removed, inserted: String::new() })
+    } else {
+        None
     }
 }
 

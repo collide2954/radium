@@ -1,7 +1,7 @@
 use vstd::prelude::*;
 
 #[cfg(verus_only)]
-use vstd::utf8::{encode_utf8, is_char_boundary, valid_utf8};
+use vstd::utf8::{encode_utf8, is_char_boundary, is_continuation_byte, valid_utf8};
 
 #[cfg(verus_only)]
 use crate::rope::spliced;
@@ -186,6 +186,125 @@ pub proof fn lemma_join_applies(grand: Seq<u8>, middle: Seq<u8>, last: Seq<u8>, 
     assert(last =~= spliced(grand, start, end, inserted_bytes(merged)));
 }
 
+pub open spec fn joins(first: State, second: State, merged: State) -> bool {
+    &&& merged.parent == first.parent
+    &&& {
+        ||| {
+            &&& second.removed@.len() == 0
+            &&& second.start == first.start + inserted_bytes(first).len()
+            &&& merged.start == first.start
+            &&& merged.removed@ == first.removed@
+            &&& merged.inserted@ == first.inserted@ + second.inserted@
+        }
+        ||| {
+            &&& first.inserted@.len() == 0
+            &&& second.inserted@.len() == 0
+            &&& merged.inserted@.len() == 0
+            &&& second.start + removed_bytes(second).len() == first.start
+            &&& merged.start == second.start
+            &&& merged.removed@ == second.removed@ + first.removed@
+        }
+        ||| {
+            &&& first.inserted@.len() == 0
+            &&& second.inserted@.len() == 0
+            &&& merged.inserted@.len() == 0
+            &&& second.start == first.start
+            &&& merged.start == first.start
+            &&& merged.removed@ == first.removed@ + second.removed@
+        }
+    }
+}
+
+pub proof fn lemma_join_backward(grand: Seq<u8>, middle: Seq<u8>, last: Seq<u8>, first: State, second: State, merged: State)
+    requires
+        valid_utf8(grand),
+        valid_utf8(middle),
+        applies(grand, middle, first),
+        applies(middle, last, second),
+        first.inserted@.len() == 0,
+        second.inserted@.len() == 0,
+        merged.inserted@.len() == 0,
+        second.start + removed_bytes(second).len() == first.start,
+        merged.start == second.start,
+        merged.removed@ == second.removed@ + first.removed@,
+    ensures
+        applies(grand, last, merged),
+{
+    let cut = first.start as int;
+    let end = cut + removed_bytes(first).len();
+    let start = second.start as int;
+    assert(inserted_bytes(first) =~= Seq::<u8>::empty());
+    assert(inserted_bytes(second) =~= Seq::<u8>::empty());
+    assert(inserted_bytes(merged) =~= Seq::<u8>::empty());
+    assert(removed_bytes(merged) == removed_bytes(second) + removed_bytes(first));
+    assert(middle.take(cut) =~= grand.take(cut));
+    if start < cut {
+        assert(middle[start] == grand[start]);
+    }
+    assert(grand.subrange(start, end) =~= removed_bytes(second) + removed_bytes(first));
+    assert(last =~= spliced(grand, start, end, inserted_bytes(merged)));
+}
+
+pub proof fn lemma_join_forward(grand: Seq<u8>, middle: Seq<u8>, last: Seq<u8>, first: State, second: State, merged: State)
+    requires
+        valid_utf8(grand),
+        valid_utf8(middle),
+        applies(grand, middle, first),
+        applies(middle, last, second),
+        first.inserted@.len() == 0,
+        second.inserted@.len() == 0,
+        merged.inserted@.len() == 0,
+        second.start == first.start,
+        merged.start == first.start,
+        merged.removed@ == first.removed@ + second.removed@,
+    ensures
+        applies(grand, last, merged),
+{
+    let start = first.start as int;
+    let gap = removed_bytes(first).len();
+    let inner = start + removed_bytes(second).len();
+    let end = inner + gap;
+    assert(inserted_bytes(first) =~= Seq::<u8>::empty());
+    assert(inserted_bytes(second) =~= Seq::<u8>::empty());
+    assert(inserted_bytes(merged) =~= Seq::<u8>::empty());
+    assert(removed_bytes(merged) == removed_bytes(first) + removed_bytes(second));
+    assert(middle.skip(start) =~= grand.skip(start + gap));
+    assert(middle.len() == grand.len() - gap);
+    if inner < middle.len() {
+        assert(middle[inner] == grand[end]);
+        assert(is_continuation_byte(middle[inner]) == is_continuation_byte(grand[end]));
+        assert(is_char_boundary(middle, inner));
+        assert(is_char_boundary(grand, end));
+    } else {
+        assert(is_char_boundary(grand, grand.len() as int));
+        assert(end == grand.len());
+    }
+    assert(grand.subrange(start, end) =~= removed_bytes(first) + removed_bytes(second));
+    assert(last =~= spliced(grand, start, end, inserted_bytes(merged)));
+}
+
+pub proof fn lemma_joins_applies(grand: Seq<u8>, middle: Seq<u8>, last: Seq<u8>, first: State, second: State, merged: State)
+    requires
+        valid_utf8(grand),
+        valid_utf8(middle),
+        applies(grand, middle, first),
+        applies(middle, last, second),
+        joins(first, second, merged),
+    ensures
+        applies(grand, last, merged),
+{
+    if second.removed@.len() == 0 && second.start == first.start + inserted_bytes(first).len()
+        && merged.start == first.start && merged.removed@ == first.removed@ && merged.inserted@
+        == first.inserted@ + second.inserted@ {
+        lemma_join_applies(grand, middle, last, first, second, merged);
+    } else if second.start + removed_bytes(second).len() == first.start && merged.start
+        == second.start && merged.removed@ == second.removed@ + first.removed@ {
+        lemma_join_backward(grand, middle, last, first, second, merged);
+    } else {
+        lemma_join_forward(grand, middle, last, first, second, merged);
+    }
+}
+
 pub proof fn lemma_history_join(
     texts: Seq<Seq<u8>>,
     states: Seq<State>,
@@ -196,14 +315,7 @@ pub proof fn lemma_history_join(
         history_holds(texts, states, redo),
         3 <= texts.len(),
         states[texts.len() - 1].parent == texts.len() - 2,
-        states[texts.len() - 1].removed@.len() == 0,
-        states[texts.len() - 1].start == states[texts.len() - 2].start + inserted_bytes(
-            states[texts.len() - 2],
-        ).len(),
-        merged.parent == states[texts.len() - 2].parent,
-        merged.start == states[texts.len() - 2].start,
-        merged.removed@ == states[texts.len() - 2].removed@,
-        merged.inserted@ == states[texts.len() - 2].inserted@ + states[texts.len() - 1].inserted@,
+        joins(states[texts.len() - 2], states[texts.len() - 1], merged),
     ensures
         history_holds(
             texts.take(texts.len() - 1).update(texts.len() - 2, texts[texts.len() - 1]),
@@ -219,7 +331,9 @@ pub proof fn lemma_history_join(
     assert(step_holds(texts, states, last));
     assert(step_holds(texts, states, middle));
     let grand = states[middle].parent as int;
-    lemma_join_applies(texts[grand], texts[middle], texts[last], states[middle], states[last], merged);
+    assert(text_holds(texts[grand]));
+    assert(text_holds(texts[middle]));
+    lemma_joins_applies(texts[grand], texts[middle], texts[last], states[middle], states[last], merged);
     assert forall|node: int| 0 <= node < new_texts.len() implies #[trigger] text_holds(
         new_texts[node],
     ) by {

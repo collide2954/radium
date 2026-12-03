@@ -28,7 +28,7 @@ pub struct Dispatcher {
     pending: Vec<Key>,
     last: Option<Command>,
     read_only: bool,
-    typed: usize,
+    joined: usize,
 }
 
 impl Default for Dispatcher {
@@ -141,13 +141,27 @@ fn act(command: Command, last: Option<Command>, buffer: &mut Buffer, ring: &mut 
     }
 }
 
-fn typed_after(command: Command, last: Option<Command>, typed: usize, buffer: &mut Buffer) -> usize {
-    let typing = matches!(command, Command::SelfInsert(_));
-    let after_typing = matches!(last, Some(Command::SelfInsert(_)));
-    if !typing {
+fn same_group(command: Command, last: Option<Command>) -> bool {
+    let Some(previous) = last else {
+        return false;
+    };
+    match command {
+        Command::SelfInsert(_) => matches!(previous, Command::SelfInsert(_)),
+        Command::DeleteChar => matches!(previous, Command::DeleteChar),
+        Command::DeleteBackwardChar => matches!(previous, Command::DeleteBackwardChar),
+        _ => false,
+    }
+}
+
+fn joined_after(command: Command, last: Option<Command>, joined: usize, buffer: &mut Buffer) -> usize {
+    let groups = matches!(
+        command,
+        Command::SelfInsert(_) | Command::DeleteChar | Command::DeleteBackwardChar
+    );
+    if !groups {
         0
-    } else if after_typing && typed < JOIN_LIMIT && buffer.join_undo() {
-        typed + 1
+    } else if same_group(command, last) && joined < JOIN_LIMIT && buffer.join_undo() {
+        joined + 1
     } else {
         1
     }
@@ -156,7 +170,7 @@ fn typed_after(command: Command, last: Option<Command>, typed: usize, buffer: &m
 impl Dispatcher {
     #[must_use]
     pub fn new() -> Dispatcher {
-        Dispatcher { pending: Vec::new(), last: None, read_only: false, typed: 0 }
+        Dispatcher { pending: Vec::new(), last: None, read_only: false, joined: 0 }
     }
 
     pub fn set_read_only(&mut self, read_only: bool) {
@@ -179,8 +193,8 @@ impl Dispatcher {
             return Outcome::ReadOnly(command);
         }
         let done = act(command, self.last, buffer, ring);
-        self.typed = if done {
-            typed_after(command, self.last, self.typed, buffer)
+        self.joined = if done {
+            joined_after(command, self.last, self.joined, buffer)
         } else {
             0
         };

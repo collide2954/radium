@@ -121,3 +121,33 @@ fn joins_only_an_insertion_at_the_end_of_the_last() {
     assert!(document.redo());
     assert_eq!(text_of(&document), "aZXc");
 }
+
+#[test]
+fn joins_deletions_on_each_side() {
+    let mut document = Document::new("abcdef");
+    assert_eq!(document.edit(span(4, 5), ""), Ok(()));
+    assert_eq!(document.edit(span(3, 4), ""), Ok(()));
+    assert!(document.join_last());
+    assert_eq!(document.edit(span(1, 2), ""), Ok(()));
+    assert!(!document.join_last());
+    assert_eq!(document.edit(span(1, 2), ""), Ok(()));
+    assert!(document.join_last());
+    assert_eq!(text_of(&document), "af");
+    assert!(document.undo());
+    assert_eq!(text_of(&document), "abcf");
+    assert!(document.undo());
+    assert_eq!(text_of(&document), "abcdef");
+}
+
+#[test]
+fn joins_deletions_of_wide_characters() {
+    let mut document = Document::new("xé€y");
+    assert_eq!(document.edit(span(3, 6), ""), Ok(()));
+    assert_eq!(document.edit(span(1, 3), ""), Ok(()));
+    assert!(document.join_last());
+    assert_eq!(document.edit(span(1, 1), "z"), Ok(()));
+    assert!(document.join_last());
+    assert_eq!(text_of(&document), "xzy");
+    assert!(document.undo());
+    assert_eq!(text_of(&document), "xé€y");
+}

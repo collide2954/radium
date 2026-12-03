@@ -323,3 +323,14 @@ fn starts_a_new_undo_group_after_another_command() {
     session.press("C-/");
     assert_eq!(session.text(), "");
 }
+
+#[test]
+fn undoes_repeated_deletions_in_one_group() {
+    let mut session = Session::new("abcdef");
+    session.press("C-f C-f C-f C-f DEL DEL C-d C-d");
+    assert_eq!(session.text(), "ab");
+    session.press("C-/");
+    assert_eq!(session.text(), "abef");
+    session.press("C-/");
+    assert_eq!(session.text(), "abcdef");
+}
