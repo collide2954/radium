@@ -79,10 +79,11 @@ pub enum Text {
     CharPosition,
     FileBytes,
     EndPosition,
+    GotoChar,
 }
 
 impl Text {
-    pub const ALL: [Text; 76] = [
+    pub const ALL: [Text; 77] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -159,6 +160,7 @@ impl Text {
         Text::CharPosition,
         Text::FileBytes,
         Text::EndPosition,
+        Text::GotoChar,
     ];
 }
 
@@ -251,6 +253,7 @@ fn command_english(text: Text) -> &'static str {
         }
         Text::FileBytes => ", file ...",
         Text::EndPosition => "point={point} of {total} (EOB) column={column}",
+        Text::GotoChar => "Go to char: ",
         _ => "",
     }
 }

@@ -71,7 +71,7 @@ impl App {
     fn accept(&mut self, minibuffer: Minibuffer, choice: Option<String>) {
         let asking = std::mem::replace(&mut self.asking, Asking::Command);
         let choice = match asking {
-            Asking::File(..) | Asking::Line | Asking::ReplaceFrom => choice
+            Asking::File(..) | Asking::Line | Asking::Char | Asking::ReplaceFrom => choice
                 .or_else(|| Some(minibuffer.input().to_owned()).filter(|input| !input.is_empty())),
             Asking::ReplaceTo(_) => Some(minibuffer.input().to_owned()),
             _ => choice,
@@ -93,6 +93,12 @@ impl App {
                 if !self.goto_line(&input) {
                     self.minibuffer = Some(minibuffer);
                     self.asking = Asking::Line;
+                }
+            }
+            (Asking::Char, Some(input)) => {
+                if !self.goto_char(&input) {
+                    self.minibuffer = Some(minibuffer);
+                    self.asking = Asking::Char;
                 }
             }
             (asking, None) => {
@@ -139,7 +145,7 @@ impl App {
         let minibuffer = self.minibuffer.as_ref()?;
         if matches!(
             self.asking,
-            Asking::Line | Asking::ReplaceFrom | Asking::ReplaceTo(_)
+            Asking::Line | Asking::Char | Asking::ReplaceFrom | Asking::ReplaceTo(_)
         ) {
             return Some(format!("{}{}", minibuffer.prompt(), minibuffer.input()));
         }

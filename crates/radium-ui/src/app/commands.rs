@@ -6,7 +6,7 @@ use super::{
     transpose_lines, visits, whole_line, zap,
 };
 
-pub(super) const APP_COMMANDS: [&str; 40] = [
+pub(super) const APP_COMMANDS: [&str; 41] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -47,6 +47,7 @@ pub(super) const APP_COMMANDS: [&str; 40] = [
     blank_lines::DELETE_BLANK_LINES,
     trailing::DELETE_TRAILING_WHITESPACE,
     transpose_lines::TRANSPOSE_LINES,
+    goto::GOTO_CHAR,
 ];
 
 impl App {
@@ -97,6 +98,7 @@ impl App {
             blank_lines::DELETE_BLANK_LINES => self.delete_blank_lines(),
             trailing::DELETE_TRAILING_WHITESPACE => self.delete_trailing_whitespace(),
             transpose_lines::TRANSPOSE_LINES => self.transpose_lines(),
+            goto::GOTO_CHAR => self.open_goto_char(),
             case::UPCASE_WORD | case::DOWNCASE_WORD | case::CAPITALIZE_WORD => {
                 self.change_word_case(name);
             }

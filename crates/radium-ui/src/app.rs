@@ -92,6 +92,7 @@ enum Asking {
     Kill,
     KillChanged(String),
     Line,
+    Char,
     ProjectFile(PathBuf),
     ReplaceFrom,
     ReplaceTo(String),

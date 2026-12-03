@@ -62,3 +62,4 @@ the next number. A change to a decision gets a new record.
 | [0055](0055-kill-the-whole-line.md) | Kill the whole line |
 | [0056](0056-delete-blank-lines.md) | Delete blank lines |
 | [0057](0057-delete-trailing-whitespace.md) | Delete trailing whitespace |
+| [0058](0058-go-to-a-character-position.md) | Go to a character position |

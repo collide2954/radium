@@ -60,3 +60,28 @@ fn keeps_an_active_region() {
     assert!(app.current.buffer.active());
     assert_eq!(app.current.buffer.mark(), Some(0));
 }
+
+#[test]
+fn goes_to_a_character_position() {
+    let mut app = App::new();
+    app.press(control('x'));
+    app.press(Key::plain(KeyCode::Char('h')));
+    app.press(control('w'));
+    assert!(app.current.buffer.insert("éab").is_ok());
+    app.press(meta('g'));
+    app.press(Key::plain(KeyCode::Char('c')));
+    assert_eq!(app.prompt_line(), Some("Go to char: ".to_owned()));
+    enter(&mut app, &[], "2");
+    assert_eq!(app.current.buffer.point(), 2);
+    enter(&mut app, &[meta('g'), Key::plain(KeyCode::Char('c'))], "99");
+    assert_eq!(app.current.buffer.point(), 4);
+    enter(&mut app, &[meta('g'), Key::plain(KeyCode::Char('c'))], "0");
+    assert_eq!(app.current.buffer.point(), 0);
+}
+
+#[test]
+fn keeps_asking_for_a_character_number() {
+    let mut app = App::new();
+    enter(&mut app, &[meta('g'), Key::plain(KeyCode::Char('c'))], "x");
+    assert_eq!(app.prompt_line(), Some("Go to char: x".to_owned()));
+}
