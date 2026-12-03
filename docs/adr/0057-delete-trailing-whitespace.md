@@ -2,15 +2,16 @@
 
 ## Context
 
-Trailing blanks and blank lines at the end of a file make noise in diffs. The tidyverse style
-guide asks for no trailing whitespace. Emacs removes them with `delete-trailing-whitespace`.
+Trailing blanks and blank lines at the end of a file make noise in diffs. The default linters
+of lintr report trailing whitespace in R code. Emacs removes it with
+`delete-trailing-whitespace`.
 
 | Fact | Value | Source |
 | --- | --- | --- |
 | Command | `M-x delete-trailing-whitespace`, with no default key | <https://github.com/emacs-mirror/emacs/blob/master/lisp/simple.el> |
 | Range | the active region, or else the whole buffer | <https://github.com/emacs-mirror/emacs/blob/master/lisp/simple.el> |
 | End lines | with `delete-trailing-lines` (default `t`), on the whole buffer, the blank lines at the end go and one line feed stays | <https://github.com/emacs-mirror/emacs/blob/master/lisp/simple.el> |
-| Style | no trailing whitespace | <https://style.tidyverse.org/syntax.html> |
+| Linter | `trailing_whitespace_linter` is a default linter of lintr | <https://lintr.r-lib.org/reference/default_linters.html> |
 
 ## Decision
 
