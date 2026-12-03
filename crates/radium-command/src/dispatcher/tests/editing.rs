@@ -70,3 +70,19 @@ fn transposes_characters() {
     session.press("C-f C-t");
     assert_eq!(session.text(), "ba");
 }
+
+#[test]
+fn moves_over_paragraphs() {
+    let mut session = Session::new("a\n\nb\n");
+    assert_eq!(
+        session.press("M-} M-} M-{ C-<up> C-<down>"),
+        [
+            Outcome::Ran(Command::ForwardParagraph),
+            Outcome::Ran(Command::ForwardParagraph),
+            Outcome::Ran(Command::BackwardParagraph),
+            Outcome::Ran(Command::BackwardParagraph),
+            Outcome::Ran(Command::ForwardParagraph)
+        ]
+    );
+    assert_eq!(session.buffer.point(), 2);
+}
