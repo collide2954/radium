@@ -48,6 +48,7 @@ mod replace;
 mod revert;
 mod scroll;
 mod sexp;
+mod sort;
 mod trailing;
 mod transpose;
 mod view;
