@@ -194,3 +194,30 @@ fn keeps_each_token_of_random_text() {
         assert_eq!(length, text.len(), "{text:?}");
     }
 }
+
+fn token_length(text: &str) -> usize {
+    parse(text)
+        .entries()
+        .iter()
+        .map(|entry| match entry {
+            Entry::Token(token) => token.length,
+            _ => 0,
+        })
+        .sum()
+}
+
+#[test]
+fn survives_deep_nesting() {
+    for piece in ["(", "{", "-", "a^", "f(", "if (a) ", "function() ", "x[["] {
+        let text = piece.repeat(50_000);
+        assert_eq!(token_length(&text), text.len(), "{piece}");
+    }
+}
+
+#[test]
+fn marks_the_text_past_the_nesting_limit() {
+    let text = format!("{}1{}", "(".repeat(300), ")".repeat(300));
+    let rendered = render(&text);
+    assert!(rendered.contains("Error("));
+    assert_eq!(token_length(&text), text.len());
+}

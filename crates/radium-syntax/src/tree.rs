@@ -97,23 +97,6 @@ pub proof fn lemma_concat(left: Seq<Entry>, right: Seq<Entry>)
     }
 }
 
-pub proof fn lemma_insert_open(entries: Seq<Entry>, at: int, kind: NodeKind)
-    requires
-        0 <= at <= entries.len(),
-    ensures
-        tokens_of(entries.insert(at, Entry::Open(kind))) == tokens_of(entries),
-        depth(entries.insert(at, Entry::Open(kind))) == depth(entries) + 1,
-{
-    let head = entries.take(at);
-    let tail = entries.skip(at);
-    let opened = head.push(Entry::Open(kind));
-    assert(entries =~= head + tail);
-    assert(entries.insert(at, Entry::Open(kind)) =~= opened + tail);
-    lemma_push(head, Entry::Open(kind));
-    lemma_concat(head, tail);
-    lemma_concat(opened, tail);
-}
-
 pub struct SyntaxTree {
     entries: Vec<Entry>,
 }

@@ -8,7 +8,7 @@ use vstd::utf8::is_char_boundary;
 #[cfg(verus_only)]
 use crate::lexer::covered;
 #[cfg(verus_only)]
-use crate::tree::{depth, lemma_insert_open, lemma_push, tokens_of};
+use crate::tree::{depth, lemma_concat, lemma_push, tokens_of};
 
 use crate::lexer::lex;
 use crate::token::{Token, TokenKind};
@@ -61,10 +61,13 @@ fn is_trivia(kind: TokenKind, lines: bool) -> bool {
     }
 }
 
+const MAX_NESTING: usize = 256;
+
 struct Parser<'a> {
     tokens: &'a [Token],
     pos: usize,
     entries: Vec<Entry>,
+    nesting: usize,
 }
 
 spec fn well(parser: Parser) -> bool {
@@ -159,18 +162,43 @@ impl Parser<'_> {
         self.entries.push(Entry::Close);
     }
 
-    fn precede(&mut self, mark: usize, kind: NodeKind)
+    fn wrap(&mut self, mark: usize, kinds: &[NodeKind])
         requires
             well(*old(self)),
             mark <= old(self).entries@.len(),
         ensures
-            kept(*final(self), *old(self), 1),
+            kept(*final(self), *old(self), kinds@.len() as int),
             final(self).pos == old(self).pos,
     {
-        proof {
-            lemma_insert_open(self.entries@, mark as int, kind);
+        if kinds.is_empty() {
+            return;
         }
-        self.entries.insert(mark, Entry::Open(kind));
+        let ghost before = self.entries@;
+        let mut tail = self.entries.split_off(mark);
+        let ghost head = self.entries@;
+        proof {
+            assert(before =~= head + tail@);
+            lemma_concat(head, tail@);
+        }
+        let mut index = kinds.len();
+        while index > 0
+            invariant
+                index <= kinds@.len(),
+                self.entries@.len() == head.len() + kinds@.len() - index,
+                tokens_of(self.entries@) == tokens_of(head),
+                depth(self.entries@) == depth(head) + kinds@.len() - index,
+            decreases index,
+        {
+            index -= 1;
+            proof {
+                lemma_push(self.entries@, Entry::Open(kinds@[index as int]));
+            }
+            self.entries.push(Entry::Open(kinds[index]));
+        }
+        proof {
+            lemma_concat(self.entries@, tail@);
+        }
+        self.entries.append(&mut tail);
     }
 
     fn error_token(&mut self)
@@ -184,6 +212,21 @@ impl Parser<'_> {
         self.open(NodeKind::Error);
         self.bump();
         self.close();
+    }
+
+    fn too_deep(&mut self)
+        requires
+            well(*old(self)),
+        ensures
+            kept(*final(self), *old(self), 0),
+            starts_at(*old(self)) ==> old(self).pos < final(self).pos,
+    {
+        if self.pos < self.tokens.len() {
+            self.error_token();
+        } else {
+            self.open(NodeKind::Error);
+            self.close();
+        }
     }
 
     fn is(&self, kind: TokenKind) -> (result: bool)
@@ -304,6 +347,7 @@ pub fn parse(text: &str) -> (tree: SyntaxTree)
         tokens: tokens.as_slice(),
         pos: 0,
         entries: Vec::with_capacity(count),
+        nesting: 0,
     };
     proof {
         assert(tokens@.take(0) =~= tokens_of(Seq::<Entry>::empty()));

@@ -3,7 +3,7 @@ use vstd::prelude::*;
 #[cfg(verus_only)]
 use super::{kept, rest, starts, starts_at, well};
 
-use super::Parser;
+use super::{MAX_NESTING, Parser};
 use crate::token::TokenKind;
 use crate::tree::NodeKind;
 
@@ -48,12 +48,19 @@ impl Parser<'_> {
         decreases rest(*old(self)), 5nat,
     {
         let ghost start = *self;
+        if self.nesting >= MAX_NESTING {
+            self.too_deep();
+            return;
+        }
+        let saved = self.nesting;
+        self.nesting = saved + 1;
         let mark = self.entries.len();
         self.prefix(lines);
+        let mut wraps: Vec<NodeKind> = Vec::new();
         loop
             invariant
                 start == *old(self),
-                kept(*self, start, 0),
+                kept(*self, start, -wraps@.len()),
                 mark <= self.entries@.len(),
                 starts_at(start) ==> start.pos < self.pos,
             decreases rest(*self),
@@ -68,12 +75,14 @@ impl Parser<'_> {
             if left < power {
                 break;
             }
-            self.precede(mark, NodeKind::Binary);
             self.bump();
             self.skip_trivia(false);
             self.expression(right, lines);
             self.close();
+            wraps.push(NodeKind::Binary);
         }
+        self.wrap(mark, wraps.as_slice());
+        self.nesting = saved;
     }
 
     fn prefix(&mut self, lines: bool)
@@ -87,10 +96,11 @@ impl Parser<'_> {
         let ghost start = *self;
         let mark = self.entries.len();
         self.primary(lines);
+        let mut wraps: Vec<NodeKind> = Vec::new();
         loop
             invariant
                 start == *old(self),
-                kept(*self, start, 0),
+                kept(*self, start, -wraps@.len()),
                 mark <= self.entries@.len(),
                 starts_at(start) ==> start.pos < self.pos,
             decreases rest(*self),
@@ -107,14 +117,15 @@ impl Parser<'_> {
                 TokenKind::ColonColon | TokenKind::ColonColonColon => (NodeKind::Namespace, kind),
                 _ => break,
             };
-            self.precede(mark, node);
             if matches!(node, NodeKind::Extract | NodeKind::Namespace) {
                 self.member();
             } else {
                 self.arguments(closer, matches!(node, NodeKind::DoubleIndex));
             }
             self.close();
+            wraps.push(node);
         }
+        self.wrap(mark, wraps.as_slice());
     }
 
     fn member(&mut self)
