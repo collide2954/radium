@@ -67,10 +67,22 @@ pub enum Text {
     SearchFailed,
     DescribeKey,
     RunsCommand,
+    CountSummary,
+    RegionPart,
+    BufferPart,
+    OneLine,
+    Lines,
+    OneWord,
+    Words,
+    OneCharacter,
+    Characters,
+    CharPosition,
+    FileBytes,
+    EndPosition,
 }
 
 impl Text {
-    pub const ALL: [Text; 64] = [
+    pub const ALL: [Text; 76] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -135,6 +147,18 @@ impl Text {
         Text::SearchFailed,
         Text::DescribeKey,
         Text::RunsCommand,
+        Text::CountSummary,
+        Text::RegionPart,
+        Text::BufferPart,
+        Text::OneLine,
+        Text::Lines,
+        Text::OneWord,
+        Text::Words,
+        Text::OneCharacter,
+        Text::Characters,
+        Text::CharPosition,
+        Text::FileBytes,
+        Text::EndPosition,
     ];
 }
 
@@ -213,6 +237,20 @@ fn command_english(text: Text) -> &'static str {
         Text::SearchFailed => "Search failed: \"{string}\"",
         Text::DescribeKey => "Describe the following key: ",
         Text::RunsCommand => "{keys} runs the command {command}",
+        Text::CountSummary => "{part} has {lines}, {words}, and {characters}.",
+        Text::RegionPart => "Region",
+        Text::BufferPart => "Buffer",
+        Text::OneLine => "{count} line",
+        Text::Lines => "{count} lines",
+        Text::OneWord => "{count} word",
+        Text::Words => "{count} words",
+        Text::OneCharacter => "{count} character",
+        Text::Characters => "{count} characters",
+        Text::CharPosition => {
+            "Char: {char} ({code}, #o{octal}, #x{hex}{file}) point={point} of {total} ({percent}%) column={column}"
+        }
+        Text::FileBytes => ", file ...",
+        Text::EndPosition => "point={point} of {total} (EOB) column={column}",
         _ => "",
     }
 }

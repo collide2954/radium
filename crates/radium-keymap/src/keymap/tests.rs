@@ -119,8 +119,6 @@ fn has_the_emacs_keys_by_default() {
         ("M-{", "backward-paragraph"),
         ("C-<up>", "backward-paragraph"),
         ("M-z", "zap-to-char"),
-        ("C-h c", "describe-key-briefly"),
-        ("C-h k", "describe-key-briefly"),
     ] {
         assert_eq!(
             find(&keymap, keys),
@@ -129,6 +127,24 @@ fn has_the_emacs_keys_by_default() {
         );
     }
     assert_eq!(find(&keymap, "C-x"), Lookup::Prefix);
+}
+
+#[test]
+fn has_the_emacs_help_and_count_keys() {
+    let keymap = Keymap::emacs();
+    for (keys, command) in [
+        ("C-h c", "describe-key-briefly"),
+        ("C-h k", "describe-key-briefly"),
+        ("M-=", "count-words-region"),
+        ("C-x =", "what-cursor-position"),
+    ] {
+        assert_eq!(
+            find(&keymap, keys),
+            Lookup::Command(command.to_owned()),
+            "{keys}"
+        );
+    }
+    assert_eq!(find(&keymap, "C-h"), Lookup::Prefix);
 }
 
 #[test]

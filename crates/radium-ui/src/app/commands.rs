@@ -1,11 +1,11 @@
 use radium_command::dispatcher::Outcome;
 
 use super::{
-    App, Purpose, assign, buffers, case, comment, describe, dired, echo_of, goto, indent, isearch,
-    project, prompt, replace, scroll, sexp, visits, zap,
+    App, Purpose, assign, buffers, case, comment, count, describe, dired, echo_of, goto, indent,
+    isearch, position, project, prompt, replace, scroll, sexp, visits, zap,
 };
 
-pub(super) const APP_COMMANDS: [&str; 30] = [
+pub(super) const APP_COMMANDS: [&str; 33] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -36,6 +36,9 @@ pub(super) const APP_COMMANDS: [&str; 30] = [
     case::CAPITALIZE_WORD,
     zap::ZAP_TO_CHAR,
     describe::DESCRIBE_KEY_BRIEFLY,
+    count::COUNT_WORDS_REGION,
+    count::COUNT_WORDS,
+    position::WHAT_CURSOR_POSITION,
 ];
 
 impl App {
@@ -70,6 +73,9 @@ impl App {
             assign::INSERT_PIPE => self.insert_pipe(),
             zap::ZAP_TO_CHAR => self.open_zap(),
             describe::DESCRIBE_KEY_BRIEFLY => self.open_describe(),
+            count::COUNT_WORDS_REGION => self.count_words_region(),
+            count::COUNT_WORDS => self.count_words(),
+            position::WHAT_CURSOR_POSITION => self.what_cursor_position(),
             case::UPCASE_WORD | case::DOWNCASE_WORD | case::CAPITALIZE_WORD => {
                 self.change_word_case(name);
             }

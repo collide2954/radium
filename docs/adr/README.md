@@ -57,3 +57,4 @@ the next number. A change to a decision gets a new record.
 | [0050](0050-zap-to-a-character.md) | Zap to a character |
 | [0051](0051-describe-a-key.md) | Describe a key |
 | [0052](0052-bump-the-version.md) | Bump the version |
+| [0053](0053-count-words-and-show-the-position.md) | Count words and show the position |
