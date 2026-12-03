@@ -108,6 +108,30 @@ impl Buffer {
         previous
     }
 
+    pub fn join_undo(&mut self) -> (result: bool)
+        ensures
+            final(self).spec_text() == old(self).spec_text(),
+            final(self).spec_point() == old(self).spec_point(),
+            final(self).spec_mark() == old(self).spec_mark(),
+            final(self).spec_active() == old(self).spec_active(),
+    {
+        let previous = self.take();
+        proof {
+            use_type_invariant(&previous);
+        }
+        let mut document = previous.document;
+        let joined = document.join_last();
+        *self = Buffer {
+            name: previous.name,
+            document,
+            point: previous.point,
+            mark: previous.mark,
+            goal: previous.goal,
+            active: previous.active,
+        };
+        joined
+    }
+
     pub fn undo(&mut self) -> (result: bool)
         ensures
             match old(self).spec_document().spec_undo_text() {

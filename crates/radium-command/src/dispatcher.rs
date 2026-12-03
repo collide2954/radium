@@ -22,10 +22,13 @@ pub enum Outcome {
     Other(String),
 }
 
+pub const JOIN_LIMIT: usize = 20;
+
 pub struct Dispatcher {
     pending: Vec<Key>,
     last: Option<Command>,
     read_only: bool,
+    typed: usize,
 }
 
 impl Default for Dispatcher {
@@ -138,10 +141,22 @@ fn act(command: Command, last: Option<Command>, buffer: &mut Buffer, ring: &mut 
     }
 }
 
+fn typed_after(command: Command, last: Option<Command>, typed: usize, buffer: &mut Buffer) -> usize {
+    let typing = matches!(command, Command::SelfInsert(_));
+    let after_typing = matches!(last, Some(Command::SelfInsert(_)));
+    if !typing {
+        0
+    } else if after_typing && typed < JOIN_LIMIT && buffer.join_undo() {
+        typed + 1
+    } else {
+        1
+    }
+}
+
 impl Dispatcher {
     #[must_use]
     pub fn new() -> Dispatcher {
-        Dispatcher { pending: Vec::new(), last: None, read_only: false }
+        Dispatcher { pending: Vec::new(), last: None, read_only: false, typed: 0 }
     }
 
     pub fn set_read_only(&mut self, read_only: bool) {
@@ -164,6 +179,11 @@ impl Dispatcher {
             return Outcome::ReadOnly(command);
         }
         let done = act(command, self.last, buffer, ring);
+        self.typed = if done {
+            typed_after(command, self.last, self.typed, buffer)
+        } else {
+            0
+        };
         self.last = Some(command);
         if done {
             Outcome::Ran(command)

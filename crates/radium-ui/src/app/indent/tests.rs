@@ -73,9 +73,7 @@ fn undoes_a_new_line_and_its_indentation_in_one_step() {
     assert!(app.text().ends_with("\ng <- function() {\n  x\n  "));
     app.press(undo);
     assert!(app.text().ends_with("\ng <- function() {\n  x  "));
-    for _ in 0..3 {
-        app.press(undo);
-    }
+    app.press(undo);
     assert!(app.text().ends_with("\ng <- function() {\n  "));
     app.press(undo);
     assert!(app.text().ends_with("\ng <- function() {"));

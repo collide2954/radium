@@ -306,3 +306,15 @@ fn kills_words_on_each_side() {
     assert_eq!(text(&buffer), "");
     assert_eq!(buffer.backward_kill_word(), None);
 }
+
+#[test]
+fn undoes_joined_insertions_in_one_step() {
+    let mut buffer = Buffer::new("test", "");
+    assert!(buffer.insert("a").is_ok());
+    assert!(!buffer.join_undo());
+    assert!(buffer.insert("b").is_ok());
+    assert!(buffer.join_undo());
+    assert_eq!(buffer.point(), 2);
+    assert!(buffer.undo());
+    assert_eq!(text(&buffer), "");
+}

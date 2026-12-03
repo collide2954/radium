@@ -66,5 +66,6 @@ All notable changes to radium are in this file. The format follows
 - `kill-ring-save` (`M-w`) and `mark-whole-buffer` (`C-x h`).
 - Word commands: `M-f`, `M-b`, `M-d` and `M-DEL`.
 - A drag with the mouse sets the region.
+- Typed text undoes in groups of 20 characters at most. Verus proves the join of undo steps.
 - The bundled fonts JetBrains Mono 2.304 and Inter 4.1 (SIL Open Font License 1.1), recorded in
   `design/assets.toml`.

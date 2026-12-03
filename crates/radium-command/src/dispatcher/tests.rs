@@ -171,7 +171,7 @@ fn pops_only_after_a_yank() {
 #[test]
 fn undoes_and_redoes() {
     let mut session = Session::new("");
-    session.press("a b");
+    session.press("a C-e b");
     session.press("C-/");
     assert_eq!(session.text(), "a");
     session.press("C-?");
@@ -300,4 +300,26 @@ fn moves_over_and_kills_words() {
     session.press("C-y");
     session.press("M-DEL M-DEL");
     assert_eq!(session.ring.current(), Some(" baz"));
+}
+
+#[test]
+fn undoes_typed_characters_in_groups_of_twenty() {
+    let mut session = Session::new("");
+    for _ in 0..25 {
+        session.press("a");
+    }
+    session.press("C-/");
+    assert_eq!(session.text(), "a".repeat(20));
+    session.press("C-/");
+    assert_eq!(session.text(), "");
+}
+
+#[test]
+fn starts_a_new_undo_group_after_another_command() {
+    let mut session = Session::new("");
+    session.press("a b C-a C-e c");
+    session.press("C-/");
+    assert_eq!(session.text(), "ab");
+    session.press("C-/");
+    assert_eq!(session.text(), "");
 }

@@ -26,6 +26,7 @@ UTF-8 encoding of its characters.
 | `Document::edit` | The new text is the old text with the edit. After the edit, undo gives back the old text, and redo has no target. |
 | `Document::undo` | Undo gives back the text of the parent state. After the undo, redo gives back the text before the undo. At the first state, undo does nothing. |
 | `Document::redo` | Redo gives back the text of the most recent child state. After the redo, undo gives back the text before the redo. |
+| `Document::join_last` | The text does not change. When the result is true, redo has no target. The type invariant shows that each state still changes the text of its parent into its own text after the join. The proof does not show which text one undo gives back after a join; the tests check it. |
 | `Rope::byte_at` | The result is the byte at the offset. The result is `None` only if the offset is at or after the end. |
 | `Rope::next_boundary` | The result is the first char boundary after the offset. No char boundary is between the offset and the result. |
 | `Rope::floor_boundary` | The result is the last char boundary at or before the offset, and at or before the end. |
@@ -64,6 +65,7 @@ The proofs do not show that the faces are correct. The tests check them.
 | `delete_char`, `delete_backward_char`, `kill_region`, `kill_line` | The text gets shorter by the removed text. The point and the mark move by the rule of `lemma_moved_boundary`. |
 | `yank`, `yank_pop` | The mark goes to the start of the inserted kill. |
 | `undo`, `redo` | The text is the text of the target state. The point and the mark move to the nearest char boundary at or before them. |
+| `join_undo` | The text, the point, the mark and the active flag do not change. |
 | `rename` | The text, the point and the mark do not change. |
 | `change` | When the result is true, the text is the old text with the span replaced. When it is false, the text does not change. |
 | `set_mark`, `exchange_point_and_mark`, `deactivate_mark` | `set_mark` and a successful `exchange_point_and_mark` make the mark active. `deactivate_mark` makes it inactive and does not change the text, the point or the mark. |

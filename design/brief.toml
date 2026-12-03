@@ -143,3 +143,4 @@ tab_outside_r = "TAB outside R buffers inserts spaces up to the next multiple of
 project_files = "C-x p f lists the files below the nearest folder with pixi.toml or .git; hidden folders are skipped; .gitignore is not read yet; 20000 files at most; without a project the folder of the buffer is the root (ADR 0037)"
 directory_buffer = "C-x d opens the folder of the buffer without a prompt; the listing has names only, folders end with /, ../ comes first; RET, ^, g, n, SPC, p and q work as in dired; edits give Buffer is read-only (ADR 0038)"
 word_bytes = "a word is a run of ASCII letters, ASCII digits and non-ASCII characters in all modes; . and _ end a word as in ESS; there is no syntax table for each mode yet (ADR 0039)"
+undo_groups = "typed characters undo in groups of 20 at most, as amalgamating-undo-limit in Emacs; deletions do not join yet (ADR 0040)"

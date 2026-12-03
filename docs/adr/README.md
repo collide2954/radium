@@ -44,3 +44,4 @@ the next number. A change to a decision gets a new record.
 | [0037](0037-find-the-project-and-its-files.md) | Find the project and its files |
 | [0038](0038-show-folders-in-a-directory-buffer.md) | Show folders in a directory buffer |
 | [0039](0039-move-over-words.md) | Move over words |
+| [0040](0040-undo-typed-text-in-groups.md) | Undo typed text in groups |
