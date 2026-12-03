@@ -27,7 +27,8 @@ correct indentation. A new line must also start at the correct indentation, as w
     break follows the delimiter, the line goes one offset past the line of the delimiter.
   - A line that starts with a closing delimiter goes back to the base of the delimiter.
   - A line after an operator, for example `+`, `<-` or `|>`, goes one offset past the start of
-    its statement.
+    its statement. The same is true after `else`, `repeat` and the closing `)` of `if`, `for`,
+    `while` and `function`, as for a body without braces in ESS.
   - A line that starts inside a string keeps its indentation.
 - The rules read the real indentation of earlier lines, as ESS does.
 - In R buffers, `RET` reindents the old line, removes its trailing blanks and indents the new
@@ -39,5 +40,4 @@ correct indentation. A new line must also start at the correct indentation, as w
 ## Consequences
 
 - The proofs do not show that the rules are correct. The tests check them.
-- A line after `if (x)` without braces does not get an offset yet. ESS gives it one.
 - R code in Markdown and Quarto cells does not get R indentation yet.
