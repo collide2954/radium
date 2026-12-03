@@ -15,7 +15,7 @@ radium-face = { path = "../radium-face" }
 radium-files = { path = "../radium-files" }
 radium-keymap = { path = "../radium-keymap" }
 radium-minibuffer = { path = "../radium-minibuffer" }
-radium-syntax = { path = "../radium-syntax" }
+radium-mode = { path = "../radium-mode" }
 
 [lints]
 workspace = true

@@ -2071,7 +2071,7 @@ dependencies = [
  "radium-files",
  "radium-keymap",
  "radium-minibuffer",
- "radium-syntax",
+ "radium-mode",
 ]
 
 [[package]]

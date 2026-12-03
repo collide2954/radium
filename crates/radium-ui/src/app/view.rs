@@ -1,8 +1,7 @@
 use iced::widget::text::Span;
 use iced::widget::{column, container, rich_text, scrollable, span, text};
 use iced::{Background, Element, Font, Length};
-use radium_syntax::highlight::highlight;
-use radium_syntax::parser::parse;
+use radium_mode::highlight::highlight;
 
 use super::{App, Message};
 use crate::fonts::{CODE, INTERFACE};
@@ -75,7 +74,7 @@ impl App {
     #[must_use]
     pub fn view(&self) -> Element<'_, Message> {
         let content = self.text();
-        let runs = highlight(&parse(&content));
+        let runs = highlight(self.current.mode, &content);
         let lines = layout(&content, &runs, self.current.buffer.point());
         let body = column(lines.into_iter().map(line_view));
         let editor = container(scrollable(body).height(Length::Fill))

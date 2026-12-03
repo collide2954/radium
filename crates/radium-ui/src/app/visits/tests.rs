@@ -209,3 +209,22 @@ fn asks_for_a_file_without_a_folder() {
     app.press(control('f'));
     assert_eq!(app.prompt_line().unwrap(), "0/0 Find file: ");
 }
+
+#[test]
+fn names_the_mode_of_each_file() {
+    let mut app = project();
+    let pairs = [
+        ("pixi.toml", "TOML"),
+        ("README.md", "Markdown"),
+        ("notes.txt", "Text"),
+        ("b.R", "R"),
+    ];
+    for (name, mode) in pairs {
+        app.press(control('x'));
+        app.press(control('f'));
+        typed(&mut app, name);
+        app.press(Key::new(Modifiers::META, KeyCode::Named(NamedKey::Return)));
+        assert!(app.mode_line().ends_with(mode), "{}", app.mode_line());
+        let _element = app.view();
+    }
+}

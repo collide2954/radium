@@ -13,6 +13,7 @@ use radium_files::memory::MemoryFiles;
 use radium_keymap::key::Key;
 use radium_keymap::keymap::Keymap;
 use radium_minibuffer::minibuffer::Minibuffer;
+use radium_mode::mode::Mode;
 
 use crate::keys::translate;
 use crate::strings::{Text, english, fill};
@@ -34,6 +35,7 @@ struct Visit {
     buffer: Buffer,
     path: Option<PathBuf>,
     saved: String,
+    mode: Mode,
 }
 
 impl Visit {
@@ -80,6 +82,15 @@ fn refusal(command: Command) -> Text {
     }
 }
 
+fn mode_name(mode: Mode) -> Text {
+    match mode {
+        Mode::R => Text::RMode,
+        Mode::Toml => Text::TomlMode,
+        Mode::Markdown => Text::MarkdownMode,
+        Mode::Text => Text::TextMode,
+    }
+}
+
 fn echo_of(outcome: &Outcome) -> String {
     match outcome {
         Outcome::Ran(Command::KeyboardQuit) => english(Text::Quit).to_owned(),
@@ -110,6 +121,7 @@ impl App {
                 buffer: Buffer::new(english(Text::ScratchName), scratch),
                 path: None,
                 saved: scratch.to_owned(),
+                mode: Mode::R,
             },
             others: Vec::new(),
             ring: KillRing::new(),
@@ -168,7 +180,7 @@ impl App {
                 ("buffer", buffer.name()),
                 ("line", &line.to_string()),
                 ("column", &column.to_string()),
-                ("mode", english(Text::RMode)),
+                ("mode", english(mode_name(self.current.mode))),
             ],
         )
     }

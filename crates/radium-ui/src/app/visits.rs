@@ -2,6 +2,7 @@ use std::path::{MAIN_SEPARATOR, Path, PathBuf};
 
 use radium_buffer::buffer::Buffer;
 use radium_files::FileError;
+use radium_mode::mode::{Mode, mode_of};
 
 use super::{App, Asking, Visit};
 use crate::strings::{Text, english, fill};
@@ -105,11 +106,15 @@ impl App {
             }
         };
         let name = self.unique_name(&path);
+        let mode = path
+            .file_name()
+            .map_or(Mode::Text, |file| mode_of(&file.to_string_lossy()));
         let buffer = Buffer::new(&name, &text);
         self.make_current(Visit {
             buffer,
             path: Some(path),
             saved: text,
+            mode,
         });
     }
 

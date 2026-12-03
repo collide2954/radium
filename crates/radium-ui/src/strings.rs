@@ -37,10 +37,13 @@ pub enum Text {
     CannotWrite,
     NoFolder,
     Twin,
+    TomlMode,
+    MarkdownMode,
+    TextMode,
 }
 
 impl Text {
-    pub const ALL: [Text; 34] = [
+    pub const ALL: [Text; 37] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -75,6 +78,9 @@ impl Text {
         Text::CannotWrite,
         Text::NoFolder,
         Text::Twin,
+        Text::TomlMode,
+        Text::MarkdownMode,
+        Text::TextMode,
     ];
 }
 
@@ -117,6 +123,9 @@ pub fn english(text: Text) -> &'static str {
         Text::CannotWrite => "Cannot write {path}: {reason}",
         Text::NoFolder => "The folder of {path} does not exist",
         Text::Twin => "{name}<{count}>",
+        Text::TomlMode => "TOML",
+        Text::MarkdownMode => "Markdown",
+        Text::TextMode => "Text",
     }
 }
 
