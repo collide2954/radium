@@ -1,0 +1,20 @@
+[package]
+name = "radium-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+iced = { version = "=0.14.0", default-features = false, features = ["wgpu", "tiny-skia", "canvas", "crisp", "web-colors", "thread-pool", "wayland", "x11"] }
+radium-buffer = { path = "../radium-buffer" }
+radium-command = { path = "../radium-command" }
+radium-face = { path = "../radium-face" }
+radium-keymap = { path = "../radium-keymap" }
+radium-syntax = { path = "../radium-syntax" }
+radium-text = { path = "../radium-text" }
+
+[lints]
+workspace = true

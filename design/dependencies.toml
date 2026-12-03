@@ -4,3 +4,10 @@ used_by = ["radium-buffer", "radium-command", "radium-completion", "radium-face"
 reason = "the Verus standard library: the verus macro, the specifications and the proof lemmas"
 adr = "0003"
 license = "MIT"
+
+[iced]
+requirement = "=0.14.0"
+used_by = ["radium", "radium-ui"]
+reason = "the GUI toolkit that the owner chose: windows, input, layout, text and drawing"
+adr = "0018"
+license = "MIT"

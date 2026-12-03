@@ -1,0 +1,15 @@
+[package]
+name = "radium"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+iced = { version = "=0.14.0", default-features = false, features = ["wgpu", "tiny-skia", "canvas", "crisp", "web-colors", "thread-pool", "wayland", "x11"] }
+radium-ui = { path = "../radium-ui" }
+
+[lints]
+workspace = true

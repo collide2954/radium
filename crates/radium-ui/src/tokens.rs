@@ -1,0 +1,36 @@
+use iced::Color;
+use radium_face::Face;
+
+pub const BACKGROUND: Color = Color::from_rgb8(0x1C, 0x1F, 0x23);
+pub const SURFACE: Color = Color::from_rgb8(0x26, 0x2A, 0x2F);
+pub const TEXT: Color = Color::from_rgb8(0xD8, 0xDE, 0xE4);
+pub const MUTED: Color = Color::from_rgb8(0x8B, 0x94, 0x9E);
+pub const ACCENT: Color = Color::from_rgb8(0x6E, 0xE7, 0xA8);
+pub const ON_ACCENT: Color = Color::from_rgb8(0x10, 0x14, 0x12);
+pub const WARNING: Color = Color::from_rgb8(0xF2, 0xC1, 0x4E);
+pub const DANGER: Color = Color::from_rgb8(0xFF, 0x6B, 0x6B);
+
+pub const CODE_SIZE: f32 = 14.0;
+pub const INTERFACE_SIZE: f32 = 13.0;
+pub const SPACE_SMALL: f32 = 4.0;
+pub const SPACE_MEDIUM: f32 = 8.0;
+
+#[must_use]
+pub fn face_color(face: Face) -> Color {
+    match face {
+        Face::Default => TEXT,
+        Face::Keyword | Face::Key => Color::from_rgb8(0x8F, 0xB8, 0xFF),
+        Face::Constant | Face::Number => Color::from_rgb8(0xF2, 0xA6, 0x5A),
+        Face::String => Color::from_rgb8(0xE6, 0xC0, 0x7B),
+        Face::Comment => Color::from_rgb8(0x6B, 0x73, 0x7C),
+        Face::Operator => Color::from_rgb8(0xB4, 0xBC, 0xC4),
+        Face::Delimiter => MUTED,
+        Face::Function => Color::from_rgb8(0x7F, 0xD4, 0xE8),
+        Face::Parameter => Color::from_rgb8(0xF0, 0xB6, 0xC8),
+        Face::Heading => ACCENT,
+        Face::Error => DANGER,
+    }
+}
+
+#[cfg(test)]
+mod tests;
