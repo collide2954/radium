@@ -1,13 +1,13 @@
 use radium_face::{Face, Run};
 
-use super::{Piece, layout};
+use super::{Piece, Shade, Shades, layout};
 
 fn piece(text: &str, face: Face, point: bool) -> Piece {
     Piece {
         text: text.to_owned(),
         face,
         point,
-        found: false,
+        shade: Shade::Plain,
     }
 }
 
@@ -21,7 +21,7 @@ fn splits_runs_into_lines() {
         "ab\ncd",
         &[run(Face::Keyword, 3), run(Face::String, 2)],
         5,
-        None,
+        Shades::default(),
     );
     assert_eq!(
         lines,
@@ -37,7 +37,7 @@ fn splits_runs_into_lines() {
 
 #[test]
 fn marks_the_character_at_the_point() {
-    let lines = layout("xéz", &[run(Face::Default, 4)], 1, None);
+    let lines = layout("xéz", &[run(Face::Default, 4)], 1, Shades::default());
     assert_eq!(
         lines,
         [vec![
@@ -58,7 +58,7 @@ fn shows_the_point_at_a_line_end() {
             run(Face::Number, 1),
         ],
         1,
-        None,
+        Shades::default(),
     );
     assert_eq!(
         lines,
@@ -75,14 +75,14 @@ fn shows_the_point_at_a_line_end() {
 #[test]
 fn keeps_empty_lines_and_empty_text() {
     assert_eq!(
-        layout("", &[], 0, None),
+        layout("", &[], 0, Shades::default()),
         [vec![piece(" ", Face::Default, true)]]
     );
     let lines = layout(
         "\n\n",
         &[run(Face::Default, 1), run(Face::Default, 1)],
         1,
-        None,
+        Shades::default(),
     );
     assert_eq!(
         lines,
@@ -92,9 +92,9 @@ fn keeps_empty_lines_and_empty_text() {
 
 #[test]
 fn survives_runs_that_do_not_fit_the_text() {
-    let lines = layout("abc", &[run(Face::Number, 10)], 9, None);
+    let lines = layout("abc", &[run(Face::Number, 10)], 9, Shades::default());
     assert_eq!(lines, [vec![piece("abc", Face::Number, false)]]);
-    let lines = layout("abc", &[run(Face::Number, 1)], 0, None);
+    let lines = layout("abc", &[run(Face::Number, 1)], 0, Shades::default());
     assert_eq!(
         lines,
         [vec![
@@ -105,14 +105,21 @@ fn survives_runs_that_do_not_fit_the_text() {
 }
 
 #[test]
-fn marks_the_found_match() {
-    let lines = layout("abcd", &[run(Face::Default, 4)], 3, Some((1, 3)));
+fn shades_the_match_over_the_region() {
+    let shades = Shades {
+        found: Some((1, 3)),
+        region: Some((0, 2)),
+    };
+    let lines = layout("abcd", &[run(Face::Default, 4)], 3, shades);
     assert_eq!(
         lines,
         [vec![
-            piece("a", Face::Default, false),
             Piece {
-                found: true,
+                shade: Shade::Region,
+                ..piece("a", Face::Default, false)
+            },
+            Piece {
+                shade: Shade::Found,
                 ..piece("bc", Face::Default, false)
             },
             piece("d", Face::Default, true),

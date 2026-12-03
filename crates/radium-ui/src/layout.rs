@@ -8,7 +8,36 @@ pub struct Piece {
     pub text: String,
     pub face: Face,
     pub point: bool,
-    pub found: bool,
+    pub shade: Shade,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Shade {
+    Plain,
+    Region,
+    Found,
+}
+
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+pub struct Shades {
+    pub found: Option<(usize, usize)>,
+    pub region: Option<(usize, usize)>,
+}
+
+fn contains(span: Option<(usize, usize)>, offset: usize) -> bool {
+    span.is_some_and(|(start, end)| start <= offset && offset < end)
+}
+
+impl Shades {
+    fn at(self, offset: usize) -> Shade {
+        if contains(self.found, offset) {
+            Shade::Found
+        } else if contains(self.region, offset) {
+            Shade::Region
+        } else {
+            Shade::Plain
+        }
+    }
 }
 
 struct Cursor<'a> {
@@ -30,12 +59,12 @@ impl Cursor<'_> {
     }
 }
 
-fn push(line: &mut Vec<Piece>, letter: char, face: Face, point: bool, found: bool) {
+fn push(line: &mut Vec<Piece>, letter: char, face: Face, point: bool, shade: Shade) {
     if let Some(last) = line.last_mut()
         && !point
         && !last.point
         && last.face == face
-        && last.found == found
+        && last.shade == shade
     {
         last.text.push(letter);
         return;
@@ -44,18 +73,12 @@ fn push(line: &mut Vec<Piece>, letter: char, face: Face, point: bool, found: boo
         text: letter.to_string(),
         face,
         point,
-        found,
+        shade,
     });
 }
 
 #[must_use]
-pub fn layout(
-    text: &str,
-    runs: &[Run],
-    point: usize,
-    found: Option<(usize, usize)>,
-) -> Vec<Vec<Piece>> {
-    let inside = |offset: usize| found.is_some_and(|(start, end)| start <= offset && offset < end);
+pub fn layout(text: &str, runs: &[Run], point: usize, shades: Shades) -> Vec<Vec<Piece>> {
     let mut lines: Vec<Vec<Piece>> = Vec::new();
     let mut line: Vec<Piece> = Vec::new();
     let mut cursor = Cursor {
@@ -66,16 +89,16 @@ pub fn layout(
     for (offset, letter) in text.char_indices() {
         if letter == '\n' {
             if offset == point {
-                push(&mut line, ' ', Face::Default, true, false);
+                push(&mut line, ' ', Face::Default, true, Shade::Plain);
             }
             lines.push(std::mem::take(&mut line));
         } else {
             let face = cursor.face_at(offset);
-            push(&mut line, letter, face, offset == point, inside(offset));
+            push(&mut line, letter, face, offset == point, shades.at(offset));
         }
     }
     if point == text.len() {
-        push(&mut line, ' ', Face::Default, true, false);
+        push(&mut line, ' ', Face::Default, true, Shade::Plain);
     }
     lines.push(line);
     lines

@@ -88,11 +88,13 @@ impl App {
         if !search.string().is_empty() {
             search.string().clone_into(&mut self.last_search);
         }
-        let point = self.current.buffer.point();
+        let buffer = &mut self.current.buffer;
+        let point = buffer.point();
         let start = search.start();
-        if point != start && self.current.buffer.goto(start) {
-            self.current.buffer.set_mark();
-            let _moved = self.current.buffer.goto(point);
+        if point != start && !buffer.active() && buffer.goto(start) {
+            buffer.set_mark();
+            buffer.deactivate_mark();
+            let _moved = buffer.goto(point);
             english(Text::MarkSaved).clone_into(&mut self.echo);
         }
     }

@@ -11,6 +11,7 @@ pub const ON_ACCENT: Color = Color::from_rgb8(0x10, 0x14, 0x12);
 pub const WARNING: Color = Color::from_rgb8(0xF2, 0xC1, 0x4E);
 pub const DANGER: Color = Color::from_rgb8(0xFF, 0x6B, 0x6B);
 pub const MATCH: Color = Color::from_rgb8(0x5C, 0x4A, 0x1F);
+pub const REGION: Color = Color::from_rgb8(0x2E, 0x4A, 0x3F);
 
 pub const CODE_SIZE: f32 = 14.0;
 pub const CODE_ADVANCE: f32 = 0.6;

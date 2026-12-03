@@ -126,3 +126,23 @@ fn starts_from_m_x_and_turns_around_without_a_string() {
     app.press(named(NamedKey::Return));
     assert_eq!(app.echo(), "");
 }
+
+#[test]
+fn keeps_an_active_region_and_shows_it() {
+    let mut app = App::new();
+    app.press(Key::new(
+        Modifiers::CONTROL,
+        KeyCode::Named(NamedKey::Space),
+    ));
+    app.press(control('s'));
+    typed(&mut app, "Type");
+    app.press(named(NamedKey::Return));
+    assert_eq!(app.echo(), "");
+    assert!(app.current.buffer.active());
+    assert_eq!(app.current.buffer.mark(), Some(0));
+    {
+        let _element = app.view();
+    }
+    app.press(control('g'));
+    assert!(!app.current.buffer.active());
+}

@@ -7,9 +7,9 @@ use radium_search::isearch::Isearch;
 use super::chrome::framed;
 use super::{App, Message};
 use crate::fonts::{CODE, INTERFACE};
-use crate::layout::{Piece, layout};
+use crate::layout::{Piece, Shade, Shades, layout};
 use crate::tokens::{
-    ACCENT, BACKGROUND, CODE_SIZE, INTERFACE_SIZE, MATCH, MUTED, ON_ACCENT, SPACE_MEDIUM,
+    ACCENT, BACKGROUND, CODE_SIZE, INTERFACE_SIZE, MATCH, MUTED, ON_ACCENT, REGION, SPACE_MEDIUM,
     SPACE_SMALL, SURFACE, TEXT, face_color,
 };
 
@@ -17,10 +17,13 @@ fn piece_span(piece: Piece) -> Span<'static, (), Font> {
     let shown = span(piece.text);
     if piece.point {
         shown.color(ON_ACCENT).background(ACCENT)
-    } else if piece.found {
-        shown.color(TEXT).background(MATCH)
     } else {
-        shown.color(face_color(piece.face))
+        let colored = shown.color(face_color(piece.face));
+        match piece.shade {
+            Shade::Plain => colored,
+            Shade::Region => colored.background(REGION),
+            Shade::Found => colored.color(TEXT).background(MATCH),
+        }
     }
 }
 
@@ -79,8 +82,15 @@ impl App {
     pub fn view(&self) -> Element<'_, Message> {
         let content = self.text();
         let runs = highlight(self.current.mode, &content);
-        let found = self.search.as_ref().and_then(Isearch::span);
-        let lines = layout(&content, &runs, self.current.buffer.point(), found);
+        let buffer = &self.current.buffer;
+        let shades = Shades {
+            found: self.search.as_ref().and_then(Isearch::span),
+            region: buffer
+                .region()
+                .filter(|_| buffer.active())
+                .map(|span| (span.start(), span.end())),
+        };
+        let lines = layout(&content, &runs, buffer.point(), shades);
         let shown = lines
             .into_iter()
             .skip(self.top_line())
