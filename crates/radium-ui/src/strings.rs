@@ -29,6 +29,8 @@ pub enum Text {
     ReadOnlyUnmodified,
     ReadOnlyEnabled,
     ReadOnlyDisabled,
+    DeletedDuplicateLine,
+    DeletedDuplicateLines,
     FindFile,
     SwitchBuffer,
     NewFile,
@@ -93,7 +95,7 @@ pub enum Text {
 }
 
 impl Text {
-    pub const ALL: [Text; 87] = [
+    pub const ALL: [Text; 89] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -120,6 +122,8 @@ impl Text {
         Text::ReadOnlyUnmodified,
         Text::ReadOnlyEnabled,
         Text::ReadOnlyDisabled,
+        Text::DeletedDuplicateLine,
+        Text::DeletedDuplicateLines,
         Text::FindFile,
         Text::SwitchBuffer,
         Text::NewFile,
@@ -215,6 +219,8 @@ pub fn english(text: Text) -> &'static str {
         Text::ReadOnlyUnmodified => "%%",
         Text::ReadOnlyEnabled => "Read-Only mode enabled in current buffer",
         Text::ReadOnlyDisabled => "Read-Only mode disabled in current buffer",
+        Text::DeletedDuplicateLine => "Deleted {count} duplicate line",
+        Text::DeletedDuplicateLines => "Deleted {count} duplicate lines",
         Text::FindFile => "Find file: {directory}",
         Text::SwitchBuffer => "Switch to buffer: ",
         Text::NewFile => "(New file)",

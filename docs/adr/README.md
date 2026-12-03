@@ -71,3 +71,4 @@ the next number. A change to a decision gets a new record.
 | [0064](0064-make-a-buffer-read-only.md) | Make a buffer read-only |
 | [0065](0065-mark-a-word.md) | Mark a word and a paragraph |
 | [0066](0066-change-the-case-of-the-region.md) | Change the case of the region |
+| [0067](0067-delete-duplicate-lines.md) | Delete duplicate lines |
