@@ -95,3 +95,4 @@ r_tests = "tests that need a real R from pixi run only with cargo xtask r-tests;
 gate_tools = "cargo-deny 0.22.2, cargo-machete 0.10.1 and cargo-llvm-cov 0.9.2 install with cargo install into .tools; Verus downloads with curl and a SHA-256 check (ADR 0022)"
 coverage_runner = "the coverage gate uses the standard test runner, not cargo-nextest, to keep one tool less (ADR 0022 replaces this part of ADR 0007)"
 xtask_proofs = "xtask has tests and coverage but no Verus proofs; docs/verification.md names it as a hole"
+vstd = "vstd 0.0.0-2026-11-22-0344 (MIT) is the first dependency; it matches the pinned Verus release; added without a question under the instruction to go with the recommended options"
