@@ -96,6 +96,10 @@ fn has_the_emacs_keys_by_default() {
         ("C-M-<right>", "forward-sexp"),
         ("C-M-<left>", "backward-sexp"),
         ("M-;", "comment-dwim"),
+        ("M-m", "back-to-indentation"),
+        ("M-\\", "delete-horizontal-space"),
+        ("M-SPC", "just-one-space"),
+        ("C-o", "open-line"),
     ] {
         assert_eq!(
             find(&keymap, keys),

@@ -1,0 +1,55 @@
+use crate::buffer::Buffer;
+
+fn text(buffer: &Buffer) -> String {
+    buffer.document().rope().to_text()
+}
+
+fn at(text: &str, point: usize) -> Buffer {
+    let mut buffer = Buffer::new("test", text);
+    assert!(buffer.goto(point));
+    buffer
+}
+
+#[test]
+fn moves_back_to_the_indentation() {
+    let mut buffer = at("x\n \t  y <- 1\n", 9);
+    buffer.back_to_indentation();
+    assert_eq!(buffer.point(), 6);
+    let mut blank = at("x\n   ", 3);
+    blank.back_to_indentation();
+    assert_eq!(blank.point(), 5);
+}
+
+#[test]
+fn deletes_the_blanks_around_the_point() {
+    let mut buffer = at("a  \t b", 3);
+    assert!(buffer.delete_horizontal_space());
+    assert_eq!(text(&buffer), "ab");
+    assert_eq!(buffer.point(), 1);
+    assert!(!buffer.delete_horizontal_space());
+    assert_eq!(text(&buffer), "ab");
+}
+
+#[test]
+fn leaves_just_one_space() {
+    let mut buffer = at("a \t  b", 2);
+    assert!(buffer.just_one_space());
+    assert_eq!(text(&buffer), "a b");
+    assert_eq!(buffer.point(), 2);
+    let mut one = at("a b", 1);
+    assert!(one.just_one_space());
+    assert_eq!(one.point(), 2);
+    assert!(!one.undo());
+    let mut none = at("ab", 1);
+    assert!(none.just_one_space());
+    assert_eq!(text(&none), "a b");
+    assert_eq!(none.point(), 2);
+}
+
+#[test]
+fn opens_a_line_after_the_point() {
+    let mut buffer = at("ab", 1);
+    assert!(buffer.open_line());
+    assert_eq!(text(&buffer), "a\nb");
+    assert_eq!(buffer.point(), 1);
+}

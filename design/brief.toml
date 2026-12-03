@@ -149,3 +149,4 @@ comment_line = "C-x C-; comments or uncomments lines with the marker # and one s
 query_replace = "M-% asks at each match from the point to the end with y, SPC, n, DEL, !, ., q, RET and C-g; smart case as in search; no case copy, history, ^, ? help, region limit or regular expressions yet (ADR 0042)"
 balanced_motion = "C-M-f, C-M-b, C-M-<right> and C-M-<left> move over R tokens and groups; operators such as $, @, :: and %in% are skipped, so df$x is two expressions, not one as in ESS; outside R code the keys move over words (ADR 0043)"
 comment_dwim = "M-; comments the region, inserts # on a blank line, or aligns the comment of the line at column 32 as comment-column in Emacs; no fancy comments of ESS; no C-u M-; and no comment-set-column yet (ADR 0044)"
+blank_commands = "M-m, M-\\, M-SPC and C-o work as in Emacs; M-SPC runs just-one-space, not the full cycle-spacing of Emacs 29; a blank is a space or a tab (ADR 0045)"

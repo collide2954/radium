@@ -334,3 +334,27 @@ fn undoes_repeated_deletions_in_one_group() {
     session.press("C-/");
     assert_eq!(session.text(), "abcdef");
 }
+
+#[test]
+fn changes_the_blanks_and_opens_lines() {
+    let mut session = Session::new("  a  \t b");
+    assert_eq!(
+        session.press("C-e M-m"),
+        [
+            Outcome::Ran(Command::MoveEndOfLine),
+            Outcome::Ran(Command::BackToIndentation)
+        ]
+    );
+    assert_eq!(session.buffer.point(), 2);
+    session.press("C-f C-f M-SPC");
+    assert_eq!(session.text(), "  a b");
+    session.press("M-\\");
+    assert_eq!(session.text(), "  ab");
+    assert_eq!(
+        session.press("M-\\"),
+        [Outcome::Refused(Command::DeleteHorizontalSpace)]
+    );
+    session.press("C-o");
+    assert_eq!(session.text(), "  a\nb");
+    assert_eq!(session.buffer.point(), 3);
+}

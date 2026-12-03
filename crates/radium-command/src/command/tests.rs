@@ -29,6 +29,10 @@ fn finds_commands_by_name() {
         ("backward-word", Command::BackwardWord),
         ("kill-word", Command::KillWord),
         ("backward-kill-word", Command::BackwardKillWord),
+        ("back-to-indentation", Command::BackToIndentation),
+        ("delete-horizontal-space", Command::DeleteHorizontalSpace),
+        ("just-one-space", Command::JustOneSpace),
+        ("open-line", Command::OpenLine),
     ];
     for (name, command) in names {
         assert_eq!(command_named(name), Some(command), "{name}");
@@ -51,6 +55,10 @@ fn groups_kills_and_yanks() {
     assert!(!Command::ForwardWord.edits());
     assert!(!Command::KillRingSave.edits());
     assert!(!Command::MarkWholeBuffer.edits());
+    assert!(!Command::BackToIndentation.edits());
+    assert!(Command::DeleteHorizontalSpace.edits());
+    assert!(Command::JustOneSpace.edits());
+    assert!(Command::OpenLine.edits());
 }
 
 #[test]

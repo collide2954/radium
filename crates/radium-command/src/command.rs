@@ -33,6 +33,10 @@ pub enum Command {
     BackwardWord,
     KillWord,
     BackwardKillWord,
+    BackToIndentation,
+    DeleteHorizontalSpace,
+    JustOneSpace,
+    OpenLine,
     SelfInsert(char),
 }
 
@@ -57,6 +61,7 @@ impl Command {
             Command::DeleteChar | Command::DeleteBackwardChar | Command::Newline | Command::KillRegion
                 | Command::KillLine | Command::Yank | Command::YankPop | Command::Undo
                 | Command::UndoRedo | Command::KillWord | Command::BackwardKillWord
+                | Command::DeleteHorizontalSpace | Command::JustOneSpace | Command::OpenLine
                 | Command::SelfInsert(_)
         )
     }
@@ -91,6 +96,8 @@ fn motion_named(name: &[u8]) -> Option<Command> {
         Some(Command::ForwardWord)
     } else if name == b"backward-word".as_slice() {
         Some(Command::BackwardWord)
+    } else if name == b"back-to-indentation".as_slice() {
+        Some(Command::BackToIndentation)
     } else {
         None
     }
@@ -121,12 +128,18 @@ fn edit_named(name: &[u8]) -> Option<Command> {
         Some(Command::KillWord)
     } else if name == b"backward-kill-word".as_slice() {
         Some(Command::BackwardKillWord)
+    } else if name == b"delete-horizontal-space".as_slice() {
+        Some(Command::DeleteHorizontalSpace)
+    } else if name == b"just-one-space".as_slice() {
+        Some(Command::JustOneSpace)
+    } else if name == b"open-line".as_slice() {
+        Some(Command::OpenLine)
     } else {
         None
     }
 }
 
-pub const COMMAND_NAMES: [&str; 26] = [
+pub const COMMAND_NAMES: [&str; 30] = [
     "forward-char",
     "backward-char",
     "next-line",
@@ -153,6 +166,10 @@ pub const COMMAND_NAMES: [&str; 26] = [
     "backward-word",
     "kill-word",
     "backward-kill-word",
+    "back-to-indentation",
+    "delete-horizontal-space",
+    "just-one-space",
+    "open-line",
 ];
 
 #[must_use]

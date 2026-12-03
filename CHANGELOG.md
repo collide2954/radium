@@ -65,6 +65,8 @@ All notable changes to radium are in this file. The format follows
 - The directory buffer (`C-x d`) with `RET`, `^`, `g`, `n`, `p` and `q`. Read-only buffers.
 - `kill-ring-save` (`M-w`) and `mark-whole-buffer` (`C-x h`).
 - Word commands: `M-f`, `M-b`, `M-d` and `M-DEL`.
+- `back-to-indentation` (`M-m`), `delete-horizontal-space` (`M-\`), `just-one-space`
+  (`M-SPC`) and `open-line` (`C-o`).
 - A drag with the mouse sets the region.
 - Typed text and repeated deletions undo in groups of 20 changes at most. Verus proves the
   join of undo steps.

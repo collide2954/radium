@@ -104,6 +104,10 @@ fn move_point(command: Command, buffer: &mut Buffer) -> bool {
             buffer.mark_whole_buffer();
             true
         },
+        Command::BackToIndentation => {
+            buffer.back_to_indentation();
+            true
+        },
         _ => true,
     }
 }
@@ -132,6 +136,9 @@ fn act(command: Command, last: Option<Command>, buffer: &mut Buffer, ring: &mut 
         },
         Command::Undo => buffer.undo(),
         Command::UndoRedo => buffer.redo(),
+        Command::DeleteHorizontalSpace => buffer.delete_horizontal_space(),
+        Command::JustOneSpace => buffer.just_one_space(),
+        Command::OpenLine => buffer.open_line(),
         Command::SelfInsert(letter) => {
             let mut text = String::new();
             text.push(letter);
