@@ -25,6 +25,7 @@ use commands::APP_COMMANDS;
 
 mod assign;
 mod buffers;
+mod case;
 mod chrome;
 mod commands;
 mod comment;

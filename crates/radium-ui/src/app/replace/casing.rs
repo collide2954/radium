@@ -1,3 +1,5 @@
+use crate::app::case::is_word;
+
 #[cfg(test)]
 mod tests;
 
@@ -5,10 +7,6 @@ enum Casing {
     Keep,
     Capitals,
     Initials,
-}
-
-fn is_word(letter: char) -> bool {
-    letter.is_ascii_alphanumeric() || !letter.is_ascii()
 }
 
 fn casing_of(matched: &str) -> Casing {

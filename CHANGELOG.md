@@ -65,6 +65,7 @@ All notable changes to radium are in this file. The format follows
 - The directory buffer (`C-x d`) with `RET`, `^`, `g`, `n`, `p` and `q`. Read-only buffers.
 - `kill-ring-save` (`M-w`) and `mark-whole-buffer` (`C-x h`).
 - Word commands: `M-f`, `M-b`, `M-d` and `M-DEL`.
+- `upcase-word` (`M-u`), `downcase-word` (`M-l`) and `capitalize-word` (`M-c`).
 - `back-to-indentation` (`M-m`), `delete-horizontal-space` (`M-\`), `just-one-space`
   (`M-SPC`), `open-line` (`C-o`) and `delete-indentation` (`M-^`).
 - A drag with the mouse sets the region.
