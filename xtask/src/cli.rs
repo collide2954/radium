@@ -1,6 +1,7 @@
 pub mod claude;
 pub mod gates;
 pub mod proofs;
+pub mod release;
 
 use std::fs;
 use std::io::Write;
@@ -24,6 +25,7 @@ commands:
   ci                  run the pre-commit gate and the pre-push gate
   verus               run the Verus proofs
   coverage            measure the coverage of each crate
+  bump <part>         set the next patch version and move the changes in the changelog
   claude-file         check a written file (Claude Code hook)
   claude-command      check a shell command (Claude Code hook)
   claude-agents       block the agent tools (Claude Code hook)";

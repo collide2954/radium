@@ -158,3 +158,4 @@ transpose_chars = "C-t swaps the characters around the point as in Emacs; no pre
 paragraphs = "M-}, M-{, C-<down> and C-<up> move over blocks between lines of only blanks in all modes; no form feed and no mode rule yet (ADR 0049)"
 zap_to_char = "M-z reads one key and kills through the next match of that character with the case rule of Emacs 28; the kill joins a kill just before; no prefix argument yet (ADR 0050)"
 describe_key = "C-h c and C-h k show the command of a key in the echo area; C-h k does not open a help buffer as in Emacs because there is no help buffer yet; no other help keys yet (ADR 0051)"
+bump = "cargo xtask bump patch sets the version and moves the changelog; minor and major stop until cargo xtask mutants exists; no mutation test of the changed code yet, so no bump was done and the version stays 0.1.0; the owner must approve a pinned cargo-mutants (ADR 0052)"

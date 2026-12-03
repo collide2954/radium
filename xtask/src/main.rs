@@ -16,6 +16,7 @@ fn main() -> ExitCode {
         ["ci"] => cli::gates::ci(),
         ["verus"] => cli::proofs::verus(),
         ["coverage"] => cli::gates::coverage(),
+        ["bump", part] => cli::release::bump(part),
         ["claude-file"] => cli::claude::file(),
         ["claude-command"] => cli::claude::command(),
         ["claude-agents"] => cli::claude::agents(),
