@@ -85,7 +85,11 @@ impl App {
         let runs = highlight(self.current.mode, &content);
         let buffer = &self.current.buffer;
         let shades = Shades {
-            found: self.search.as_ref().and_then(Isearch::span),
+            found: self
+                .search
+                .as_ref()
+                .and_then(Isearch::span)
+                .or_else(|| self.replace.as_ref().map(super::replace::Replace::span)),
             lazy: self.lazy_matches(),
             region: buffer
                 .region()

@@ -32,6 +32,7 @@ mod isearch;
 mod pointer;
 mod project;
 mod prompt;
+mod replace;
 mod scroll;
 mod view;
 mod visits;
@@ -39,7 +40,7 @@ mod visits;
 #[cfg(test)]
 mod tests;
 
-const APP_COMMANDS: [&str; 15] = [
+const APP_COMMANDS: [&str; 16] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -55,6 +56,7 @@ const APP_COMMANDS: [&str; 15] = [
     project::PROJECT_FIND_FILE,
     dired::DIRED,
     comment::COMMENT_LINE,
+    replace::QUERY_REPLACE,
 ];
 
 #[derive(Debug, Clone)]
@@ -96,6 +98,8 @@ enum Asking {
     KillChanged(String),
     Line,
     ProjectFile(PathBuf),
+    ReplaceFrom,
+    ReplaceTo(String),
 }
 
 pub struct App {
@@ -116,6 +120,7 @@ pub struct App {
     last_search: Vec<u8>,
     pointer: Option<Point>,
     drag: Option<usize>,
+    replace: Option<replace::Replace>,
 }
 
 impl Default for App {
@@ -201,6 +206,7 @@ impl App {
             last_search: Vec::new(),
             pointer: None,
             drag: None,
+            replace: None,
         }
     }
 
@@ -260,7 +266,10 @@ impl App {
             self.press_in_minibuffer(minibuffer, key);
         } else if let Some(search) = self.search.take() {
             self.press_in_search(search, key);
-        } else if !self.press_in_dired(key) && !self.press_electric(key) {
+        } else if !self.press_in_replace(key)
+            && !self.press_in_dired(key)
+            && !self.press_electric(key)
+        {
             self.dispatch(key);
         }
         self.follow_point();
@@ -294,6 +303,7 @@ impl App {
             project::PROJECT_FIND_FILE => self.open_project_file(),
             dired::DIRED => self.open_dired(self.default_directory()),
             comment::COMMENT_LINE => self.comment_line(),
+            replace::QUERY_REPLACE => self.open_query_replace(),
             _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }

@@ -56,10 +56,15 @@ pub enum Text {
     ProjectFile,
     ReadOnly,
     DiredMode,
+    QueryReplace,
+    ReplaceWith,
+    Replacing,
+    ReplacedOne,
+    ReplacedMany,
 }
 
 impl Text {
-    pub const ALL: [Text; 53] = [
+    pub const ALL: [Text; 58] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -113,6 +118,11 @@ impl Text {
         Text::ProjectFile,
         Text::ReadOnly,
         Text::DiredMode,
+        Text::QueryReplace,
+        Text::ReplaceWith,
+        Text::Replacing,
+        Text::ReplacedOne,
+        Text::ReplacedMany,
     ];
 }
 
@@ -163,6 +173,12 @@ pub fn english(text: Text) -> &'static str {
         Text::Yes => "yes",
         Text::No => "no",
         Text::WriteFile => "Write file: {directory}",
+        _ => command_english(text),
+    }
+}
+
+fn command_english(text: Text) -> &'static str {
+    match text {
         Text::Isearch => "{state}I-search{direction}: {string}",
         Text::Failing => "Failing ",
         Text::Wrapped => "Wrapped ",
@@ -174,6 +190,12 @@ pub fn english(text: Text) -> &'static str {
         Text::ProjectFile => "Find file in {root}: ",
         Text::ReadOnly => "Buffer is read-only",
         Text::DiredMode => "Dired",
+        Text::QueryReplace => "Query replace: ",
+        Text::ReplaceWith => "Query replace {from} with: ",
+        Text::Replacing => "Query replacing {from} with {to}: (? for help) ",
+        Text::ReplacedOne => "Replaced {count} occurrence",
+        Text::ReplacedMany => "Replaced {count} occurrences",
+        _ => "",
     }
 }
 

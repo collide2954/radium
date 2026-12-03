@@ -146,3 +146,4 @@ word_bytes = "a word is a run of ASCII letters, ASCII digits and non-ASCII chara
 undo_groups = "typed characters, repeated C-d and repeated DEL undo in groups of 20 changes at most, as amalgamating-undo-limit in Emacs (ADR 0040)"
 markdown_indent = "TAB, RET and } indent R code in R cells and R code blocks of Markdown and Quarto buffers with the lines of the cell only (ADR 0036)"
 comment_line = "C-x C-; comments or uncomments lines with the marker # and one space as in the tidyverse style, not ## as in ESS; all modes use # for now; no M-; yet (ADR 0041)"
+query_replace = "M-% asks at each match from the point to the end with y, SPC, n, DEL, !, ., q, RET and C-g; smart case as in search; no case copy, history, ^, ? help, region limit or regular expressions yet (ADR 0042)"

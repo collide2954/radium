@@ -70,10 +70,11 @@ impl App {
 
     fn accept(&mut self, minibuffer: Minibuffer, choice: Option<String>) {
         let asking = std::mem::replace(&mut self.asking, Asking::Command);
-        let choice = if matches!(asking, Asking::File(..) | Asking::Line) {
-            choice.or_else(|| Some(minibuffer.input().to_owned()).filter(|input| !input.is_empty()))
-        } else {
-            choice
+        let choice = match asking {
+            Asking::File(..) | Asking::Line | Asking::ReplaceFrom => choice
+                .or_else(|| Some(minibuffer.input().to_owned()).filter(|input| !input.is_empty())),
+            Asking::ReplaceTo(_) => Some(minibuffer.input().to_owned()),
+            _ => choice,
         };
         match (asking, choice) {
             (Asking::Command, Some(name)) => self.run_command(&name),
@@ -86,6 +87,8 @@ impl App {
             (Asking::ProjectFile(root), Some(name)) => {
                 self.accept_file(&root, &name, Purpose::Visit);
             }
+            (Asking::ReplaceFrom, Some(from)) => self.ask_replacement(from),
+            (Asking::ReplaceTo(from), Some(to)) => self.start_replace(from, to),
             (Asking::Line, Some(input)) => {
                 if !self.goto_line(&input) {
                     self.minibuffer = Some(minibuffer);
@@ -134,7 +137,10 @@ impl App {
     #[must_use]
     pub fn prompt_line(&self) -> Option<String> {
         let minibuffer = self.minibuffer.as_ref()?;
-        if matches!(self.asking, Asking::Line) {
+        if matches!(
+            self.asking,
+            Asking::Line | Asking::ReplaceFrom | Asking::ReplaceTo(_)
+        ) {
             return Some(format!("{}{}", minibuffer.prompt(), minibuffer.input()));
         }
         let total = minibuffer.matches().len();

@@ -70,5 +70,6 @@ All notable changes to radium are in this file. The format follows
   join of undo steps.
 - R indentation in R cells of Markdown and Quarto buffers.
 - `comment-line` (`C-x C-;`) comments and uncomments lines.
+- `query-replace` (`M-%`).
 - The bundled fonts JetBrains Mono 2.304 and Inter 4.1 (SIL Open Font License 1.1), recorded in
   `design/assets.toml`.
