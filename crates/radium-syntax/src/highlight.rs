@@ -5,6 +5,8 @@ use crate::token::Token;
 #[cfg(verus_only)]
 use crate::tree::{lemma_push, tokens_of};
 
+use radium_face::{Face, Run};
+
 use crate::token::TokenKind;
 use crate::tree::{Entry, NodeKind, SyntaxTree};
 
@@ -12,27 +14,6 @@ use crate::tree::{Entry, NodeKind, SyntaxTree};
 mod tests;
 
 verus! {
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Face {
-    Default,
-    Keyword,
-    Constant,
-    Number,
-    String,
-    Comment,
-    Operator,
-    Delimiter,
-    Function,
-    Parameter,
-    Error,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub struct Run {
-    pub face: Face,
-    pub length: usize,
-}
 
 pub open spec fn runs_match(runs: Seq<Run>, tokens: Seq<Token>) -> bool {
     &&& runs.len() == tokens.len()
