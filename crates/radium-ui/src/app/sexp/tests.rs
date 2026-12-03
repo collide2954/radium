@@ -128,7 +128,7 @@ fn kills_expressions_into_one_entry() {
 #[test]
 fn refuses_to_kill_in_a_directory_buffer() {
     let (mut app, start) = with_line(Mode::R, "f(a)");
-    app.current.mode = Mode::Directory;
+    app.current.read_only = true;
     place(&mut app, start);
     app.press(control_meta('k'));
     assert!(app.text().ends_with("\nf(a)"));

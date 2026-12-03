@@ -2,6 +2,7 @@ use radium_mode::mode::Mode;
 use radium_mode::r_code::r_code_span;
 
 use super::App;
+use crate::strings::{Text, english};
 
 #[cfg(test)]
 mod tests;
@@ -139,7 +140,8 @@ fn filled(text: &str, lines: &[Line], point: usize, comment: bool) -> (String, u
 impl App {
     pub(super) fn fill_paragraph(&mut self) {
         let mode = self.current.mode;
-        if mode == Mode::Directory {
+        if self.current.read_only {
+            english(Text::ReadOnly).clone_into(&mut self.echo);
             return;
         }
         let text = self.text();

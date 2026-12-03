@@ -1,5 +1,4 @@
 use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
-use radium_mode::mode::Mode;
 use radium_search::matching::insensitive;
 use radium_search::search::find_forward;
 
@@ -26,7 +25,7 @@ fn typed_char(key: Key) -> Option<char> {
 
 impl App {
     pub(super) fn open_zap(&mut self) {
-        if self.current.mode == Mode::Directory {
+        if self.current.read_only {
             self.dispatcher.forget();
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;

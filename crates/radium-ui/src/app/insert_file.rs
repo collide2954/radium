@@ -1,7 +1,6 @@
 use std::path::Path;
 
 use radium_files::FileError;
-use radium_mode::mode::Mode;
 
 use super::visits::{problem, shown};
 use super::{App, Purpose};
@@ -14,7 +13,7 @@ pub const INSERT_FILE: &str = "insert-file";
 
 impl App {
     pub(super) fn open_insert_file(&mut self) {
-        if self.current.mode == Mode::Directory {
+        if self.current.read_only {
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;
         }

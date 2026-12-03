@@ -1,5 +1,4 @@
 use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
-use radium_mode::mode::Mode;
 use radium_search::matching::insensitive;
 use radium_search::search::find_forward;
 
@@ -54,7 +53,7 @@ fn answer_of(key: Key) -> Answer {
 
 impl App {
     pub(super) fn open_query_replace(&mut self) {
-        if self.current.mode == Mode::Directory {
+        if self.current.read_only {
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;
         }

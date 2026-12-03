@@ -93,7 +93,7 @@ fn toggles_the_lines_of_an_active_region() {
 #[test]
 fn refuses_a_directory_buffer() {
     let (mut app, start) = with_text(Mode::R, "a");
-    app.current.mode = Mode::Directory;
+    app.current.read_only = true;
     comment_dwim(&mut app, start);
     assert_eq!(app.echo(), "Buffer is read-only");
 }

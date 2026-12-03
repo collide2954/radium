@@ -1,5 +1,3 @@
-use radium_mode::mode::Mode;
-
 use super::App;
 use crate::strings::{Text, english};
 
@@ -27,7 +25,7 @@ impl App {
     }
 
     pub(super) fn kill_whole_line(&mut self) {
-        if self.current.mode == Mode::Directory {
+        if self.current.read_only {
             self.refuse_kill(Text::ReadOnly);
             return;
         }

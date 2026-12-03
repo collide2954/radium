@@ -53,8 +53,8 @@ fn tells_about_prefixes_and_undefined_keys() {
     let mut app = App::new();
     app.press(control('x'));
     assert_eq!(app.echo(), "C-x-");
-    app.press(control('q'));
-    assert_eq!(app.echo(), "C-x C-q is undefined");
+    app.press(control('j'));
+    assert_eq!(app.echo(), "C-x C-j is undefined");
     app.press(control('x'));
     app.press(Key::plain(KeyCode::Char('o')));
     assert_eq!(app.echo(), "other-window is not available yet");

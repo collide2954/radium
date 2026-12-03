@@ -3,7 +3,6 @@ use std::path::{Path, PathBuf};
 use radium_files::FileSystem;
 use radium_files::memory::MemoryFiles;
 use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
-use radium_mode::mode::Mode;
 
 use crate::app::App;
 
@@ -58,7 +57,7 @@ fn reports_files_that_cannot_be_read() {
 #[test]
 fn refuses_a_directory_buffer() {
     let mut app = visiting();
-    app.current.mode = Mode::Directory;
+    app.current.read_only = true;
     app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('x')));
     app.press(Key::plain(KeyCode::Char('i')));
     assert_eq!(app.echo(), "Buffer is read-only");

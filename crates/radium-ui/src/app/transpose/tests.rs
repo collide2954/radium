@@ -1,5 +1,4 @@
 use radium_keymap::key::{Key, KeyCode, Modifiers};
-use radium_mode::mode::Mode;
 
 use crate::app::App;
 
@@ -34,7 +33,7 @@ fn adds_a_line_feed_to_the_last_line() {
 #[test]
 fn refuses_a_directory_buffer() {
     let mut app = App::new();
-    app.current.mode = Mode::Directory;
+    app.current.read_only = true;
     let text = app.text();
     app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('x')));
     app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('t')));

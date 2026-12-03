@@ -151,6 +151,7 @@ impl App {
             saved: text,
             mode,
             window: Window::new(DEFAULT_ROWS),
+            read_only: false,
         });
     }
 

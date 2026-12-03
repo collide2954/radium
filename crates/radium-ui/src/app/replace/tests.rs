@@ -1,5 +1,4 @@
 use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
-use radium_mode::mode::Mode;
 
 use crate::app::App;
 
@@ -92,7 +91,7 @@ fn ends_with_a_dot_a_quit_or_another_key() {
 #[test]
 fn refuses_a_read_only_buffer() {
     let mut app = App::new();
-    app.current.mode = Mode::Directory;
+    app.current.read_only = true;
     app.press(Key::new(Modifiers::META, KeyCode::Char('%')));
     assert_eq!(app.echo(), "Buffer is read-only");
     assert_eq!(app.prompt_line(), None);

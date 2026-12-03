@@ -1,6 +1,5 @@
 use radium_indent::indent::{OFFSET, indentation};
 use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
-use radium_mode::mode::Mode;
 use radium_mode::r_code::r_code_span;
 
 use super::App;
@@ -68,7 +67,7 @@ impl App {
     }
 
     pub(super) fn indent_for_tab(&mut self) {
-        if self.current.mode == Mode::Directory {
+        if self.current.read_only {
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;
         }

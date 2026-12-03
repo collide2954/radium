@@ -1,5 +1,4 @@
 use radium_keymap::key::{Key, KeyCode, Modifiers};
-use radium_mode::mode::Mode;
 
 use super::DELETE_TRAILING_WHITESPACE;
 use crate::app::App;
@@ -50,7 +49,7 @@ fn keeps_to_the_active_region() {
 #[test]
 fn refuses_a_directory_buffer() {
     let mut app = with_text("a  \n", 0);
-    app.current.mode = Mode::Directory;
+    app.current.read_only = true;
     app.run_other(DELETE_TRAILING_WHITESPACE);
     assert_eq!(app.text(), "a  \n");
     assert_eq!(app.echo(), "Buffer is read-only");

@@ -1,5 +1,4 @@
 use radium_keymap::key::{Key, KeyCode, Modifiers};
-use radium_mode::mode::Mode;
 
 use super::{REVERSE_REGION, SORT_LINES};
 use crate::app::App;
@@ -49,7 +48,7 @@ fn needs_a_mark_and_a_buffer_that_can_change() {
     app.run_other(SORT_LINES);
     assert_eq!(app.echo(), "The mark is not set now, so there is no region");
     let mut directory = run_on(SORT_LINES, "b\na\n", 0, 0);
-    directory.current.mode = Mode::Directory;
+    directory.current.read_only = true;
     directory.run_other(REVERSE_REGION);
     assert_eq!(directory.echo(), "Buffer is read-only");
 }

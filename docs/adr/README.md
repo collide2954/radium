@@ -68,3 +68,4 @@ the next number. A change to a decision gets a new record.
 | [0061](0061-revert-a-buffer.md) | Revert a buffer |
 | [0062](0062-sort-and-reverse-lines.md) | Sort and reverse lines |
 | [0063](0063-insert-a-file.md) | Insert a file |
+| [0064](0064-make-a-buffer-read-only.md) | Make a buffer read-only |

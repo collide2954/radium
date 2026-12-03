@@ -1,5 +1,3 @@
-use radium_mode::mode::Mode;
-
 use super::App;
 use crate::strings::{Text, english};
 
@@ -45,7 +43,7 @@ fn swapped(text: &str, point: usize) -> (usize, usize, String) {
 
 impl App {
     pub(super) fn transpose_lines(&mut self) {
-        if self.current.mode == Mode::Directory {
+        if self.current.read_only {
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;
         }
@@ -71,7 +69,7 @@ impl App {
     }
 
     pub(super) fn transpose_words(&mut self) {
-        if self.current.mode == Mode::Directory {
+        if self.current.read_only {
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;
         }

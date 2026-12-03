@@ -1,5 +1,4 @@
 use radium_keymap::key::{Key, KeyCode, Modifiers};
-use radium_mode::mode::Mode;
 
 use crate::app::App;
 
@@ -63,7 +62,7 @@ fn reports_a_missing_character_and_a_quit() {
 #[test]
 fn refuses_a_directory_buffer() {
     let (mut app, _) = with_text("ab");
-    app.current.mode = Mode::Directory;
+    app.current.read_only = true;
     app.press(Key::new(Modifiers::META, KeyCode::Char('z')));
     assert_eq!(app.echo(), "Buffer is read-only");
 }

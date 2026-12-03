@@ -45,6 +45,7 @@ mod position;
 mod project;
 mod prompt;
 mod quoted;
+mod read_only;
 mod replace;
 mod revert;
 mod scroll;
@@ -77,6 +78,7 @@ struct Visit {
     saved: String,
     mode: Mode,
     window: Window,
+    read_only: bool,
 }
 
 impl Visit {
@@ -159,6 +161,7 @@ fn scratch() -> Visit {
         saved: text.to_owned(),
         mode: Mode::R,
         window: Window::new(scroll::DEFAULT_ROWS),
+        read_only: false,
     }
 }
 
@@ -253,11 +256,12 @@ impl App {
         let buffer = &self.current.buffer;
         let rope = buffer.document().rope();
         let point = buffer.point();
-        let state = if self.current.modified() {
-            english(Text::Modified)
-        } else {
-            english(Text::Unmodified)
-        };
+        let state = english(match (self.current.read_only, self.current.modified()) {
+            (false, true) => Text::Modified,
+            (false, false) => Text::Unmodified,
+            (true, true) => Text::ReadOnlyModified,
+            (true, false) => Text::ReadOnlyUnmodified,
+        });
         let line = rope.line_of(point).unwrap_or(0).saturating_add(1);
         let column = rope.column_of(point).unwrap_or(0);
         fill(
@@ -291,8 +295,7 @@ impl App {
     }
 
     fn dispatch(&mut self, key: Key) {
-        self.dispatcher
-            .set_read_only(self.current.mode == Mode::Directory);
+        self.dispatcher.set_read_only(self.current.read_only);
         let outcome =
             self.dispatcher
                 .press(key, &self.keymap, &mut self.current.buffer, &mut self.ring);

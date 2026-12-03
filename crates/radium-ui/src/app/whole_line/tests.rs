@@ -1,5 +1,4 @@
 use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
-use radium_mode::mode::Mode;
 
 use crate::app::App;
 
@@ -53,7 +52,7 @@ fn starts_a_new_kill_after_another_command() {
 #[test]
 fn refuses_a_directory_buffer() {
     let mut app = with_text("a\n");
-    app.current.mode = Mode::Directory;
+    app.current.read_only = true;
     kill_whole_line(&mut app);
     assert_eq!(app.text(), "a\n");
     assert_eq!(app.echo(), "Buffer is read-only");

@@ -90,6 +90,7 @@ impl App {
             saved: text,
             mode: Mode::Directory,
             window: Window::new(DEFAULT_ROWS),
+            read_only: true,
         });
     }
 

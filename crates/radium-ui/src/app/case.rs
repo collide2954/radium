@@ -1,5 +1,3 @@
-use radium_mode::mode::Mode;
-
 use super::App;
 use crate::strings::{Text, english};
 
@@ -30,7 +28,7 @@ pub(super) fn capitalized(text: &str) -> String {
 
 impl App {
     pub(super) fn change_word_case(&mut self, name: &str) {
-        if self.current.mode == Mode::Directory {
+        if self.current.read_only {
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;
         }

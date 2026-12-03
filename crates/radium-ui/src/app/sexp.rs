@@ -1,4 +1,3 @@
-use radium_mode::mode::Mode;
 use radium_mode::r_code::r_code_span;
 use radium_syntax::balance::{
     Stop, backward_expression, enclosing_group_start, forward_expression, next_group_inside,
@@ -93,7 +92,7 @@ impl App {
     }
 
     pub(super) fn kill_expression(&mut self) {
-        if self.current.mode == Mode::Directory {
+        if self.current.read_only {
             self.dispatcher.forget();
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;

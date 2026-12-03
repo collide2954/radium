@@ -52,7 +52,7 @@ fn inserts_a_minus_in_strings_comments_and_prose() {
 #[test]
 fn refuses_a_directory_buffer() {
     let (mut app, _) = with_text(Mode::R, "x");
-    app.current.mode = Mode::Directory;
+    app.current.read_only = true;
     insert_assign(&mut app);
     assert!(app.text().ends_with("\nx"));
     assert_eq!(app.echo(), "Buffer is read-only");

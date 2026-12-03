@@ -1,5 +1,3 @@
-use radium_mode::mode::Mode;
-
 use super::App;
 use crate::strings::{Text, english};
 
@@ -56,7 +54,7 @@ impl App {
     }
 
     pub(super) fn indent_region(&mut self) {
-        if self.current.mode == Mode::Directory {
+        if self.current.read_only {
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;
         }

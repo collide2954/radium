@@ -25,6 +25,10 @@ pub enum Text {
     Count,
     Modified,
     Unmodified,
+    ReadOnlyModified,
+    ReadOnlyUnmodified,
+    ReadOnlyEnabled,
+    ReadOnlyDisabled,
     FindFile,
     SwitchBuffer,
     NewFile,
@@ -89,7 +93,7 @@ pub enum Text {
 }
 
 impl Text {
-    pub const ALL: [Text; 83] = [
+    pub const ALL: [Text; 87] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -112,6 +116,10 @@ impl Text {
         Text::Count,
         Text::Modified,
         Text::Unmodified,
+        Text::ReadOnlyModified,
+        Text::ReadOnlyUnmodified,
+        Text::ReadOnlyEnabled,
+        Text::ReadOnlyDisabled,
         Text::FindFile,
         Text::SwitchBuffer,
         Text::NewFile,
@@ -203,6 +211,10 @@ pub fn english(text: Text) -> &'static str {
         Text::Count => "{index}/{total} ",
         Text::Modified => "**",
         Text::Unmodified => "--",
+        Text::ReadOnlyModified => "%*",
+        Text::ReadOnlyUnmodified => "%%",
+        Text::ReadOnlyEnabled => "Read-Only mode enabled in current buffer",
+        Text::ReadOnlyDisabled => "Read-Only mode disabled in current buffer",
         Text::FindFile => "Find file: {directory}",
         Text::SwitchBuffer => "Switch to buffer: ",
         Text::NewFile => "(New file)",

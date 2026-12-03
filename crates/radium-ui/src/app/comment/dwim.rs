@@ -1,4 +1,3 @@
-use radium_mode::mode::Mode;
 use radium_mode::r_code::r_code_span;
 use radium_syntax::lexer::lex;
 use radium_syntax::token::TokenKind;
@@ -86,7 +85,7 @@ impl App {
     }
 
     pub(in crate::app) fn comment_dwim(&mut self) {
-        if self.current.mode == Mode::Directory {
+        if self.current.read_only {
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;
         }

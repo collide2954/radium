@@ -1,5 +1,4 @@
 use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
-use radium_mode::mode::Mode;
 
 use super::App;
 use crate::strings::{Text, english, fill};
@@ -37,7 +36,7 @@ fn quoted_char(key: Key) -> Option<char> {
 
 impl App {
     pub(super) fn open_quoted_insert(&mut self) {
-        if self.current.mode == Mode::Directory {
+        if self.current.read_only {
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;
         }

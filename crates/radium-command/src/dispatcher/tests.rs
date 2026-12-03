@@ -103,10 +103,10 @@ fn waits_for_the_rest_of_a_prefix() {
 fn reports_undefined_sequences_and_starts_again() {
     let mut session = Session::new("");
     assert_eq!(
-        session.press("C-x C-q"),
+        session.press("C-x C-j"),
         [
             Outcome::Pending("C-x".to_owned()),
-            Outcome::Undefined("C-x C-q".to_owned())
+            Outcome::Undefined("C-x C-j".to_owned())
         ]
     );
     assert_eq!(

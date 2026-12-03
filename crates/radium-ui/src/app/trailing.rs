@@ -1,5 +1,3 @@
-use radium_mode::mode::Mode;
-
 use super::App;
 use crate::strings::{Text, english};
 
@@ -71,7 +69,7 @@ fn moved(point: usize, edits: &[Edit]) -> usize {
 
 impl App {
     pub(super) fn delete_trailing_whitespace(&mut self) {
-        if self.current.mode == Mode::Directory {
+        if self.current.read_only {
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;
         }

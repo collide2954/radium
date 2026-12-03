@@ -1,5 +1,4 @@
 use radium_keymap::key::{Key, KeyCode, Modifiers};
-use radium_mode::mode::Mode;
 
 use super::capitalized;
 use crate::app::App;
@@ -45,7 +44,7 @@ fn keeps_the_text_at_the_end_and_in_a_directory_buffer() {
     assert!(app.current.buffer.goto(start + 2));
     meta(&mut app, 'u');
     assert!(app.text().ends_with("\nab"));
-    app.current.mode = Mode::Directory;
+    app.current.read_only = true;
     assert!(app.current.buffer.goto(start));
     meta(&mut app, 'u');
     assert!(app.text().ends_with("\nab"));

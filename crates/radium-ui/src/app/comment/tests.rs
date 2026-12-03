@@ -1,5 +1,4 @@
 use radium_keymap::key::{Key, KeyCode, Modifiers};
-use radium_mode::mode::Mode;
 
 use super::toggle;
 use crate::app::App;
@@ -69,7 +68,7 @@ fn toggles_the_lines_of_the_region() {
 #[test]
 fn refuses_a_read_only_buffer() {
     let mut app = App::new();
-    app.current.mode = Mode::Directory;
+    app.current.read_only = true;
     comment_line(&mut app);
     assert_eq!(app.echo(), "Buffer is read-only");
     assert!(app.text().starts_with("# This buffer"));
