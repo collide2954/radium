@@ -16,6 +16,7 @@ pub fn find_forward(text: &[u8], part: &[u8], insensitive: bool, from: usize) ->
         match result {
             Some(at) => {
                 &&& from <= at
+                &&& at + part@.len() <= usize::MAX
                 &&& occurs_at(text@, part@, insensitive, at as int)
                 &&& forall|before: int| from <= before < at ==> !occurs_at(text@, part@, insensitive, before)
             },
