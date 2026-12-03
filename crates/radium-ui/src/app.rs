@@ -30,6 +30,7 @@ mod chrome;
 mod commands;
 mod comment;
 mod count;
+mod defun;
 mod describe;
 mod dired;
 mod goto;

@@ -55,7 +55,7 @@ The highlighter has a proof too:
 
 The proofs do not show that the faces are correct. The tests check them.
 
-The balanced expression motion has a proof too:
+The balanced expression motion and the scan of top-level expressions have a proof too:
 
 | Function | What the proof shows |
 | --- | --- |
@@ -63,6 +63,7 @@ The balanced expression motion has a proof too:
 | `backward_expression` | The scan stops and does not overflow. A result is at or before the start offset. |
 | `enclosing_group_start` | The scan stops and does not overflow. A result is at or before the start offset. |
 | `next_group_inside` | The scan stops and does not overflow. A result is at or before the end of the text. |
+| `top_level_spans` | The scan stops and does not overflow. Each span starts at or before its end. The proof does not show that each span is one top-level expression; tests check this. |
 
 The proofs do not show that a result is the end or the start of a balanced expression, or that
 the stops are correct. The tests check them.
@@ -223,7 +224,7 @@ can point to an old match. The text does not change during a search.
 | Hole | Reason |
 | --- | --- |
 | Iced views and the window system | Verus cannot analyze the toolkit. |
-| `radium-ui` layout, key translation, string table, visits, search keys, pointer cells, goto-line, electric indentation, the directory buffer, `comment-line`, `comment-dwim`, `insert-assign`, `insert-pipe`, the word case keys, `zap-to-char`, `describe-key-briefly`, `count-words-region`, `what-cursor-position`, `query-replace` and the balanced expression keys | The code is pure, but it is in the crate that uses Iced, and Verus does not check this crate. Tests check it. The layout can move to a proved crate later. |
+| `radium-ui` layout, key translation, string table, visits, search keys, pointer cells, goto-line, electric indentation, the directory buffer, `comment-line`, `comment-dwim`, `insert-assign`, `insert-pipe`, the word case keys, `zap-to-char`, `describe-key-briefly`, `count-words-region`, `what-cursor-position`, `beginning-of-defun`, `end-of-defun`, `query-replace` and the balanced expression keys | The code is pure, but it is in the crate that uses Iced, and Verus does not check this crate. Tests check it. The layout can move to a proved crate later. |
 | `radium-env` and rattler | Network, files and a large dependency tree. |
 | `radium-r-sys` and the kernel | The R frontend API and R itself are C code. |
 | Files and processes | Input and output. `radium-files` reads and writes files. `radium-project` finds the project root and lists its files through the file system trait. Tests check both with a temporary folder and with files in memory. |
