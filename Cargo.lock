@@ -2085,6 +2085,7 @@ dependencies = [
  "radium-command",
  "radium-face",
  "radium-files",
+ "radium-indent",
  "radium-keymap",
  "radium-minibuffer",
  "radium-mode",

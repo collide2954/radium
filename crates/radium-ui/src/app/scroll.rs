@@ -61,7 +61,7 @@ impl App {
         self.keep_point_inside();
     }
 
-    fn point_line(&self) -> usize {
+    pub(super) fn point_line(&self) -> usize {
         let buffer = &self.current.buffer;
         buffer
             .document()
