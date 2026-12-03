@@ -29,7 +29,7 @@ fn typed(app: &mut App, text: &str) {
 fn runs_a_command_from_m_x() {
     let mut app = App::new();
     app.press(meta('x'));
-    assert_eq!(app.prompt_line(), Some("1/20 M-x ".to_owned()));
+    assert_eq!(app.prompt_line(), Some("1/26 M-x ".to_owned()));
     typed(&mut app, "end buf");
     assert_eq!(app.prompt_line(), Some("1/1 M-x end buf".to_owned()));
     assert_eq!(app.shown_candidates(), [("end-of-buffer".to_owned(), true)]);
@@ -101,4 +101,18 @@ fn runs_a_command_that_the_minibuffer_refuses() {
     app.press(named(NamedKey::Return));
     assert_eq!(app.echo(), "Beginning of buffer");
     assert_eq!(app.shown_candidates(), []);
+}
+
+#[test]
+fn runs_the_file_and_window_commands_from_m_x() {
+    let mut app = App::new();
+    app.press(meta('x'));
+    assert_eq!(app.prompt_line(), Some("1/26 M-x ".to_owned()));
+    typed(&mut app, "save-buffer");
+    app.press(named(NamedKey::Return));
+    assert_eq!(app.echo(), "Buffer *scratch* has no file");
+    app.press(meta('x'));
+    typed(&mut app, "find-file");
+    app.press(named(NamedKey::Return));
+    assert_eq!(app.prompt_line(), Some("0/0 Find file: ".to_owned()));
 }

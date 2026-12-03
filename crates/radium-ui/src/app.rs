@@ -28,6 +28,15 @@ mod visits;
 #[cfg(test)]
 mod tests;
 
+const APP_COMMANDS: [&str; 6] = [
+    visits::FIND_FILE,
+    visits::SAVE_BUFFER,
+    visits::SWITCH_TO_BUFFER,
+    scroll::SCROLL_UP,
+    scroll::SCROLL_DOWN,
+    scroll::RECENTER,
+];
+
 #[derive(Debug, Clone)]
 pub enum Message {
     Key(keyboard::Event),

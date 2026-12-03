@@ -1,8 +1,9 @@
 use radium_command::command::COMMAND_NAMES;
+use radium_command::dispatcher::Outcome;
 use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
 use radium_minibuffer::minibuffer::Minibuffer;
 
-use super::{App, Asking, echo_of};
+use super::{APP_COMMANDS, App, Asking, echo_of};
 use crate::strings::{Text, english, fill};
 
 #[cfg(test)]
@@ -51,6 +52,7 @@ impl App {
     pub(super) fn open_extended_command(&mut self) {
         let names = COMMAND_NAMES
             .iter()
+            .chain(APP_COMMANDS.iter())
             .map(|name| (*name).to_owned())
             .collect();
         self.ask(Asking::Command, english(Text::ExtendedCommand), names);
@@ -60,7 +62,10 @@ impl App {
         let outcome = self
             .dispatcher
             .run_named(name, &mut self.current.buffer, &mut self.ring);
-        self.echo = echo_of(&outcome);
+        match outcome {
+            Outcome::Other(other) => self.run_other(&other),
+            outcome => self.echo = echo_of(&outcome),
+        }
     }
 
     fn accept(&mut self, minibuffer: Minibuffer, choice: Option<String>) {
