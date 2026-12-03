@@ -114,6 +114,10 @@ fn has_the_emacs_keys_by_default() {
         ("M-l", "downcase-word"),
         ("M-c", "capitalize-word"),
         ("C-t", "transpose-chars"),
+        ("M-}", "forward-paragraph"),
+        ("C-<down>", "forward-paragraph"),
+        ("M-{", "backward-paragraph"),
+        ("C-<up>", "backward-paragraph"),
     ] {
         assert_eq!(
             find(&keymap, keys),

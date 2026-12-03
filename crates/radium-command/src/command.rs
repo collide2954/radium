@@ -39,6 +39,8 @@ pub enum Command {
     OpenLine,
     DeleteIndentation,
     TransposeChars,
+    ForwardParagraph,
+    BackwardParagraph,
     SelfInsert(char),
 }
 
@@ -101,6 +103,10 @@ fn motion_named(name: &[u8]) -> Option<Command> {
         Some(Command::BackwardWord)
     } else if name == b"back-to-indentation".as_slice() {
         Some(Command::BackToIndentation)
+    } else if name == b"forward-paragraph".as_slice() {
+        Some(Command::ForwardParagraph)
+    } else if name == b"backward-paragraph".as_slice() {
+        Some(Command::BackwardParagraph)
     } else {
         None
     }
@@ -146,7 +152,7 @@ fn edit_named(name: &[u8]) -> Option<Command> {
     }
 }
 
-pub const COMMAND_NAMES: [&str; 32] = [
+pub const COMMAND_NAMES: [&str; 34] = [
     "forward-char",
     "backward-char",
     "next-line",
@@ -179,6 +185,8 @@ pub const COMMAND_NAMES: [&str; 32] = [
     "open-line",
     "delete-indentation",
     "transpose-chars",
+    "forward-paragraph",
+    "backward-paragraph",
 ];
 
 #[must_use]

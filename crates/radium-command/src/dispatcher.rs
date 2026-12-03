@@ -108,6 +108,14 @@ fn move_point(command: Command, buffer: &mut Buffer) -> bool {
             buffer.back_to_indentation();
             true
         },
+        Command::ForwardParagraph => {
+            buffer.forward_paragraph();
+            true
+        },
+        Command::BackwardParagraph => {
+            buffer.backward_paragraph();
+            true
+        },
         _ => true,
     }
 }

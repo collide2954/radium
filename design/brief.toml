@@ -155,3 +155,4 @@ mac_option_keys = "Iced 0.14 cannot set option_as_alt, so with Meta the key with
 insert_pipe = "C-M (Ctrl+Shift+M) inserts \" |> \" in R code as in RStudio; the base pipe, not %>%, as the tidyverse style guide recommends; a second press removes it (ADR 0046)"
 word_case = "M-u, M-l and M-c change the case from the point to the end of the next word with the Unicode mapping of Rust; no prefix argument and no region form yet (ADR 0047)"
 transpose_chars = "C-t swaps the characters around the point as in Emacs; no prefix argument, M-t or C-x C-t yet (ADR 0048)"
+paragraphs = "M-}, M-{, C-<down> and C-<up> move over blocks between lines of only blanks in all modes; no form feed and no mode rule yet (ADR 0049)"
