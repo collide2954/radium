@@ -62,3 +62,33 @@ fn removes_trailing_blanks_and_skips_strings() {
     typed(&mut app, "x  \n\"a\nb");
     assert!(app.text().ends_with("\nx\n\"a\nb"));
 }
+
+#[test]
+fn undoes_a_new_line_and_its_indentation_in_one_step() {
+    let mut app = at_end();
+    typed(&mut app, "g <- function() {\nx  \n}");
+    assert!(app.text().ends_with("\ng <- function() {\n  x\n}"));
+    let undo = Key::new(Modifiers::CONTROL, KeyCode::Char('/'));
+    app.press(undo);
+    assert!(app.text().ends_with("\ng <- function() {\n  x\n  "));
+    app.press(undo);
+    assert!(app.text().ends_with("\ng <- function() {\n  x  "));
+    for _ in 0..3 {
+        app.press(undo);
+    }
+    assert!(app.text().ends_with("\ng <- function() {\n  "));
+    app.press(undo);
+    assert!(app.text().ends_with("\ng <- function() {"));
+}
+
+#[test]
+fn leaves_strings_and_indentation_alone() {
+    let mut app = at_end();
+    typed(&mut app, "\"a\n}\n");
+    app.press(named(NamedKey::Tab));
+    assert!(app.text().ends_with("\n\"a\n}\n"));
+    typed(&mut app, "\"\n  ");
+    app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('a')));
+    typed(&mut app, "}");
+    assert!(app.text().ends_with("\n\"\n}  "));
+}

@@ -255,7 +255,7 @@ impl App {
             self.press_in_minibuffer(minibuffer, key);
         } else if let Some(search) = self.search.take() {
             self.press_in_search(search, key);
-        } else if !self.press_in_dired(key) {
+        } else if !self.press_in_dired(key) && !self.press_electric(key) {
             self.dispatch(key);
         }
         self.follow_point();
@@ -269,12 +269,7 @@ impl App {
                 .press(key, &self.keymap, &mut self.current.buffer, &mut self.ring);
         match outcome {
             Outcome::Other(name) => self.run_other(&name),
-            outcome => {
-                if let Outcome::Ran(command) = outcome {
-                    self.electric(command);
-                }
-                self.echo = echo_of(&outcome);
-            }
+            outcome => self.echo = echo_of(&outcome),
         }
     }
 

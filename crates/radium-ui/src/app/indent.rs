@@ -1,5 +1,5 @@
-use radium_command::command::Command;
 use radium_indent::indent::{OFFSET, indentation};
+use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
 use radium_mode::mode::Mode;
 
 use super::App;
@@ -23,13 +23,8 @@ fn blank_end(text: &str, start: usize) -> usize {
     end
 }
 
-fn trailing_start(text: &str, start: usize, end: usize) -> usize {
-    let bytes = text.as_bytes();
-    let mut at = end;
-    while at > start && is_blank(bytes.get(at - 1)) {
-        at -= 1;
-    }
-    at
+fn piece(text: &str, start: usize, end: usize) -> &str {
+    text.get(start..end).unwrap_or("")
 }
 
 impl App {
@@ -62,19 +57,6 @@ impl App {
         let _moved = self.current.buffer.goto(moved);
     }
 
-    fn trim(&mut self, line: usize) {
-        let text = self.text();
-        let rope = self.current.buffer.document().rope();
-        let (Some(start), Some(end)) = (rope.line_start(line), rope.line_end(line)) else {
-            return;
-        };
-        let from = trailing_start(&text, start, end);
-        let point = self.current.buffer.point();
-        if from < end && self.current.buffer.change(from, end, "") {
-            let _moved = self.current.buffer.goto(point - (end - from));
-        }
-    }
-
     pub(super) fn indent_for_tab(&mut self) {
         if self.current.mode == Mode::Directory {
             english(Text::ReadOnly).clone_into(&mut self.echo);
@@ -93,20 +75,82 @@ impl App {
         let _inserted = buffer.insert(&" ".repeat(OFFSET - column % OFFSET));
     }
 
-    pub(super) fn electric(&mut self, command: Command) {
-        if self.current.mode != Mode::R {
-            return;
+    pub(super) fn press_electric(&mut self, key: Key) -> bool {
+        if self.current.mode != Mode::R
+            || self.dispatcher.waiting()
+            || key.modifiers() != Modifiers::NONE
+        {
+            return false;
         }
-        let line = self.point_line();
-        match command {
-            Command::Newline => {
-                let previous = line.saturating_sub(1);
-                self.reindent(previous);
-                self.trim(previous);
-                self.reindent(line);
-            }
-            Command::SelfInsert('}') => self.reindent(line),
-            _ => {}
+        let done = match key.code() {
+            KeyCode::Named(NamedKey::Return) => self.electric_newline(),
+            KeyCode::Char('}') => self.electric_brace(),
+            _ => false,
+        };
+        if done {
+            self.dispatcher.forget();
+            self.echo.clear();
         }
+        done
+    }
+
+    fn line_start(&self) -> Option<usize> {
+        let rope = self.current.buffer.document().rope();
+        rope.line_start(self.point_line())
+    }
+
+    fn replace_before_point(&mut self, start: usize, end: usize, replacement: &str) -> bool {
+        let buffer = &mut self.current.buffer;
+        if !buffer.change(start, end, replacement) {
+            return false;
+        }
+        let _moved = buffer.goto(start + replacement.len());
+        true
+    }
+
+    fn electric_newline(&mut self) -> bool {
+        let text = self.text();
+        let point = self.current.buffer.point();
+        let Some(start) = self.line_start() else {
+            return false;
+        };
+        let blank = blank_end(&text, start).min(point);
+        let kept = piece(&text, blank, point).trim_end_matches([' ', '\t']);
+        let prefix = match indentation(&text, start) {
+            Some(target) => format!("{}{kept}", " ".repeat(target)),
+            None => piece(&text, start, point).to_owned(),
+        };
+        let rest = blank_end(&text, point);
+        let after = format!(
+            "{}{prefix}\n{}",
+            piece(&text, 0, start),
+            piece(&text, rest, text.len())
+        );
+        let new_start = start + prefix.len() + 1;
+        let indent = indentation(&after, new_start).unwrap_or(0);
+        let replacement = format!("{prefix}\n{}", " ".repeat(indent));
+        self.replace_before_point(start, rest, &replacement)
+    }
+
+    fn electric_brace(&mut self) -> bool {
+        let text = self.text();
+        let point = self.current.buffer.point();
+        let Some(start) = self.line_start() else {
+            return false;
+        };
+        let blank = blank_end(&text, start);
+        if point < blank {
+            return false;
+        }
+        let after = format!(
+            "{}}}{}",
+            piece(&text, 0, point),
+            piece(&text, point, text.len())
+        );
+        let Some(target) = indentation(&after, start) else {
+            return false;
+        };
+        let replacement = format!("{}{}}}", " ".repeat(target), piece(&text, blank, point));
+        self.replace_before_point(start, point, &replacement)
     }
 }
