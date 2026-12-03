@@ -2047,6 +2047,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "radium-project"
+version = "0.1.0"
+dependencies = [
+ "radium-files",
+]
+
+[[package]]
 name = "radium-search"
 version = "0.1.0"
 dependencies = [
