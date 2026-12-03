@@ -70,15 +70,19 @@ impl App {
 
     fn accept(&mut self, minibuffer: Minibuffer, choice: Option<String>) {
         let asking = std::mem::replace(&mut self.asking, Asking::Command);
-        let choice = if matches!(asking, Asking::File(_)) {
+        let choice = if matches!(asking, Asking::File(..)) {
             choice.or_else(|| Some(minibuffer.input().to_owned()).filter(|input| !input.is_empty()))
         } else {
             choice
         };
         match (asking, choice) {
             (Asking::Command, Some(name)) => self.run_command(&name),
-            (Asking::File(directory), Some(name)) => self.accept_file(&directory, &name),
+            (Asking::File(directory, purpose), Some(name)) => {
+                self.accept_file(&directory, &name, purpose);
+            }
             (Asking::Buffer, Some(name)) => self.switch_to(&name),
+            (Asking::Kill, Some(name)) => self.kill_buffer(&name),
+            (Asking::KillChanged(name), Some(answer)) => self.confirm_kill(&name, &answer),
             (asking, None) => {
                 self.minibuffer = Some(minibuffer);
                 self.asking = asking;

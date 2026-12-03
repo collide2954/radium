@@ -40,10 +40,15 @@ pub enum Text {
     TomlMode,
     MarkdownMode,
     TextMode,
+    KillBuffer,
+    KillChanged,
+    Yes,
+    No,
+    WriteFile,
 }
 
 impl Text {
-    pub const ALL: [Text; 37] = [
+    pub const ALL: [Text; 42] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -81,6 +86,11 @@ impl Text {
         Text::TomlMode,
         Text::MarkdownMode,
         Text::TextMode,
+        Text::KillBuffer,
+        Text::KillChanged,
+        Text::Yes,
+        Text::No,
+        Text::WriteFile,
     ];
 }
 
@@ -126,6 +136,11 @@ pub fn english(text: Text) -> &'static str {
         Text::TomlMode => "TOML",
         Text::MarkdownMode => "Markdown",
         Text::TextMode => "Text",
+        Text::KillBuffer => "Kill buffer: ",
+        Text::KillChanged => "Buffer {buffer} modified; kill anyway? ",
+        Text::Yes => "yes",
+        Text::No => "no",
+        Text::WriteFile => "Write file: {directory}",
     }
 }
 

@@ -6,7 +6,7 @@ use radium_mode::mode::{Mode, mode_of};
 use radium_window::window::Window;
 
 use super::scroll::DEFAULT_ROWS;
-use super::{App, Asking, Visit};
+use super::{App, Asking, Purpose, Visit};
 use crate::strings::{Text, english, fill};
 
 #[cfg(test)]
@@ -51,7 +51,7 @@ impl App {
             .map_or_else(|| self.directory.clone(), Path::to_path_buf)
     }
 
-    pub(super) fn open_find_file(&mut self, directory: PathBuf) {
+    pub(super) fn open_file_prompt(&mut self, directory: PathBuf, purpose: Purpose) {
         let parent = directory.parent().map(|_| PARENT.to_owned());
         let entries = self.files.list(&directory).unwrap_or_default();
         let names = entries.into_iter().map(|entry| {
@@ -62,25 +62,50 @@ impl App {
             }
         });
         let candidates = parent.into_iter().chain(names).collect();
+        let template = match purpose {
+            Purpose::Visit => Text::FindFile,
+            Purpose::Write => Text::WriteFile,
+        };
         let prompt = fill(
-            english(Text::FindFile),
+            english(template),
             &[("directory", &folder_text(&directory))],
         );
-        self.ask(Asking::File(directory), &prompt, candidates);
+        self.ask(Asking::File(directory, purpose), &prompt, candidates);
     }
 
-    pub(super) fn accept_file(&mut self, directory: &Path, name: &str) {
+    pub(super) fn accept_file(&mut self, directory: &Path, name: &str, purpose: Purpose) {
         if name == PARENT {
             let parent = directory.parent().unwrap_or(directory);
-            self.open_find_file(parent.to_path_buf());
+            self.open_file_prompt(parent.to_path_buf(), purpose);
             return;
         }
         let path = directory.join(name.trim_end_matches(FOLDER_MARK));
         if name.ends_with(FOLDER_MARK) {
-            self.open_find_file(path);
+            self.open_file_prompt(path, purpose);
+        } else if purpose == Purpose::Write {
+            self.write_to(path);
         } else {
             self.visit_file(path);
         }
+    }
+
+    fn write_to(&mut self, path: PathBuf) {
+        let text = self.current.buffer.document().rope().to_text();
+        if let Err(error) = self.files.write(&path, &text) {
+            self.echo = problem(&error, &path, Text::CannotWrite);
+            return;
+        }
+        let base = path
+            .file_name()
+            .map_or_else(|| shown(&path), |name| name.to_string_lossy().into_owned());
+        if base != self.current.buffer.name() {
+            let name = self.unique_name(&path);
+            self.current.buffer.rename(&name);
+        }
+        self.current.mode = mode_of(&base);
+        self.echo = fill(english(Text::Wrote), &[("path", &shown(&path))]);
+        self.current.path = Some(path);
+        self.current.saved = text;
     }
 
     fn visit_file(&mut self, path: PathBuf) {
@@ -140,7 +165,7 @@ impl App {
         name
     }
 
-    fn make_current(&mut self, visit: Visit) {
+    pub(super) fn make_current(&mut self, visit: Visit) {
         let old = std::mem::replace(&mut self.current, visit);
         self.others.insert(0, old);
     }

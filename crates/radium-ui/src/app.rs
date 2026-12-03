@@ -21,6 +21,7 @@ use crate::keys::translate;
 use crate::strings::{Text, english, fill};
 use crate::tokens::{ACCENT, BACKGROUND, DANGER, TEXT, WARNING};
 
+mod buffers;
 mod chrome;
 mod prompt;
 mod scroll;
@@ -30,9 +31,11 @@ mod visits;
 #[cfg(test)]
 mod tests;
 
-const APP_COMMANDS: [&str; 6] = [
+const APP_COMMANDS: [&str; 8] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
+    buffers::WRITE_FILE,
+    buffers::KILL_BUFFER,
     visits::SWITCH_TO_BUFFER,
     scroll::SCROLL_UP,
     scroll::SCROLL_DOWN,
@@ -61,10 +64,18 @@ impl Visit {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Purpose {
+    Visit,
+    Write,
+}
+
 enum Asking {
     Command,
-    File(PathBuf),
+    File(PathBuf, Purpose),
     Buffer,
+    Kill,
+    KillChanged(String),
 }
 
 pub struct App {
@@ -102,6 +113,17 @@ fn refusal(command: Command) -> Text {
     }
 }
 
+fn scratch() -> Visit {
+    let text = english(Text::ScratchText);
+    Visit {
+        buffer: Buffer::new(english(Text::ScratchName), text),
+        path: None,
+        saved: text.to_owned(),
+        mode: Mode::R,
+        window: Window::new(scroll::DEFAULT_ROWS),
+    }
+}
+
 fn mode_name(mode: Mode) -> Text {
     match mode {
         Mode::R => Text::RMode,
@@ -135,15 +157,8 @@ impl App {
 
     #[must_use]
     pub fn with_files(files: Box<dyn FileSystem>, directory: PathBuf) -> App {
-        let scratch = english(Text::ScratchText);
         App {
-            current: Visit {
-                buffer: Buffer::new(english(Text::ScratchName), scratch),
-                path: None,
-                saved: scratch.to_owned(),
-                mode: Mode::R,
-                window: Window::new(scroll::DEFAULT_ROWS),
-            },
+            current: scratch(),
             others: Vec::new(),
             ring: KillRing::new(),
             keymap: Keymap::emacs(),
@@ -228,7 +243,9 @@ impl App {
     fn run_other(&mut self, name: &str) {
         match name {
             prompt::EXTENDED_COMMAND => self.open_extended_command(),
-            visits::FIND_FILE => self.open_find_file(self.default_directory()),
+            visits::FIND_FILE => self.open_file_prompt(self.default_directory(), Purpose::Visit),
+            buffers::WRITE_FILE => self.open_file_prompt(self.default_directory(), Purpose::Write),
+            buffers::KILL_BUFFER => self.open_kill_buffer(),
             visits::SAVE_BUFFER => self.save(),
             visits::SWITCH_TO_BUFFER => self.open_switch_buffer(),
             scroll::SCROLL_UP | scroll::SCROLL_DOWN | scroll::RECENTER => self.scroll(name),

@@ -56,8 +56,8 @@ fn tells_about_prefixes_and_undefined_keys() {
     app.press(control('q'));
     assert_eq!(app.echo(), "C-x C-q is undefined");
     app.press(control('x'));
-    app.press(Key::plain(KeyCode::Char('k')));
-    assert_eq!(app.echo(), "kill-buffer is not available yet");
+    app.press(Key::plain(KeyCode::Char('o')));
+    assert_eq!(app.echo(), "other-window is not available yet");
     app.press(Key::new(Modifiers::META, KeyCode::Char('>')));
     app.press(control('b'));
     assert_eq!(app.echo(), "");
