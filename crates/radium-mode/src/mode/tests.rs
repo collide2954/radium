@@ -6,6 +6,8 @@ fn finds_the_mode_from_the_extension() {
         ("a.R", Mode::R),
         ("a.r", Mode::R),
         (".Rprofile", Mode::R),
+        ("NAMESPACE", Mode::R),
+        ("CITATION", Mode::R),
         ("pixi.toml", Mode::Toml),
         ("Cargo.TOML", Mode::Toml),
         ("README.md", Mode::Markdown),

@@ -69,7 +69,8 @@ fn is_word(bytes: &[u8], from: usize, word: &str) -> bool
 pub fn mode_of(name: &str) -> Mode {
     let bytes = name.as_bytes();
     let from = extension_start(bytes);
-    if is_word(bytes, from, "r") || is_word(bytes, from, "rprofile") {
+    let whole = is_word(bytes, 0, "namespace") || is_word(bytes, 0, "citation");
+    if whole || is_word(bytes, from, "r") || is_word(bytes, from, "rprofile") {
         Mode::R
     } else if is_word(bytes, from, "toml") {
         Mode::Toml
