@@ -1,0 +1,195 @@
+use super::{Dispatcher, Outcome};
+use crate::command::Command;
+use radium_buffer::buffer::Buffer;
+use radium_buffer::kill_ring::KillRing;
+use radium_keymap::keymap::Keymap;
+use radium_keymap::notation::read;
+
+struct Session {
+    dispatcher: Dispatcher,
+    keymap: Keymap,
+    buffer: Buffer,
+    ring: KillRing,
+}
+
+impl Session {
+    fn new(text: &str) -> Session {
+        Session {
+            dispatcher: Dispatcher::new(),
+            keymap: Keymap::emacs(),
+            buffer: Buffer::new("test", text),
+            ring: KillRing::new(),
+        }
+    }
+
+    fn press(&mut self, keys: &str) -> Vec<Outcome> {
+        read(keys)
+            .unwrap()
+            .into_iter()
+            .map(|key| {
+                self.dispatcher
+                    .press(key, &self.keymap, &mut self.buffer, &mut self.ring)
+            })
+            .collect()
+    }
+
+    fn text(&self) -> String {
+        self.buffer.document().rope().to_text()
+    }
+}
+
+#[test]
+fn runs_bound_commands() {
+    let mut session = Session::new("abc");
+    assert_eq!(
+        session.press("C-f C-f"),
+        [
+            Outcome::Ran(Command::ForwardChar),
+            Outcome::Ran(Command::ForwardChar)
+        ]
+    );
+    assert_eq!(session.buffer.point(), 2);
+    assert_eq!(
+        session.press("C-a"),
+        [Outcome::Ran(Command::MoveBeginningOfLine)]
+    );
+    assert_eq!(session.buffer.point(), 0);
+}
+
+#[test]
+fn reports_commands_that_cannot_act() {
+    let mut session = Session::new("");
+    assert_eq!(
+        session.press("C-f"),
+        [Outcome::Refused(Command::ForwardChar)]
+    );
+    assert_eq!(
+        session.press("DEL"),
+        [Outcome::Refused(Command::DeleteBackwardChar)]
+    );
+}
+
+#[test]
+fn inserts_plain_characters() {
+    let mut session = Session::new("");
+    session.press("h i RET S-x é");
+    assert_eq!(session.text(), "hi\né");
+    assert_eq!(
+        session.press("SPC"),
+        [Outcome::Ran(Command::SelfInsert(' '))]
+    );
+    assert_eq!(session.text(), "hi\né ");
+}
+
+#[test]
+fn waits_for_the_rest_of_a_prefix() {
+    let mut session = Session::new("ab");
+    session.press("C-f");
+    session.press("C-SPC");
+    assert_eq!(session.press("C-f"), [Outcome::Ran(Command::ForwardChar)]);
+    assert_eq!(
+        session.press("C-x C-x"),
+        [
+            Outcome::Pending("C-x".to_owned()),
+            Outcome::Ran(Command::ExchangePointAndMark)
+        ]
+    );
+    assert_eq!(session.buffer.point(), 1);
+}
+
+#[test]
+fn reports_undefined_sequences_and_starts_again() {
+    let mut session = Session::new("");
+    assert_eq!(
+        session.press("C-x C-q"),
+        [
+            Outcome::Pending("C-x".to_owned()),
+            Outcome::Undefined("C-x C-q".to_owned())
+        ]
+    );
+    assert_eq!(
+        session.press("C-M-q"),
+        [Outcome::Undefined("C-M-q".to_owned())]
+    );
+    assert_eq!(session.press("a"), [Outcome::Ran(Command::SelfInsert('a'))]);
+}
+
+#[test]
+fn hands_unknown_commands_to_the_caller() {
+    let mut session = Session::new("");
+    assert_eq!(
+        session.press("C-x C-f"),
+        [
+            Outcome::Pending("C-x".to_owned()),
+            Outcome::Other("find-file".to_owned())
+        ]
+    );
+}
+
+#[test]
+fn joins_consecutive_kills() {
+    let mut session = Session::new("ab\ncd\nef");
+    session.press("C-k C-k C-k C-k");
+    assert_eq!(session.text(), "ef");
+    assert_eq!(session.ring.current(), Some("ab\ncd\n"));
+    session.press("C-f C-k");
+    assert_eq!(session.ring.len(), 2);
+    assert_eq!(session.ring.current(), Some("f"));
+    session.press("C-y");
+    assert_eq!(session.text(), "ef");
+}
+
+#[test]
+fn kills_and_yanks_the_region() {
+    let mut session = Session::new("one two");
+    assert_eq!(
+        session.press("C-w"),
+        [Outcome::Refused(Command::KillRegion)]
+    );
+    session.press("C-SPC C-f C-f C-f C-f C-w");
+    assert_eq!(session.text(), "two");
+    session.press("C-e C-y");
+    assert_eq!(session.text(), "twoone ");
+    assert_eq!(session.press("C-w"), [Outcome::Ran(Command::KillRegion)]);
+    assert_eq!(session.text(), "two");
+}
+
+#[test]
+fn pops_only_after_a_yank() {
+    let mut session = Session::new("");
+    session.ring.kill("old".to_owned());
+    session.ring.kill("new".to_owned());
+    assert_eq!(session.press("M-y"), [Outcome::Refused(Command::YankPop)]);
+    session.press("C-y M-y");
+    assert_eq!(session.text(), "old");
+    session.press("M-y");
+    assert_eq!(session.text(), "new");
+    session.press("C-b M-y");
+    assert_eq!(session.text(), "new");
+}
+
+#[test]
+fn undoes_and_redoes() {
+    let mut session = Session::new("");
+    session.press("a b");
+    session.press("C-/");
+    assert_eq!(session.text(), "a");
+    session.press("C-?");
+    assert_eq!(session.text(), "ab");
+}
+
+#[test]
+fn moves_over_lines_and_the_buffer() {
+    let mut session = Session::new("ab\ncd");
+    session.press("C-n C-e");
+    assert_eq!(session.buffer.point(), 5);
+    session.press("C-p");
+    assert_eq!(session.buffer.point(), 2);
+    session.press("M-> C-b");
+    assert_eq!(session.buffer.point(), 4);
+    session.press("M-< C-d");
+    assert_eq!(session.text(), "b\ncd");
+    session.press("<right> <left> <down> <up> <end> <home> <delete> C-g");
+    assert_eq!(session.text(), "\ncd");
+    session.press("TAB");
+}

@@ -57,6 +57,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "radium-command"
+version = "0.1.0"
+dependencies = [
+ "radium-buffer",
+ "radium-keymap",
+ "vstd",
+]
+
+[[package]]
 name = "radium-keymap"
 version = "0.1.0"
 dependencies = [

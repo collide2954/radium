@@ -1,0 +1,41 @@
+use super::{Command, command_named};
+
+#[test]
+fn finds_commands_by_name() {
+    let names = [
+        ("forward-char", Command::ForwardChar),
+        ("backward-char", Command::BackwardChar),
+        ("next-line", Command::NextLine),
+        ("previous-line", Command::PreviousLine),
+        ("move-beginning-of-line", Command::MoveBeginningOfLine),
+        ("move-end-of-line", Command::MoveEndOfLine),
+        ("beginning-of-buffer", Command::BeginningOfBuffer),
+        ("end-of-buffer", Command::EndOfBuffer),
+        ("set-mark-command", Command::SetMarkCommand),
+        ("exchange-point-and-mark", Command::ExchangePointAndMark),
+        ("keyboard-quit", Command::KeyboardQuit),
+        ("delete-char", Command::DeleteChar),
+        ("delete-backward-char", Command::DeleteBackwardChar),
+        ("newline", Command::Newline),
+        ("kill-region", Command::KillRegion),
+        ("kill-line", Command::KillLine),
+        ("yank", Command::Yank),
+        ("yank-pop", Command::YankPop),
+        ("undo", Command::Undo),
+        ("undo-redo", Command::UndoRedo),
+    ];
+    for (name, command) in names {
+        assert_eq!(command_named(name), Some(command), "{name}");
+    }
+    assert_eq!(command_named("find-file"), None);
+}
+
+#[test]
+fn groups_kills_and_yanks() {
+    assert!(Command::KillLine.is_kill());
+    assert!(Command::KillRegion.is_kill());
+    assert!(!Command::Yank.is_kill());
+    assert!(Command::Yank.is_yank());
+    assert!(Command::YankPop.is_yank());
+    assert!(!Command::Undo.is_yank());
+}

@@ -1,0 +1,171 @@
+use vstd::prelude::*;
+
+use crate::command::{Command, command_named};
+use radium_buffer::buffer::Buffer;
+use radium_buffer::kill_ring::KillRing;
+use radium_keymap::key::{Key, KeyCode, NamedKey};
+use radium_keymap::keymap::{Keymap, Lookup};
+use radium_keymap::notation::describe;
+
+#[cfg(test)]
+mod tests;
+
+verus! {
+
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum Outcome {
+    Ran(Command),
+    Refused(Command),
+    Pending(String),
+    Undefined(String),
+    Other(String),
+}
+
+pub struct Dispatcher {
+    pending: Vec<Key>,
+    last: Option<Command>,
+}
+
+impl Default for Dispatcher {
+    fn default() -> Self {
+        Dispatcher::new()
+    }
+}
+
+fn inserted_char(key: Key) -> Option<char> {
+    let modifiers = key.modifiers();
+    if modifiers.control || modifiers.meta || modifiers.shift || modifiers.super_key {
+        return None;
+    }
+    match key.code() {
+        KeyCode::Char(letter) => Some(letter),
+        KeyCode::Named(NamedKey::Space) => Some(' '),
+        _ => None,
+    }
+}
+
+fn keep_kill(killed: Option<String>, last: Option<Command>, ring: &mut KillRing) -> bool {
+    let Some(text) = killed else {
+        return false;
+    };
+    let joined = match last {
+        Some(command) => command.is_kill(),
+        None => false,
+    };
+    if joined {
+        ring.append(text.as_str());
+    } else {
+        ring.kill(text);
+    }
+    true
+}
+
+fn move_point(command: Command, buffer: &mut Buffer) -> bool {
+    match command {
+        Command::ForwardChar => buffer.forward_char(),
+        Command::BackwardChar => buffer.backward_char(),
+        Command::NextLine => buffer.next_line(),
+        Command::PreviousLine => buffer.previous_line(),
+        Command::MoveBeginningOfLine => {
+            buffer.beginning_of_line();
+            true
+        },
+        Command::MoveEndOfLine => {
+            buffer.end_of_line();
+            true
+        },
+        Command::BeginningOfBuffer => {
+            buffer.beginning_of_buffer();
+            true
+        },
+        Command::EndOfBuffer => {
+            buffer.end_of_buffer();
+            true
+        },
+        Command::SetMarkCommand => {
+            buffer.set_mark();
+            true
+        },
+        Command::ExchangePointAndMark => buffer.exchange_point_and_mark(),
+        _ => true,
+    }
+}
+
+fn act(command: Command, last: Option<Command>, buffer: &mut Buffer, ring: &mut KillRing) -> bool {
+    match command {
+        Command::DeleteChar => buffer.delete_char(),
+        Command::DeleteBackwardChar => buffer.delete_backward_char(),
+        Command::Newline => buffer.insert("\n").is_ok(),
+        Command::KillRegion => keep_kill(buffer.kill_region(), last, ring),
+        Command::KillLine => keep_kill(buffer.kill_line(), last, ring),
+        Command::Yank => buffer.yank(ring),
+        Command::YankPop => {
+            let after_yank = match last {
+                Some(previous) => previous.is_yank(),
+                None => false,
+            };
+            after_yank && buffer.yank_pop(ring)
+        },
+        Command::Undo => buffer.undo(),
+        Command::UndoRedo => buffer.redo(),
+        Command::SelfInsert(letter) => {
+            let mut text = String::new();
+            text.push(letter);
+            buffer.insert(text.as_str()).is_ok()
+        },
+        _ => move_point(command, buffer),
+    }
+}
+
+impl Dispatcher {
+    #[must_use]
+    pub fn new() -> Dispatcher {
+        Dispatcher { pending: Vec::new(), last: None }
+    }
+
+    fn run(&mut self, command: Command, buffer: &mut Buffer, ring: &mut KillRing) -> Outcome {
+        let done = act(command, self.last, buffer, ring);
+        self.last = Some(command);
+        if done {
+            Outcome::Ran(command)
+        } else {
+            Outcome::Refused(command)
+        }
+    }
+
+    pub fn press(
+        &mut self,
+        key: Key,
+        keymap: &Keymap,
+        buffer: &mut Buffer,
+        ring: &mut KillRing,
+    ) -> Outcome {
+        self.pending.push(key);
+        match keymap.lookup(self.pending.as_slice()) {
+            Lookup::Prefix => Outcome::Pending(describe(self.pending.as_slice())),
+            Lookup::Command(name) => {
+                self.pending.clear();
+                if let Some(command) = command_named(name.as_str()) {
+                    self.run(command, buffer, ring)
+                } else {
+                    self.last = None;
+                    Outcome::Other(name)
+                }
+            },
+            Lookup::Unbound => {
+                let single = self.pending.len() == 1;
+                let text = describe(self.pending.as_slice());
+                self.pending.clear();
+                match inserted_char(key) {
+                    Some(letter) if single => self.run(Command::SelfInsert(letter), buffer, ring),
+                    _ => {
+                        self.last = None;
+                        Outcome::Undefined(text)
+                    },
+                }
+            },
+        }
+    }
+}
+
+}

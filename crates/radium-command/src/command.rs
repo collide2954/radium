@@ -1,0 +1,106 @@
+use vstd::prelude::*;
+
+#[cfg(test)]
+mod tests;
+
+verus! {
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Command {
+    ForwardChar,
+    BackwardChar,
+    NextLine,
+    PreviousLine,
+    MoveBeginningOfLine,
+    MoveEndOfLine,
+    BeginningOfBuffer,
+    EndOfBuffer,
+    DeleteChar,
+    DeleteBackwardChar,
+    Newline,
+    SetMarkCommand,
+    ExchangePointAndMark,
+    KillRegion,
+    KillLine,
+    Yank,
+    YankPop,
+    Undo,
+    UndoRedo,
+    KeyboardQuit,
+    SelfInsert(char),
+}
+
+impl Command {
+    #[must_use]
+    pub fn is_kill(self) -> bool {
+        matches!(self, Command::KillRegion | Command::KillLine)
+    }
+
+    #[must_use]
+    pub fn is_yank(self) -> bool {
+        matches!(self, Command::Yank | Command::YankPop)
+    }
+}
+
+fn motion_named(name: &[u8]) -> Option<Command> {
+    if name == b"forward-char".as_slice() {
+        Some(Command::ForwardChar)
+    } else if name == b"backward-char".as_slice() {
+        Some(Command::BackwardChar)
+    } else if name == b"next-line".as_slice() {
+        Some(Command::NextLine)
+    } else if name == b"previous-line".as_slice() {
+        Some(Command::PreviousLine)
+    } else if name == b"move-beginning-of-line".as_slice() {
+        Some(Command::MoveBeginningOfLine)
+    } else if name == b"move-end-of-line".as_slice() {
+        Some(Command::MoveEndOfLine)
+    } else if name == b"beginning-of-buffer".as_slice() {
+        Some(Command::BeginningOfBuffer)
+    } else if name == b"end-of-buffer".as_slice() {
+        Some(Command::EndOfBuffer)
+    } else if name == b"set-mark-command".as_slice() {
+        Some(Command::SetMarkCommand)
+    } else if name == b"exchange-point-and-mark".as_slice() {
+        Some(Command::ExchangePointAndMark)
+    } else if name == b"keyboard-quit".as_slice() {
+        Some(Command::KeyboardQuit)
+    } else {
+        None
+    }
+}
+
+fn edit_named(name: &[u8]) -> Option<Command> {
+    if name == b"delete-char".as_slice() {
+        Some(Command::DeleteChar)
+    } else if name == b"delete-backward-char".as_slice() {
+        Some(Command::DeleteBackwardChar)
+    } else if name == b"newline".as_slice() {
+        Some(Command::Newline)
+    } else if name == b"kill-region".as_slice() {
+        Some(Command::KillRegion)
+    } else if name == b"kill-line".as_slice() {
+        Some(Command::KillLine)
+    } else if name == b"yank".as_slice() {
+        Some(Command::Yank)
+    } else if name == b"yank-pop".as_slice() {
+        Some(Command::YankPop)
+    } else if name == b"undo".as_slice() {
+        Some(Command::Undo)
+    } else if name == b"undo-redo".as_slice() {
+        Some(Command::UndoRedo)
+    } else {
+        None
+    }
+}
+
+#[must_use]
+pub fn command_named(name: &str) -> Option<Command> {
+    let bytes = name.as_bytes();
+    match motion_named(bytes) {
+        Some(command) => Some(command),
+        None => edit_named(bytes),
+    }
+}
+
+}

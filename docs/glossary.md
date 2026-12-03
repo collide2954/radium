@@ -45,6 +45,8 @@ Add a name here before you use a new concept.
 | prefix key | A key that starts a longer key sequence, for example `C-x`. |
 | key notation | The Emacs text form of a key sequence, for example `C-M-<left>`. |
 | keyboard macro | A recorded sequence of keys that radium can play again. |
+| dispatcher | The part that collects keys until they name a command and then runs the command. |
+| self-insert | The command that inserts the typed character. It runs for a plain key with no binding. |
 | minibuffer | The one-line area at the bottom of the frame for prompts and completion. |
 | candidate | One possible answer in a completion list. |
 | annotation | Short extra text after a candidate, for example a file size. |
