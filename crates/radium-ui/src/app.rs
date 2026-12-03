@@ -41,7 +41,7 @@ mod visits;
 #[cfg(test)]
 mod tests;
 
-const APP_COMMANDS: [&str; 18] = [
+const APP_COMMANDS: [&str; 19] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -57,6 +57,7 @@ const APP_COMMANDS: [&str; 18] = [
     project::PROJECT_FIND_FILE,
     dired::DIRED,
     comment::COMMENT_LINE,
+    comment::COMMENT_DWIM,
     replace::QUERY_REPLACE,
     sexp::FORWARD_SEXP,
     sexp::BACKWARD_SEXP,
@@ -306,6 +307,7 @@ impl App {
             project::PROJECT_FIND_FILE => self.open_project_file(),
             dired::DIRED => self.open_dired(self.default_directory()),
             comment::COMMENT_LINE => self.comment_line(),
+            comment::COMMENT_DWIM => self.comment_dwim(),
             replace::QUERY_REPLACE => self.open_query_replace(),
             sexp::FORWARD_SEXP => self.move_over_expression(true),
             sexp::BACKWARD_SEXP => self.move_over_expression(false),

@@ -3,10 +3,13 @@ use radium_mode::mode::Mode;
 use super::App;
 use crate::strings::{Text, english};
 
+mod dwim;
+
 #[cfg(test)]
 mod tests;
 
 pub const COMMENT_LINE: &str = "comment-line";
+pub use dwim::COMMENT_DWIM;
 const MARKER: &str = "# ";
 
 fn indentation(line: &str) -> usize {

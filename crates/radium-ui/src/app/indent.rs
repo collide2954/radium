@@ -29,12 +29,12 @@ fn piece(text: &str, start: usize, end: usize) -> &str {
 }
 
 impl App {
-    fn indent_in(&self, text: &str, start: usize) -> Option<usize> {
+    pub(super) fn indent_in(&self, text: &str, start: usize) -> Option<usize> {
         let (from, to) = r_code_span(self.current.mode, text, start)?;
         indentation(piece(text, from, to), start.checked_sub(from)?)
     }
 
-    fn in_r(&self) -> bool {
+    pub(super) fn in_r(&self) -> bool {
         r_code_span(self.current.mode, &self.text(), self.current.buffer.point()).is_some()
     }
 

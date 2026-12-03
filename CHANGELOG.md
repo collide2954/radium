@@ -70,6 +70,8 @@ All notable changes to radium are in this file. The format follows
   join of undo steps.
 - R indentation in R cells of Markdown and Quarto buffers.
 - `comment-line` (`C-x C-;`) comments and uncomments lines.
+- `comment-dwim` (`M-;`) comments the region, starts a comment on a blank line or aligns the
+  comment of a line at column 32.
 - `query-replace` (`M-%`).
 - `forward-sexp` (`C-M-f`) and `backward-sexp` (`C-M-b`) move over balanced R expressions.
   Verus proves that the scan stops and stays in the text.
