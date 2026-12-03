@@ -2075,6 +2075,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "radium-window"
+version = "0.1.0"
+dependencies = [
+ "vstd",
+]
+
+[[package]]
 name = "range-alloc"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
