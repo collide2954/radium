@@ -1,0 +1,36 @@
+[jetbrains_mono_regular]
+file = "assets/fonts/JetBrainsMono-Regular.ttf"
+source = "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/v2.304/fonts/ttf/JetBrainsMono-Regular.ttf"
+version = "2.304"
+author = "The JetBrains Mono Project Authors"
+license = "OFL-1.1"
+license_file = "assets/fonts/JetBrainsMono-OFL.txt"
+sha256 = "a0bf60ef0f83c5ed4d7a75d45838548b1f6873372dfac88f71804491898d138f"
+
+[jetbrains_mono_license]
+file = "assets/fonts/JetBrainsMono-OFL.txt"
+source = "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/v2.304/OFL.txt"
+version = "2.304"
+author = "The JetBrains Mono Project Authors"
+license = "OFL-1.1"
+sha256 = "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad"
+
+[inter_regular]
+file = "assets/fonts/Inter-Regular.ttf"
+source = "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip"
+path_in_source = "extras/ttf/Inter-Regular.ttf"
+source_sha256 = "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e"
+version = "4.1"
+author = "The Inter Project Authors"
+license = "OFL-1.1"
+license_file = "assets/fonts/Inter-OFL.txt"
+sha256 = "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82"
+
+[inter_license]
+file = "assets/fonts/Inter-OFL.txt"
+source = "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip"
+path_in_source = "LICENSE.txt"
+version = "4.1"
+author = "The Inter Project Authors"
+license = "OFL-1.1"
+sha256 = "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"

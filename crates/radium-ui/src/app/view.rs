@@ -5,6 +5,7 @@ use radium_syntax::highlight::highlight;
 use radium_syntax::parser::parse;
 
 use super::{App, Message};
+use crate::fonts::{CODE, INTERFACE};
 use crate::layout::{Piece, layout};
 use crate::tokens::{
     ACCENT, BACKGROUND, CODE_SIZE, INTERFACE_SIZE, MUTED, ON_ACCENT, SPACE_MEDIUM, SPACE_SMALL,
@@ -26,10 +27,7 @@ fn line_view(pieces: Vec<Piece>) -> Element<'static, Message> {
     } else {
         pieces.into_iter().map(piece_span).collect()
     };
-    rich_text(spans)
-        .font(Font::MONOSPACE)
-        .size(CODE_SIZE)
-        .into()
+    rich_text(spans).font(CODE).size(CODE_SIZE).into()
 }
 
 pub(super) fn surface(_theme: &iced::Theme) -> container::Style {
@@ -48,7 +46,7 @@ pub(super) fn chosen(_theme: &iced::Theme) -> container::Style {
 }
 
 fn candidate_view((name, selected): (String, bool)) -> Element<'static, Message> {
-    let row = container(text(name).size(INTERFACE_SIZE).font(Font::MONOSPACE))
+    let row = container(text(name).size(INTERFACE_SIZE).font(CODE))
         .padding([0.0, SPACE_MEDIUM])
         .width(Length::Fill);
     if selected {
@@ -63,7 +61,7 @@ fn prompt_view(line: String) -> Element<'static, Message> {
         span(line).color(TEXT),
         span(" ").color(ON_ACCENT).background(ACCENT),
     ];
-    rich_text(spans).size(INTERFACE_SIZE).into()
+    rich_text(spans).font(INTERFACE).size(INTERFACE_SIZE).into()
 }
 
 pub(super) fn backdrop(_theme: &iced::Theme) -> container::Style {
