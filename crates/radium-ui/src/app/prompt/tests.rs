@@ -29,7 +29,7 @@ fn typed(app: &mut App, text: &str) {
 fn runs_a_command_from_m_x() {
     let mut app = App::new();
     app.press(meta('x'));
-    assert_eq!(app.prompt_line(), Some("1/36 M-x ".to_owned()));
+    assert_eq!(app.prompt_line(), Some("1/40 M-x ".to_owned()));
     typed(&mut app, "end buf");
     assert_eq!(app.prompt_line(), Some("1/1 M-x end buf".to_owned()));
     assert_eq!(app.shown_candidates(), [("end-of-buffer".to_owned(), true)]);
@@ -50,19 +50,21 @@ fn moves_and_edits_inside_the_minibuffer() {
             ("kill-region".to_owned(), true),
             ("kill-line".to_owned(), false),
             ("kill-ring-save".to_owned(), false),
+            ("kill-word".to_owned(), false),
+            ("backward-kill-word".to_owned(), false),
             ("kill-buffer".to_owned(), false)
         ]
     );
     app.press(control('n'));
-    assert_eq!(app.prompt_line(), Some("2/4 M-x kill".to_owned()));
+    assert_eq!(app.prompt_line(), Some("2/6 M-x kill".to_owned()));
     app.press(named(NamedKey::Up));
     app.press(named(NamedKey::Down));
     app.press(control('p'));
-    assert_eq!(app.prompt_line(), Some("1/4 M-x kill".to_owned()));
+    assert_eq!(app.prompt_line(), Some("1/6 M-x kill".to_owned()));
     app.press(named(NamedKey::Backspace));
-    assert_eq!(app.prompt_line(), Some("1/4 M-x kil".to_owned()));
+    assert_eq!(app.prompt_line(), Some("1/6 M-x kil".to_owned()));
     app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('z')));
-    assert_eq!(app.prompt_line(), Some("1/4 M-x kil".to_owned()));
+    assert_eq!(app.prompt_line(), Some("1/6 M-x kil".to_owned()));
 }
 
 #[test]
@@ -109,7 +111,7 @@ fn runs_a_command_that_the_minibuffer_refuses() {
 fn runs_the_file_and_window_commands_from_m_x() {
     let mut app = App::new();
     app.press(meta('x'));
-    assert_eq!(app.prompt_line(), Some("1/36 M-x ".to_owned()));
+    assert_eq!(app.prompt_line(), Some("1/40 M-x ".to_owned()));
     typed(&mut app, "save-buffer");
     app.press(named(NamedKey::Return));
     assert_eq!(app.echo(), "Buffer *scratch* has no file");

@@ -29,13 +29,20 @@ pub enum Command {
     KeyboardQuit,
     KillRingSave,
     MarkWholeBuffer,
+    ForwardWord,
+    BackwardWord,
+    KillWord,
+    BackwardKillWord,
     SelfInsert(char),
 }
 
 impl Command {
     #[must_use]
     pub fn is_kill(self) -> bool {
-        matches!(self, Command::KillRegion | Command::KillLine)
+        matches!(
+            self,
+            Command::KillRegion | Command::KillLine | Command::KillWord | Command::BackwardKillWord
+        )
     }
 
     #[must_use]
@@ -49,7 +56,8 @@ impl Command {
             self,
             Command::DeleteChar | Command::DeleteBackwardChar | Command::Newline | Command::KillRegion
                 | Command::KillLine | Command::Yank | Command::YankPop | Command::Undo
-                | Command::UndoRedo | Command::SelfInsert(_)
+                | Command::UndoRedo | Command::KillWord | Command::BackwardKillWord
+                | Command::SelfInsert(_)
         )
     }
 }
@@ -79,6 +87,10 @@ fn motion_named(name: &[u8]) -> Option<Command> {
         Some(Command::KeyboardQuit)
     } else if name == b"mark-whole-buffer".as_slice() {
         Some(Command::MarkWholeBuffer)
+    } else if name == b"forward-word".as_slice() {
+        Some(Command::ForwardWord)
+    } else if name == b"backward-word".as_slice() {
+        Some(Command::BackwardWord)
     } else {
         None
     }
@@ -105,12 +117,16 @@ fn edit_named(name: &[u8]) -> Option<Command> {
         Some(Command::UndoRedo)
     } else if name == b"kill-ring-save".as_slice() {
         Some(Command::KillRingSave)
+    } else if name == b"kill-word".as_slice() {
+        Some(Command::KillWord)
+    } else if name == b"backward-kill-word".as_slice() {
+        Some(Command::BackwardKillWord)
     } else {
         None
     }
 }
 
-pub const COMMAND_NAMES: [&str; 22] = [
+pub const COMMAND_NAMES: [&str; 26] = [
     "forward-char",
     "backward-char",
     "next-line",
@@ -133,6 +149,10 @@ pub const COMMAND_NAMES: [&str; 22] = [
     "undo-redo",
     "kill-ring-save",
     "mark-whole-buffer",
+    "forward-word",
+    "backward-word",
+    "kill-word",
+    "backward-kill-word",
 ];
 
 #[must_use]

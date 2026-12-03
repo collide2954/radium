@@ -86,6 +86,11 @@ fn has_the_emacs_keys_by_default() {
         ("M-g g", "goto-line"),
         ("M-g M-g", "goto-line"),
         ("C-x p f", "project-find-file"),
+        ("M-w", "kill-ring-save"),
+        ("C-x h", "mark-whole-buffer"),
+        ("M-f", "forward-word"),
+        ("C-<left>", "backward-word"),
+        ("M-DEL", "backward-kill-word"),
     ] {
         assert_eq!(
             find(&keymap, keys),

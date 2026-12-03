@@ -46,7 +46,7 @@ fn inserted_char(key: Key) -> Option<char> {
     }
 }
 
-fn keep_kill(killed: Option<String>, last: Option<Command>, ring: &mut KillRing) -> bool {
+fn keep_kill(killed: Option<String>, before: bool, last: Option<Command>, ring: &mut KillRing) -> bool {
     let Some(text) = killed else {
         return false;
     };
@@ -54,7 +54,9 @@ fn keep_kill(killed: Option<String>, last: Option<Command>, ring: &mut KillRing)
         Some(command) => command.is_kill(),
         None => false,
     };
-    if joined {
+    if joined && before {
+        ring.prepend(text.as_str());
+    } else if joined {
         ring.append(text.as_str());
     } else {
         ring.kill(text);
@@ -93,6 +95,8 @@ fn move_point(command: Command, buffer: &mut Buffer) -> bool {
             buffer.deactivate_mark();
             true
         },
+        Command::ForwardWord => buffer.forward_word(),
+        Command::BackwardWord => buffer.backward_word(),
         Command::MarkWholeBuffer => {
             buffer.mark_whole_buffer();
             true
@@ -106,10 +110,12 @@ fn act(command: Command, last: Option<Command>, buffer: &mut Buffer, ring: &mut 
         Command::DeleteChar => buffer.delete_char(),
         Command::DeleteBackwardChar => buffer.delete_backward_char(),
         Command::Newline => buffer.insert("\n").is_ok(),
-        Command::KillRegion => keep_kill(buffer.kill_region(), last, ring),
-        Command::KillLine => keep_kill(buffer.kill_line(), last, ring),
+        Command::KillRegion => keep_kill(buffer.kill_region(), false, last, ring),
+        Command::KillLine => keep_kill(buffer.kill_line(), false, last, ring),
+        Command::KillWord => keep_kill(buffer.kill_word(), false, last, ring),
+        Command::BackwardKillWord => keep_kill(buffer.backward_kill_word(), true, last, ring),
         Command::KillRingSave => {
-            let copied = keep_kill(buffer.copy_region(), last, ring);
+            let copied = keep_kill(buffer.copy_region(), false, last, ring);
             buffer.deactivate_mark();
             copied
         },

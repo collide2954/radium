@@ -70,6 +70,8 @@ The proofs do not show that the faces are correct. The tests check them.
 | `goto` | When the result is true, the point is at the offset. When it is false, the point does not change. The text and the mark do not change. |
 | `copy_region` | When there is a mark, the result is the text between the point and the mark. When there is no mark, the result is `None`. The buffer does not change. |
 | `mark_whole_buffer` | The point goes to the start, the mark goes to the end and the mark is active. The text does not change. |
+| `forward_word`, `backward_word` | When the result is true, the point moved in that direction. The text and the mark do not change. The word rule itself is not proved. |
+| `kill_word`, `backward_kill_word` | When there is a result, the text is shorter by the length of the result, and the result is not empty. Otherwise the buffer does not change. |
 | `KillRing` | The ring never has more kills than its limit, and the limit is 1 or more. The current kill is always a kill of the ring. `rotate` moves the current kill by the given count, modulo the number of kills. `append` and `prepend` join the text to the newest kill. |
 
 The proofs do not show that line motion goes to the correct column. The tests check it.

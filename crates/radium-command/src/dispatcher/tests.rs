@@ -282,3 +282,22 @@ fn appends_a_copy_to_a_kill() {
     assert_eq!(session.text(), "\ncd");
     assert_eq!(session.ring.current(), Some("ab\ncd"));
 }
+
+#[test]
+fn moves_over_and_kills_words() {
+    let mut session = Session::new("foo bar baz");
+    assert_eq!(session.press("M-f"), [Outcome::Ran(Command::ForwardWord)]);
+    assert_eq!(session.press("M-b"), [Outcome::Ran(Command::BackwardWord)]);
+    assert_eq!(
+        session.press("M-b"),
+        [Outcome::Refused(Command::BackwardWord)]
+    );
+    session.press("M-d M-d");
+    assert_eq!(session.text(), " baz");
+    assert_eq!(session.ring.current(), Some("foo bar"));
+    session.press("C-e M-DEL");
+    assert_eq!(session.text(), " ");
+    session.press("C-y");
+    session.press("M-DEL M-DEL");
+    assert_eq!(session.ring.current(), Some(" baz"));
+}

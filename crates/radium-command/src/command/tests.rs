@@ -25,6 +25,10 @@ fn finds_commands_by_name() {
         ("undo-redo", Command::UndoRedo),
         ("kill-ring-save", Command::KillRingSave),
         ("mark-whole-buffer", Command::MarkWholeBuffer),
+        ("forward-word", Command::ForwardWord),
+        ("backward-word", Command::BackwardWord),
+        ("kill-word", Command::KillWord),
+        ("backward-kill-word", Command::BackwardKillWord),
     ];
     for (name, command) in names {
         assert_eq!(command_named(name), Some(command), "{name}");
@@ -41,6 +45,10 @@ fn groups_kills_and_yanks() {
     assert!(Command::YankPop.is_yank());
     assert!(!Command::Undo.is_yank());
     assert!(!Command::KillRingSave.is_kill());
+    assert!(Command::KillWord.is_kill());
+    assert!(Command::BackwardKillWord.is_kill());
+    assert!(Command::BackwardKillWord.edits());
+    assert!(!Command::ForwardWord.edits());
     assert!(!Command::KillRingSave.edits());
     assert!(!Command::MarkWholeBuffer.edits());
 }
