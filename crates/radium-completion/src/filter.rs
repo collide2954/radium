@@ -25,6 +25,32 @@ pub open spec fn matching(pattern: Pattern, candidates: Seq<&str>, count: int) -
     }
 }
 
+pub proof fn lemma_matching_bound(pattern: Pattern, candidates: Seq<&str>, count: int)
+    requires
+        0 <= count <= usize::MAX,
+    ensures
+        forall|index: int|
+            0 <= index < matching(pattern, candidates, count).len() ==> (#[trigger] matching(
+                pattern,
+                candidates,
+                count,
+            )[index]) < count,
+    decreases count,
+{
+    if count > 0 {
+        lemma_matching_bound(pattern, candidates, count - 1);
+        let shorter = matching(pattern, candidates, count - 1);
+        if matches_all(pattern.spec_parts(), candidates[count - 1].spec_bytes()) {
+            let longer = shorter.push((count - 1) as usize);
+            assert forall|index: int| 0 <= index < longer.len() implies longer[index] < count by {
+                if index < shorter.len() {
+                    assert(longer[index] == shorter[index]);
+                }
+            }
+        }
+    }
+}
+
 #[must_use]
 pub fn filter(pattern: &Pattern, candidates: &[&str]) -> (result: Vec<usize>)
     ensures

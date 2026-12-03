@@ -2015,6 +2015,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "radium-minibuffer"
+version = "0.1.0"
+dependencies = [
+ "radium-completion",
+ "vstd",
+]
+
+[[package]]
 name = "radium-syntax"
 version = "0.1.0"
 dependencies = [
