@@ -83,3 +83,18 @@ fn puts_a_line_at_the_middle_the_top_or_the_bottom() {
     assert_eq!(Place::Top.next(), Place::Bottom);
     assert_eq!(Place::Bottom.next(), Place::Middle);
 }
+
+#[test]
+fn scrolls_by_wheel_lines_inside_the_text() {
+    let mut window = Window::new(10);
+    window.scroll_lines_forward(3, 30);
+    assert_eq!(window.top(), 3);
+    window.scroll_lines_forward(50, 30);
+    assert_eq!(window.top(), 20);
+    window.scroll_lines_backward(3);
+    assert_eq!(window.top(), 17);
+    window.scroll_lines_backward(50);
+    assert_eq!(window.top(), 0);
+    window.scroll_lines_forward(3, 5);
+    assert_eq!(window.top(), 0);
+}

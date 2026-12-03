@@ -184,6 +184,36 @@ impl Window {
         true
     }
 
+    pub fn scroll_lines_forward(&mut self, amount: usize, count: usize)
+        requires
+            old(self).well(),
+        ensures
+            final(self).well(),
+            final(self).spec_rows() == old(self).spec_rows(),
+            final(self).spec_top() <= old(self).spec_top() + amount,
+    {
+        let last = count.saturating_sub(self.rows);
+        if self.top < last {
+            let room = last - self.top;
+            self.top += if amount < room {
+                amount
+            } else {
+                room
+            };
+        }
+    }
+
+    pub fn scroll_lines_backward(&mut self, amount: usize)
+        requires
+            old(self).well(),
+        ensures
+            final(self).well(),
+            final(self).spec_rows() == old(self).spec_rows(),
+            final(self).spec_top() <= old(self).spec_top(),
+    {
+        self.top = self.top.saturating_sub(amount);
+    }
+
     #[must_use]
     pub fn nearest(&self, line: usize) -> (result: usize)
         requires
