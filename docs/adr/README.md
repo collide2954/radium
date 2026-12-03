@@ -37,3 +37,4 @@ the next number. A change to a decision gets a new record.
 | [0030](0030-choose-the-major-mode-by-the-file-name.md) | Choose the major mode by the file name |
 | [0031](0031-keep-the-point-in-the-window.md) | Keep the point in the window |
 | [0032](0032-draw-a-custom-title-bar.md) | Draw a custom title bar |
+| [0033](0033-kill-and-write-buffers.md) | Kill and write buffers |
