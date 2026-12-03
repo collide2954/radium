@@ -261,3 +261,23 @@ fn changes_a_span_in_one_edit() {
     assert!(buffer.undo());
     assert_eq!(text(&buffer), "aé c");
 }
+
+#[test]
+fn copies_the_region_and_keeps_the_text() {
+    let mut buffer = at("one two", 4);
+    assert_eq!(buffer.copy_region(), None);
+    buffer.set_mark();
+    assert!(buffer.goto(7));
+    assert_eq!(buffer.copy_region().as_deref(), Some("two"));
+    assert_eq!(text(&buffer), "one two");
+    assert_eq!(buffer.point(), 7);
+}
+
+#[test]
+fn marks_the_whole_buffer() {
+    let mut buffer = at("ab\ncd", 2);
+    buffer.mark_whole_buffer();
+    assert_eq!(buffer.point(), 0);
+    assert_eq!(buffer.mark(), Some(5));
+    assert!(buffer.active());
+}

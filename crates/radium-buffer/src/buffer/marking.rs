@@ -5,6 +5,8 @@ use radium_text::span::Span;
 
 verus! {
 
+broadcast use vstd::utf8::group_utf8_lib;
+
 impl Buffer {
     pub fn set_mark(&mut self)
         ensures
@@ -18,6 +20,23 @@ impl Buffer {
         }
         self.goal = None;
         self.mark = Some(self.point);
+        self.active = true;
+    }
+
+    pub fn mark_whole_buffer(&mut self)
+        ensures
+            final(self).spec_text() == old(self).spec_text(),
+            final(self).spec_point() == 0,
+            final(self).spec_mark() == Some(old(self).spec_text().len() as int),
+            final(self).spec_active(),
+    {
+        proof {
+            use_type_invariant(&*self);
+            self.lemma_placed();
+        }
+        self.goal = None;
+        self.mark = Some(self.document.rope().len());
+        self.point = 0;
         self.active = true;
     }
 

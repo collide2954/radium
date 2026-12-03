@@ -59,6 +59,36 @@ impl Buffer {
         Some(self.kill(span.start(), span.end()))
     }
 
+    #[must_use]
+    pub fn copy_region(&self) -> (result: Option<String>)
+        ensures
+            match result {
+                Some(text) => match self.spec_mark() {
+                    Some(mark) => encode_utf8(text@) == self.spec_text().subrange(
+                        if mark < self.spec_point() {
+                            mark
+                        } else {
+                            self.spec_point()
+                        },
+                        if mark < self.spec_point() {
+                            self.spec_point()
+                        } else {
+                            mark
+                        },
+                    ),
+                    None => false,
+                },
+                None => self.spec_mark() == None::<int>,
+            },
+    {
+        proof {
+            use_type_invariant(self);
+            self.lemma_placed();
+        }
+        let span = self.region()?;
+        self.document.rope().slice(span).ok()
+    }
+
     pub fn kill_line(&mut self) -> (result: Option<String>)
         ensures
             match result {
