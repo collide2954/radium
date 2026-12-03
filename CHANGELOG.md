@@ -37,3 +37,5 @@ All notable changes to radium are in this file. The format follows
 - `radium-face`: the faces and runs that all highlighters share.
 - `radium-completion`: the matcher for the minibuffer. It matches space-separated components in
   any order with smart case, as orderless does. Verus proves that the filter is exact.
+- `radium-markdown`: the split of Markdown, R Markdown and Quarto text into prose, fences, code
+  and code cells. Verus proves that the blocks cover the text.

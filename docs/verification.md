@@ -112,6 +112,15 @@ The crate has only the `Face` and `Run` types. It has no functions to prove.
 The proofs do not show that the components cover all text of the input between the spaces. The
 tests check this.
 
+### `radium-markdown`
+
+| Function | What the proof shows |
+| --- | --- |
+| `split` | The lengths of the blocks add up to the length of the text. Each block has one byte or more. Each block ends at a char boundary of the text. |
+
+The proofs do not show that the blocks follow the CommonMark rules for fences. The tests check
+this.
+
 ### Plan
 
 | Part | Crate | Property to prove |

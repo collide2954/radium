@@ -30,3 +30,4 @@ the next number. A change to a decision gets a new record.
 | [0023](0023-keep-the-syntax-tree-flat.md) | Keep the syntax tree as a flat list of entries |
 | [0024](0024-read-toml-1-1-with-small-tokens.md) | Read TOML 1.1.0 with small tokens |
 | [0025](0025-match-candidates-with-literal-components.md) | Match candidates with literal components in any order |
+| [0026](0026-find-code-cells-by-fence-lines.md) | Find code cells by fence lines |
