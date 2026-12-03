@@ -1,0 +1,37 @@
+# 0043 Move over balanced expressions
+
+## Context
+
+Emacs moves over a balanced expression with `C-M-f` and `C-M-b`. In R code, a balanced
+expression is a name, a number, a string or a group in parentheses, braces or brackets.
+
+| Fact | Value | Source |
+| --- | --- | --- |
+| Keys | `C-M-f` and `C-M-<right>` run `forward-sexp`; `C-M-b` and `C-M-<left>` run `backward-sexp` | <https://github.com/emacs-mirror/emacs/blob/master/lisp/bindings.el> |
+| Command | `forward-sexp` moves across one balanced expression and signals `scan-error` when it cannot | <https://github.com/emacs-mirror/emacs/blob/master/lisp/emacs-lisp/lisp.el> |
+| Errors | `scan-lists` gives `Containing expression ends prematurely` at a close of the group that holds the point, and `Unbalanced parentheses` at the end of the text inside a group | <https://github.com/emacs-mirror/emacs/blob/master/src/syntax.c> |
+| R syntax | ESS gives `` ` `` and `%` string syntax, and `.`, `_`, `$`, `@` and `:` symbol syntax in R code | <https://github.com/emacs-ess/ESS/blob/master/lisp/ess-r-mode.el> |
+
+## Decision
+
+- `radium-syntax` has `forward_expression` and `backward_expression`. They use the tokens of
+  the proved R lexer, not a syntax table.
+- An atom is a token that is not blank space, a line end, a comment, an operator, a comma, a
+  semicolon or an unknown byte. Names, numbers, strings and names in backticks are atoms.
+  An operator such as `%in%` is not an atom, so the motion goes across it to the next atom.
+- `(`, `{`, `[` and `[[` open a group. `)`, `}` and `]` close a group. The motion goes to the
+  end of the group that starts first after the point.
+- A close of the group that holds the point gives `Containing expression ends prematurely`.
+  The end of the text inside a group gives `Unbalanced parentheses`. The point does not move.
+- The motion uses the R code span: the whole buffer in R mode, and the R cell or R code block
+  in Markdown. Outside R code, the keys move over words.
+
+## Consequences
+
+- The motion inside a string or a comment goes to the end of that token. Emacs moves over the
+  words of a comment.
+- `$`, `@` and `::` are operators in the lexer, so `df$x` is two expressions. ESS gives these
+  characters symbol syntax, so Emacs moves over `df$x` at once.
+- There is no count argument, no `C-M-k`, no `C-M-u` and no `C-M-SPC` yet.
+- Verus proves that the result stays in the text and that the scan stops. It does not prove
+  that the result is the end of a balanced expression. The tests check this.

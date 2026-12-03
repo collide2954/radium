@@ -91,6 +91,10 @@ fn has_the_emacs_keys_by_default() {
         ("M-f", "forward-word"),
         ("C-<left>", "backward-word"),
         ("M-DEL", "backward-kill-word"),
+        ("C-M-f", "forward-sexp"),
+        ("C-M-b", "backward-sexp"),
+        ("C-M-<right>", "forward-sexp"),
+        ("C-M-<left>", "backward-sexp"),
     ] {
         assert_eq!(
             find(&keymap, keys),

@@ -71,5 +71,7 @@ All notable changes to radium are in this file. The format follows
 - R indentation in R cells of Markdown and Quarto buffers.
 - `comment-line` (`C-x C-;`) comments and uncomments lines.
 - `query-replace` (`M-%`).
+- `forward-sexp` (`C-M-f`) and `backward-sexp` (`C-M-b`) move over balanced R expressions.
+  Verus proves that the scan stops and stays in the text.
 - The bundled fonts JetBrains Mono 2.304 and Inter 4.1 (SIL Open Font License 1.1), recorded in
   `design/assets.toml`.

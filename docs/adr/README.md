@@ -47,3 +47,4 @@ the next number. A change to a decision gets a new record.
 | [0040](0040-undo-typed-text-in-groups.md) | Undo typed text in groups |
 | [0041](0041-comment-r-lines.md) | Comment R lines |
 | [0042](0042-replace-with-questions.md) | Replace with questions |
+| [0043](0043-move-over-balanced-expressions.md) | Move over balanced expressions |

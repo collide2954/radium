@@ -147,3 +147,4 @@ undo_groups = "typed characters, repeated C-d and repeated DEL undo in groups of
 markdown_indent = "TAB, RET and } indent R code in R cells and R code blocks of Markdown and Quarto buffers with the lines of the cell only (ADR 0036)"
 comment_line = "C-x C-; comments or uncomments lines with the marker # and one space as in the tidyverse style, not ## as in ESS; all modes use # for now; no M-; yet (ADR 0041)"
 query_replace = "M-% asks at each match from the point to the end with y, SPC, n, DEL, !, ., q, RET and C-g; smart case as in search; no case copy, history, ^, ? help, region limit or regular expressions yet (ADR 0042)"
+balanced_motion = "C-M-f, C-M-b, C-M-<right> and C-M-<left> move over R tokens and groups; operators such as $, @, :: and %in% are skipped, so df$x is two expressions, not one as in ESS; outside R code the keys move over words (ADR 0043)"

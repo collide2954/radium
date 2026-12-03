@@ -19,6 +19,7 @@ radium-minibuffer = { path = "../radium-minibuffer" }
 radium-mode = { path = "../radium-mode" }
 radium-project = { path = "../radium-project" }
 radium-search = { path = "../radium-search" }
+radium-syntax = { path = "../radium-syntax" }
 radium-window = { path = "../radium-window" }
 
 [lints]
