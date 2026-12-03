@@ -18,6 +18,7 @@ mod edit;
 mod joined;
 mod lines;
 mod pieces;
+mod slice;
 
 #[cfg(test)]
 mod tests;
