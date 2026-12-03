@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use iced::theme::Palette;
-use iced::{Subscription, Task, Theme};
+use iced::{Point, Subscription, Task, Theme};
 use iced::{keyboard, mouse, window};
 use radium_buffer::buffer::Buffer;
 use radium_buffer::kill_ring::KillRing;
@@ -25,6 +25,7 @@ use crate::tokens::{ACCENT, BACKGROUND, DANGER, TEXT, WARNING};
 mod buffers;
 mod chrome;
 mod isearch;
+mod pointer;
 mod prompt;
 mod scroll;
 mod view;
@@ -52,6 +53,8 @@ pub enum Message {
     Window(window::Event),
     Frame(FrameAction),
     Wheel(mouse::ScrollDelta),
+    Pointer(Point),
+    Click,
 }
 
 struct Visit {
@@ -98,6 +101,7 @@ pub struct App {
     previous_place: Option<Place>,
     search: Option<Isearch>,
     last_search: Vec<u8>,
+    pointer: Option<Point>,
 }
 
 impl Default for App {
@@ -179,6 +183,7 @@ impl App {
             previous_place: None,
             search: None,
             last_search: Vec::new(),
+            pointer: None,
         }
     }
 
@@ -282,6 +287,8 @@ impl App {
             }
             Message::Window(_) => {}
             Message::Wheel(delta) => self.wheel(delta),
+            Message::Pointer(position) => self.pointer = Some(position),
+            Message::Click => self.click(),
             Message::Frame(action) => {
                 return window::latest().and_then(move |id| crate::frame::task(id, action));
             }

@@ -6,7 +6,9 @@ use radium_window::window::Place;
 
 use super::App;
 use crate::strings::{Text, english};
-use crate::tokens::{CODE_SIZE, INTERFACE_SIZE, SPACE_MEDIUM, SPACE_SMALL, TITLE_BAR_HEIGHT};
+use crate::tokens::{
+    CODE_SIZE, INTERFACE_SIZE, LINE_FACTOR, SPACE_MEDIUM, SPACE_SMALL, TITLE_BAR_HEIGHT,
+};
 
 #[cfg(test)]
 mod tests;
@@ -15,7 +17,6 @@ pub const SCROLL_UP: &str = "scroll-up-command";
 pub const SCROLL_DOWN: &str = "scroll-down-command";
 pub const RECENTER: &str = "recenter-top-bottom";
 pub const DEFAULT_ROWS: usize = 40;
-const LINE_FACTOR: f32 = 1.3;
 const WHEEL_LINES: f32 = 3.0;
 
 #[allow(

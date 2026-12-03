@@ -1,6 +1,6 @@
 use iced::widget::text::Span;
 use iced::widget::{column, container, mouse_area, rich_text, span, text};
-use iced::{Background, Element, Font, Length};
+use iced::{Background, Element, Font, Length, mouse};
 use radium_mode::highlight::highlight;
 use radium_search::isearch::Isearch;
 
@@ -91,7 +91,11 @@ impl App {
             .padding(SPACE_MEDIUM)
             .width(Length::Fill)
             .height(Length::Fill);
-        let editor = mouse_area(page).on_scroll(Message::Wheel);
+        let editor = mouse_area(page)
+            .on_scroll(Message::Wheel)
+            .on_move(Message::Pointer)
+            .on_press(Message::Click)
+            .interaction(mouse::Interaction::Text);
         let mode = container(text(self.mode_line()).size(INTERFACE_SIZE).color(TEXT))
             .padding([SPACE_SMALL, SPACE_MEDIUM])
             .width(Length::Fill)

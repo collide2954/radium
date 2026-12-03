@@ -84,7 +84,7 @@ impl App {
         self.search = Some(search);
     }
 
-    fn finish_search(&mut self, search: &Isearch) {
+    pub(super) fn finish_search(&mut self, search: &Isearch) {
         if !search.string().is_empty() {
             search.string().clone_into(&mut self.last_search);
         }

@@ -13,6 +13,8 @@ pub const DANGER: Color = Color::from_rgb8(0xFF, 0x6B, 0x6B);
 pub const MATCH: Color = Color::from_rgb8(0x5C, 0x4A, 0x1F);
 
 pub const CODE_SIZE: f32 = 14.0;
+pub const CODE_ADVANCE: f32 = 0.6;
+pub const LINE_FACTOR: f32 = 1.3;
 pub const INTERFACE_SIZE: f32 = 13.0;
 pub const SPACE_SMALL: f32 = 4.0;
 pub const SPACE_MEDIUM: f32 = 8.0;
