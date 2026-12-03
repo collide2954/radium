@@ -67,3 +67,12 @@ fn reads_past_strings_and_empty_last_lines() {
     assert_eq!(lines("{\n"), all(&[0, 2]));
     assert_eq!(lines("{\n   "), all(&[0, 2]));
 }
+
+#[test]
+fn indents_a_body_without_braces() {
+    assert_eq!(lines("if (a)\n  b\nc"), all(&[0, 2, 0]));
+    assert_eq!(lines("for (i in x)\n  print(i)"), all(&[0, 2]));
+    assert_eq!(lines("if (a) {\n  b\n} else\n  c"), all(&[0, 2, 0, 2]));
+    assert_eq!(lines("f <- function(x)\n  x + 1"), all(&[0, 2]));
+    assert_eq!(lines("g(a)\nh"), all(&[0, 0]));
+}

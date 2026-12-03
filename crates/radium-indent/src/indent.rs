@@ -16,6 +16,7 @@ struct Open {
     base: usize,
     align: Option<usize>,
     fresh: bool,
+    head: bool,
 }
 
 struct Scan {
@@ -25,6 +26,7 @@ struct Scan {
     statement: usize,
     fresh_line: bool,
     last: Option<TokenKind>,
+    after_head: bool,
 }
 
 fn is_operator(kind: TokenKind) -> bool {
@@ -46,7 +48,14 @@ fn is_close(kind: TokenKind) -> bool {
 
 fn continues(last: Option<TokenKind>) -> bool {
     match last {
-        Some(kind) => is_operator(kind),
+        Some(kind) => is_operator(kind) || matches!(kind, TokenKind::Else | TokenKind::Repeat),
+        None => false,
+    }
+}
+
+fn opens_head(last: Option<TokenKind>) -> bool {
+    match last {
+        Some(kind) => matches!(kind, TokenKind::If | TokenKind::For | TokenKind::While | TokenKind::Function),
         None => false,
     }
 }
@@ -70,7 +79,19 @@ fn advance(column: usize, bytes: &[u8], from: usize, to: usize) -> usize {
 
 impl Scan {
     fn new() -> Scan {
-        Scan { stack: Vec::new(), column: 0, line_indent: 0, statement: 0, fresh_line: true, last: None }
+        Scan {
+            stack: Vec::new(),
+            column: 0,
+            line_indent: 0,
+            statement: 0,
+            fresh_line: true,
+            last: None,
+            after_head: false,
+        }
+    }
+
+    fn continued(&self) -> bool {
+        self.after_head || continues(self.last)
     }
 
     fn inside_parens(&self) -> bool {
@@ -93,7 +114,7 @@ impl Scan {
     fn mark_first(&mut self) {
         if self.fresh_line {
             self.fresh_line = false;
-            if !self.inside_parens() && !continues(self.last) {
+            if !self.inside_parens() && !self.continued() {
                 self.statement = self.line_indent;
             }
         }
@@ -106,21 +127,33 @@ impl Scan {
         }
     }
 
+    fn close(&mut self) -> bool {
+        match self.stack.pop() {
+            Some(closed) => closed.head,
+            None => false,
+        }
+    }
+
     fn significant(&mut self, kind: TokenKind) {
         self.mark_first();
+        let mut after_head = false;
         match kind {
             TokenKind::LeftBrace => {
-                self.stack.push(Open { brace: true, base: self.statement, align: None, fresh: true });
+                let open = Open { brace: true, base: self.statement, align: None, fresh: true, head: false };
+                self.stack.push(open);
             },
             TokenKind::LeftParen | TokenKind::LeftBracket | TokenKind::LeftDoubleBracket => {
-                self.stack.push(Open { brace: false, base: self.line_indent, align: None, fresh: true });
+                let head = kind == TokenKind::LeftParen && opens_head(self.last);
+                let open = Open { brace: false, base: self.line_indent, align: None, fresh: true, head };
+                self.stack.push(open);
             },
             _ => {
                 if is_close(kind) {
-                    let _closed = self.stack.pop();
+                    after_head = self.close();
                 }
             },
         }
+        self.after_head = after_head;
         self.last = Some(kind);
     }
 
@@ -150,7 +183,7 @@ impl Scan {
         };
         let count = self.stack.len();
         if count == 0 {
-            return if continues(self.last) { self.statement.saturating_add(OFFSET) } else { 0 };
+            return if self.continued() { self.statement.saturating_add(OFFSET) } else { 0 };
         }
         let top = self.stack[count - 1];
         if closing {
@@ -160,7 +193,7 @@ impl Scan {
                 Some(column) => column,
                 None => top.base.saturating_add(OFFSET),
             }
-        } else if continues(self.last) {
+        } else if self.continued() {
             self.statement.saturating_add(OFFSET)
         } else {
             top.base.saturating_add(OFFSET)
