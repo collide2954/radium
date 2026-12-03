@@ -24,6 +24,7 @@ use crate::tokens::{ACCENT, BACKGROUND, DANGER, TEXT, WARNING};
 
 mod buffers;
 mod chrome;
+mod comment;
 mod dired;
 mod goto;
 mod indent;
@@ -38,7 +39,7 @@ mod visits;
 #[cfg(test)]
 mod tests;
 
-const APP_COMMANDS: [&str; 14] = [
+const APP_COMMANDS: [&str; 15] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -53,6 +54,7 @@ const APP_COMMANDS: [&str; 14] = [
     indent::INDENT,
     project::PROJECT_FIND_FILE,
     dired::DIRED,
+    comment::COMMENT_LINE,
 ];
 
 #[derive(Debug, Clone)]
@@ -291,6 +293,7 @@ impl App {
             indent::INDENT => self.indent_for_tab(),
             project::PROJECT_FIND_FILE => self.open_project_file(),
             dired::DIRED => self.open_dired(self.default_directory()),
+            comment::COMMENT_LINE => self.comment_line(),
             _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }

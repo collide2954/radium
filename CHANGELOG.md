@@ -69,5 +69,6 @@ All notable changes to radium are in this file. The format follows
 - Typed text and repeated deletions undo in groups of 20 changes at most. Verus proves the
   join of undo steps.
 - R indentation in R cells of Markdown and Quarto buffers.
+- `comment-line` (`C-x C-;`) comments and uncomments lines.
 - The bundled fonts JetBrains Mono 2.304 and Inter 4.1 (SIL Open Font License 1.1), recorded in
   `design/assets.toml`.
