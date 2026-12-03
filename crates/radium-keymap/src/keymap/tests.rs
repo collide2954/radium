@@ -1,0 +1,98 @@
+use super::{BindError, Keymap, Lookup};
+use crate::notation::read;
+
+fn bound(pairs: &[(&str, &str)]) -> Keymap {
+    let mut keymap = Keymap::new();
+    for (keys, command) in pairs {
+        assert_eq!(keymap.bind(read(keys).unwrap(), command), Ok(()));
+    }
+    keymap
+}
+
+fn find(keymap: &Keymap, keys: &str) -> Lookup {
+    keymap.lookup(&read(keys).unwrap())
+}
+
+#[test]
+fn finds_commands_and_prefixes() {
+    let keymap = bound(&[("C-f", "forward-char"), ("C-x C-f", "find-file")]);
+    assert_eq!(
+        find(&keymap, "C-f"),
+        Lookup::Command("forward-char".to_owned())
+    );
+    assert_eq!(find(&keymap, "C-x"), Lookup::Prefix);
+    assert_eq!(
+        find(&keymap, "C-x C-f"),
+        Lookup::Command("find-file".to_owned())
+    );
+    assert_eq!(find(&keymap, "C-x C-g"), Lookup::Unbound);
+    assert_eq!(find(&keymap, "C-g"), Lookup::Unbound);
+    assert_eq!(keymap.len(), 2);
+}
+
+#[test]
+fn replaces_a_binding_of_the_same_keys() {
+    let mut keymap = bound(&[("C-f", "forward-char")]);
+    assert_eq!(keymap.bind(read("C-f").unwrap(), "forward-word"), Ok(()));
+    assert_eq!(
+        find(&keymap, "C-f"),
+        Lookup::Command("forward-word".to_owned())
+    );
+    assert_eq!(keymap.len(), 1);
+}
+
+#[test]
+fn rejects_conflicting_bindings() {
+    let mut keymap = bound(&[("C-x C-f", "find-file"), ("C-k", "kill-line")]);
+    assert_eq!(keymap.bind(Vec::new(), "nothing"), Err(BindError::Empty));
+    assert_eq!(
+        keymap.bind(read("C-x").unwrap(), "x"),
+        Err(BindError::PrefixOfBinding)
+    );
+    assert_eq!(
+        keymap.bind(read("C-k a").unwrap(), "k"),
+        Err(BindError::StartsWithBinding)
+    );
+    assert_eq!(keymap.len(), 2);
+}
+
+#[test]
+fn removes_bindings() {
+    let mut keymap = bound(&[("C-a", "a"), ("C-b", "b"), ("C-c", "c")]);
+    assert!(keymap.unbind(&read("C-b").unwrap()));
+    assert!(!keymap.unbind(&read("C-b").unwrap()));
+    assert_eq!(find(&keymap, "C-b"), Lookup::Unbound);
+    assert_eq!(find(&keymap, "C-c"), Lookup::Command("c".to_owned()));
+    assert_eq!(keymap.len(), 2);
+    assert!(!keymap.is_empty());
+}
+
+#[test]
+fn has_the_emacs_keys_by_default() {
+    let keymap = Keymap::emacs();
+    for (keys, command) in [
+        ("C-f", "forward-char"),
+        ("<right>", "forward-char"),
+        ("C-x C-x", "exchange-point-and-mark"),
+        ("C-SPC", "set-mark-command"),
+        ("M-y", "yank-pop"),
+        ("C-/", "undo"),
+    ] {
+        assert_eq!(
+            find(&keymap, keys),
+            Lookup::Command(command.to_owned()),
+            "{keys}"
+        );
+    }
+    assert_eq!(find(&keymap, "C-x"), Lookup::Prefix);
+}
+
+#[test]
+fn accepts_every_default_binding() {
+    assert_eq!(Keymap::emacs().len(), super::emacs::EMACS_KEYS.len());
+}
+
+#[test]
+fn starts_empty_by_default() {
+    assert!(Keymap::default().is_empty());
+}

@@ -1,0 +1,74 @@
+use vstd::prelude::*;
+
+use super::Keymap;
+use crate::notation::read;
+
+verus! {
+
+pub const EMACS_KEYS: [(&str, &str); 45] = [
+    ("C-f", "forward-char"),
+    ("<right>", "forward-char"),
+    ("C-b", "backward-char"),
+    ("<left>", "backward-char"),
+    ("C-n", "next-line"),
+    ("<down>", "next-line"),
+    ("C-p", "previous-line"),
+    ("<up>", "previous-line"),
+    ("C-a", "move-beginning-of-line"),
+    ("<home>", "move-beginning-of-line"),
+    ("C-e", "move-end-of-line"),
+    ("<end>", "move-end-of-line"),
+    ("M-<", "beginning-of-buffer"),
+    ("M->", "end-of-buffer"),
+    ("C-d", "delete-char"),
+    ("<delete>", "delete-char"),
+    ("DEL", "delete-backward-char"),
+    ("RET", "newline"),
+    ("TAB", "indent-for-tab-command"),
+    ("C-SPC", "set-mark-command"),
+    ("C-x C-x", "exchange-point-and-mark"),
+    ("C-w", "kill-region"),
+    ("C-k", "kill-line"),
+    ("C-y", "yank"),
+    ("M-y", "yank-pop"),
+    ("C-/", "undo"),
+    ("C-_", "undo"),
+    ("C-x u", "undo"),
+    ("C-?", "undo-redo"),
+    ("C-M-_", "undo-redo"),
+    ("C-g", "keyboard-quit"),
+    ("M-x", "execute-extended-command"),
+    ("C-x C-f", "find-file"),
+    ("C-x C-s", "save-buffer"),
+    ("C-x b", "switch-to-buffer"),
+    ("C-x k", "kill-buffer"),
+    ("C-x C-c", "save-buffers-kill-terminal"),
+    ("C-x o", "other-window"),
+    ("C-x 0", "delete-window"),
+    ("C-x 1", "delete-other-windows"),
+    ("C-x 2", "split-window-below"),
+    ("C-x 3", "split-window-right"),
+    ("C-s", "isearch-forward"),
+    ("C-r", "isearch-backward"),
+    ("C-x d", "dired"),
+];
+
+impl Keymap {
+    #[must_use]
+    pub fn emacs() -> Keymap {
+        let mut keymap = Keymap::new();
+        let mut index = 0;
+        while index < EMACS_KEYS.len()
+            decreases EMACS_KEYS.len() - index,
+        {
+            let (keys, command) = EMACS_KEYS[index];
+            if let Ok(keys) = read(keys) {
+                let _ = keymap.bind(keys, command);
+            }
+            index += 1;
+        }
+        keymap
+    }
+}
+
+}

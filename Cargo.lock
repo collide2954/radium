@@ -57,6 +57,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "radium-keymap"
+version = "0.1.0"
+dependencies = [
+ "vstd",
+]
+
+[[package]]
 name = "radium-syntax"
 version = "0.1.0"
 dependencies = [

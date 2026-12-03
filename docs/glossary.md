@@ -39,9 +39,11 @@ Add a name here before you use a new concept.
 | kill ring | The list of the most recent kills. |
 | yank | Insert the most recent kill, or an earlier kill from the kill ring. |
 | command | A named action. Each key binding, menu item and `M-x` entry runs a command. |
+| key sequence | One or more keys that the user types in order, for example `C-x C-f`. |
 | key binding | A key sequence that runs a command. |
 | keymap | A table of key bindings. |
 | prefix key | A key that starts a longer key sequence, for example `C-x`. |
+| key notation | The Emacs text form of a key sequence, for example `C-M-<left>`. |
 | keyboard macro | A recorded sequence of keys that radium can play again. |
 | minibuffer | The one-line area at the bottom of the frame for prompts and completion. |
 | candidate | One possible answer in a completion list. |
