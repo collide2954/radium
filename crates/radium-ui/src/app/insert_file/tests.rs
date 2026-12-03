@@ -6,6 +6,10 @@ use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
 
 use crate::app::App;
 
+fn shown(name: &str) -> String {
+    PathBuf::from("/p").join(name).display().to_string()
+}
+
 fn visiting() -> App {
     let mut files = MemoryFiles::new();
     assert!(files.write(Path::new("/p/a.R"), "x <- 1\n").is_ok());
@@ -47,10 +51,16 @@ fn reports_files_that_cannot_be_read() {
     insert_file(&mut app, "none.R");
     assert_eq!(
         app.echo(),
-        "Opening input file: No such file or directory, /p/none.R"
+        format!(
+            "Opening input file: No such file or directory, {}",
+            shown("none.R")
+        )
     );
     insert_file(&mut app, "secret.R");
-    assert_eq!(app.echo(), "Permission denied: /p/secret.R");
+    assert_eq!(
+        app.echo(),
+        format!("Permission denied: {}", shown("secret.R"))
+    );
     assert_eq!(app.text(), "x <- 1\n");
 }
 
