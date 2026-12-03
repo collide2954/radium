@@ -2,10 +2,10 @@ use radium_command::dispatcher::Outcome;
 
 use super::{
     App, Purpose, assign, buffers, case, comment, count, defun, describe, dired, echo_of, goto,
-    indent, isearch, position, project, prompt, replace, scroll, sexp, visits, zap,
+    indent, isearch, position, project, prompt, replace, scroll, sexp, visits, whole_line, zap,
 };
 
-pub(super) const APP_COMMANDS: [&str; 36] = [
+pub(super) const APP_COMMANDS: [&str; 37] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -42,11 +42,18 @@ pub(super) const APP_COMMANDS: [&str; 36] = [
     defun::BEGINNING_OF_DEFUN,
     defun::END_OF_DEFUN,
     defun::MARK_DEFUN,
+    whole_line::KILL_WHOLE_LINE,
 ];
 
 impl App {
     pub(super) fn run_other(&mut self, name: &str) {
-        if name != sexp::KILL_SEXP && name != zap::ZAP_TO_CHAR {
+        if ![
+            sexp::KILL_SEXP,
+            zap::ZAP_TO_CHAR,
+            whole_line::KILL_WHOLE_LINE,
+        ]
+        .contains(&name)
+        {
             self.dispatcher.forget();
         }
         match name {
@@ -82,6 +89,7 @@ impl App {
             defun::BEGINNING_OF_DEFUN => self.move_over_defun(false),
             defun::END_OF_DEFUN => self.move_over_defun(true),
             defun::MARK_DEFUN => self.mark_defun(),
+            whole_line::KILL_WHOLE_LINE => self.kill_whole_line(),
             case::UPCASE_WORD | case::DOWNCASE_WORD | case::CAPITALIZE_WORD => {
                 self.change_word_case(name);
             }

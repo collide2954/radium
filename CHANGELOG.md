@@ -70,6 +70,7 @@ All notable changes to radium are in this file. The format follows
 - `upcase-word` (`M-u`), `downcase-word` (`M-l`) and `capitalize-word` (`M-c`).
 - `transpose-chars` (`C-t`).
 - `zap-to-char` (`M-z`).
+- `kill-whole-line` (`C-S-DEL`, that is Ctrl+Shift+Backspace).
 - `describe-key-briefly` (`C-h c` and `C-h k`) names the command of a key.
 - `count-words-region` (`M-=`), `count-words` and `what-cursor-position` (`C-x =`).
 - `beginning-of-defun` (`C-M-a`) and `end-of-defun` (`C-M-e`) move over top-level R

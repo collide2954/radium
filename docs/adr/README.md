@@ -59,3 +59,4 @@ the next number. A change to a decision gets a new record.
 | [0052](0052-bump-the-version.md) | Bump the version |
 | [0053](0053-count-words-and-show-the-position.md) | Count words and show the position |
 | [0054](0054-move-over-top-level-expressions.md) | Move over top-level expressions |
+| [0055](0055-kill-the-whole-line.md) | Kill the whole line |

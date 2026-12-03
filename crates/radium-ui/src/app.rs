@@ -45,6 +45,7 @@ mod scroll;
 mod sexp;
 mod view;
 mod visits;
+mod whole_line;
 mod zap;
 
 #[cfg(test)]

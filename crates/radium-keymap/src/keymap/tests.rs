@@ -142,6 +142,7 @@ fn has_the_emacs_help_and_count_keys() {
         ("C-M-e", "end-of-defun"),
         ("C-M-<end>", "end-of-defun"),
         ("C-M-h", "mark-defun"),
+        ("C-S-DEL", "kill-whole-line"),
     ] {
         assert_eq!(
             find(&keymap, keys),
