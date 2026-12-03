@@ -188,12 +188,12 @@ impl Rope {
                     span.spec_start(),
                 ) || !is_char_boundary(old(self).spec_bytes(), span.spec_end()))
                     && final(self).spec_bytes() == old(self).spec_bytes(),
-                Err(EditError::TooLong) => final(self).spec_bytes() == old(self).spec_bytes(),
+                Err(EditError::TooLong) => old(self).spec_bytes().len() - span.spec_len()
+                    + text.spec_bytes().len() > usize::MAX && final(self).spec_bytes() == old(
+                    self,
+                ).spec_bytes(),
             },
     {
-        proof {
-            use_type_invariant(&*self);
-        }
         let start = span.start();
         let end = span.end();
         if end > self.len() {
@@ -202,10 +202,31 @@ impl Rope {
         if !self.is_char_boundary(start) || !self.is_char_boundary(end) {
             return Err(EditError::NotCharBoundary);
         }
-        let kept = self.len() - (end - start);
-        let Some(length) = kept.checked_add(byte_length(text)) else {
+        if self.len() - (end - start) > usize::MAX - byte_length(text) {
             return Err(EditError::TooLong);
-        };
+        }
+        self.splice(start, end, text);
+        Ok(())
+    }
+
+    pub(crate) fn splice(&mut self, start: usize, end: usize, text: &str)
+        requires
+            start <= end <= old(self).spec_bytes().len(),
+            is_char_boundary(old(self).spec_bytes(), start as int),
+            is_char_boundary(old(self).spec_bytes(), end as int),
+            old(self).spec_bytes().len() - (end - start) + text.spec_bytes().len() <= usize::MAX,
+        ensures
+            final(self).spec_bytes() == spliced(
+                old(self).spec_bytes(),
+                start as int,
+                end as int,
+                text.spec_bytes(),
+            ),
+    {
+        proof {
+            use_type_invariant(&*self);
+        }
+        let length = self.len() - (end - start) + byte_length(text);
         let (first, head) = self.locate(start);
         let (last, tail) = self.locate(end);
         let ghost chunks = self.chunks@;
@@ -245,7 +266,6 @@ impl Rope {
             );
         }
         *self = Rope { chunks: pieces, length };
-        Ok(())
     }
 }
 

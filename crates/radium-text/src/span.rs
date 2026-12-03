@@ -25,6 +25,10 @@ impl Span {
         self.end as int
     }
 
+    pub open spec fn spec_len(self) -> int {
+        self.spec_end() - self.spec_start()
+    }
+
     #[must_use]
     pub fn new(start: usize, end: usize) -> (result: Option<Span>)
         ensures
