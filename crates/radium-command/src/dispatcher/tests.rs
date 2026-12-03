@@ -239,3 +239,12 @@ fn refuses_edits_in_a_read_only_buffer() {
     session.press("C-g x");
     assert_eq!(session.text(), "axb");
 }
+
+#[test]
+fn forgets_the_last_command_after_an_outside_change() {
+    let mut session = Session::new("ab\ncd");
+    session.press("C-k");
+    session.dispatcher.forget();
+    session.press("C-k");
+    assert_eq!(session.ring.len(), 2);
+}

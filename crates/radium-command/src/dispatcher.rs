@@ -133,6 +133,11 @@ impl Dispatcher {
         self.read_only = read_only;
     }
 
+    pub fn forget(&mut self) {
+        self.pending.clear();
+        self.last = None;
+    }
+
     #[must_use]
     pub fn waiting(&self) -> bool {
         !self.pending.is_empty()
