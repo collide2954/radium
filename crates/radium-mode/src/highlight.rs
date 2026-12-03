@@ -14,7 +14,7 @@ use radium_markdown::blocks::{BlockKind, Language, split};
 
 use crate::mode::Mode;
 
-mod proof;
+pub(crate) mod proof;
 
 #[cfg(verus_only)]
 use self::proof::{lemma_r_total, lemma_take_next, lemma_toml_total};
@@ -74,7 +74,7 @@ fn piece(text: &str, start: usize, end: usize) -> (part: &str)
 }
 
 #[allow(clippy::needless_as_bytes, reason = "Verus specifies as_bytes but not the length of a str")]
-fn byte_length(text: &str) -> (length: usize)
+pub(crate) fn byte_length(text: &str) -> (length: usize)
     ensures
         length == text.spec_bytes().len(),
 {
@@ -88,7 +88,7 @@ fn block_face(kind: BlockKind) -> Face {
     }
 }
 
-fn is_r(kind: BlockKind) -> bool {
+pub(crate) fn is_r(kind: BlockKind) -> bool {
     matches!(kind, BlockKind::Code(Language::R) | BlockKind::Cell(Language::R))
 }
 
