@@ -48,6 +48,7 @@ mod project;
 mod prompt;
 mod quoted;
 mod read_only;
+mod region_case;
 mod replace;
 mod revert;
 mod scroll;

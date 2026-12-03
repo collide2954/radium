@@ -3,11 +3,11 @@ use radium_command::dispatcher::Outcome;
 use super::{
     App, Purpose, assign, blank_lines, buffers, case, comment, count, defun, describe, dired,
     echo_of, fill, goto, indent, indent_region, insert_file, isearch, mark_paragraph, mark_word,
-    position, project, prompt, quoted, read_only, replace, revert, scroll, sexp, sort, trailing,
-    transpose, visits, whole_line, zap,
+    position, project, prompt, quoted, read_only, region_case, replace, revert, scroll, sexp, sort,
+    trailing, transpose, visits, whole_line, zap,
 };
 
-pub(super) const APP_COMMANDS: [&str; 53] = [
+pub(super) const APP_COMMANDS: [&str; 56] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -61,6 +61,9 @@ pub(super) const APP_COMMANDS: [&str; 53] = [
     read_only::READ_ONLY_MODE,
     mark_word::MARK_WORD,
     mark_paragraph::MARK_PARAGRAPH,
+    region_case::UPCASE_REGION,
+    region_case::DOWNCASE_REGION,
+    region_case::CAPITALIZE_REGION,
 ];
 
 impl App {
@@ -133,6 +136,9 @@ impl App {
             case::UPCASE_WORD | case::DOWNCASE_WORD | case::CAPITALIZE_WORD => {
                 self.change_word_case(name);
             }
+            region_case::UPCASE_REGION
+            | region_case::DOWNCASE_REGION
+            | region_case::CAPITALIZE_REGION => self.change_region_case(name),
             _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }

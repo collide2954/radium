@@ -155,6 +155,8 @@ fn has_the_emacs_help_and_count_keys() {
         ("C-x C-q", "read-only-mode"),
         ("M-@", "mark-word"),
         ("M-h", "mark-paragraph"),
+        ("C-x C-u", "upcase-region"),
+        ("C-x C-l", "downcase-region"),
     ] {
         assert_eq!(
             find(&keymap, keys),
