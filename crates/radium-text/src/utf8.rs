@@ -43,7 +43,7 @@ pub fn char_width(lead: u8) -> (result: usize)
     }
 }
 
-fn is_continuation_byte(byte: u8) -> (result: bool)
+pub(crate) fn is_continuation_byte(byte: u8) -> (result: bool)
     ensures
         result == is_continuation(byte),
 {

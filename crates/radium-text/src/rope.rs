@@ -20,6 +20,7 @@ mod joined;
 mod lines;
 mod pieces;
 mod slice;
+mod units;
 
 #[cfg(test)]
 mod tests;
