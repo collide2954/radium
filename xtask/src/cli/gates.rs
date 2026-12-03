@@ -41,7 +41,9 @@ const PUSH_STEPS: [Step; 4] = [
     ("licenses and advisories", || {
         with_tools(&["deny", "--log-level", "error", "check"])
     }),
-    ("unused dependencies", || with_tools(&["machete"])),
+    ("unused dependencies", || {
+        run(&tools::program("cargo-machete", cfg!(windows)), &[])
+    }),
 ];
 
 fn gate(name: &str, steps: &[Step]) -> ExitCode {
