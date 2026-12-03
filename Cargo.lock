@@ -2027,6 +2027,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "radium-mode"
+version = "0.1.0"
+dependencies = [
+ "radium-face",
+ "radium-markdown",
+ "radium-syntax",
+ "radium-toml",
+ "vstd",
+]
+
+[[package]]
 name = "radium-syntax"
 version = "0.1.0"
 dependencies = [
