@@ -98,3 +98,17 @@ fn rejects_bad_notation() {
     assert_eq!(read("<left"), Err(NotationError::UnknownKey));
     assert_eq!(read("x-a"), Err(NotationError::UnknownKey));
 }
+
+#[test]
+fn writes_all_function_keys() {
+    for number in 1..=24 {
+        let text = format!("<f{number}>");
+        assert_eq!(round_trip(&text), text);
+    }
+    assert_eq!(read("<f09>"), Err(NotationError::UnknownKey));
+}
+
+#[test]
+fn writes_a_space_character_as_spc() {
+    assert_eq!(describe(&[Key::plain(KeyCode::Char(' '))]), "SPC");
+}
