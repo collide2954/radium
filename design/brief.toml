@@ -152,3 +152,4 @@ comment_dwim = "M-; comments the region, inserts # on a blank line, or aligns th
 blank_commands = "M-m, M-\\, M-SPC and C-o work as in Emacs; M-SPC runs just-one-space, not the full cycle-spacing of Emacs 29; a blank is a space or a tab (ADR 0045)"
 insert_assign = "M-- inserts \" <- \" in R code as ess-insert-assign and Alt+- in RStudio; a second press gives -; it is not negative-argument because there are no prefix arguments; no cycle of assignment operators yet (ADR 0046)"
 mac_option_keys = "Iced 0.14 cannot set option_as_alt, so with Meta the key without modifiers gives the character and Shift uses the US layout; not tested on a real Mac (ADR 0027)"
+insert_pipe = "C-M (Ctrl+Shift+M) inserts \" |> \" in R code as in RStudio; the base pipe, not %>%, as the tidyverse style guide recommends; a second press removes it (ADR 0046)"

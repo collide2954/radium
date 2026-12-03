@@ -57,3 +57,26 @@ fn refuses_a_directory_buffer() {
     assert!(app.text().ends_with("\nx"));
     assert_eq!(app.echo(), "Buffer is read-only");
 }
+
+fn insert_pipe(app: &mut App) {
+    app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('M')));
+}
+
+#[test]
+fn inserts_and_removes_the_pipe() {
+    let (mut app, start) = with_text(Mode::R, "x ");
+    insert_pipe(&mut app);
+    assert!(app.text().ends_with("\nx |> "));
+    assert_eq!(app.current.buffer.point(), start + 5);
+    insert_pipe(&mut app);
+    assert!(app.text().ends_with("\nx"));
+    assert_eq!(app.current.buffer.point(), start + 1);
+}
+
+#[test]
+fn keeps_strings_comments_and_prose_for_the_pipe() {
+    let (mut app, start) = with_text(Mode::R, "# a");
+    insert_pipe(&mut app);
+    assert!(app.text().ends_with("\n# a"));
+    assert_eq!(app.current.buffer.point(), start + 3);
+}

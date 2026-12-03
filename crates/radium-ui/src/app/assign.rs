@@ -10,8 +10,10 @@ use crate::strings::{Text, english};
 mod tests;
 
 pub const INSERT_ASSIGN: &str = "insert-assign";
+pub const INSERT_PIPE: &str = "insert-pipe";
 const ASSIGN: &str = " <- ";
 const MINUS: &str = "-";
+const PIPE: &str = " |> ";
 
 fn in_string_or_comment(code: &str, at: usize) -> bool {
     let mut start = 0;
@@ -54,7 +56,7 @@ impl App {
         })
     }
 
-    pub(super) fn insert_assign(&mut self) {
+    fn insert_operator(&mut self, operator: &str, plain: &'static str) {
         if self.current.mode == Mode::Directory {
             english(Text::ReadOnly).clone_into(&mut self.echo);
             return;
@@ -62,18 +64,29 @@ impl App {
         let text = self.text();
         let point = self.current.buffer.point();
         let (start, end, inserted) = if !self.in_r_code_body(&text, point) {
-            (point, point, MINUS)
+            (point, point, plain)
         } else if text
             .get(..point)
-            .is_some_and(|before| before.ends_with(ASSIGN))
+            .is_some_and(|before| before.ends_with(operator))
         {
-            (point - ASSIGN.len(), point, MINUS)
+            (point - operator.len(), point, plain)
         } else {
             let (start, end) = blanks_around(&text, point);
-            (start, end, ASSIGN)
+            (start, end, operator)
         };
+        if start == end && inserted.is_empty() {
+            return;
+        }
         if self.current.buffer.change(start, end, inserted) {
             let _moved = self.current.buffer.goto(start + inserted.len());
         }
+    }
+
+    pub(super) fn insert_assign(&mut self) {
+        self.insert_operator(ASSIGN, MINUS);
+    }
+
+    pub(super) fn insert_pipe(&mut self) {
+        self.insert_operator(PIPE, "");
     }
 }

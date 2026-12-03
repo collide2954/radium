@@ -50,4 +50,4 @@ the next number. A change to a decision gets a new record.
 | [0043](0043-move-over-balanced-expressions.md) | Move over balanced expressions |
 | [0044](0044-comment-what-i-mean.md) | Comment what I mean |
 | [0045](0045-change-blanks-and-open-lines.md) | Change blanks and open lines |
-| [0046](0046-insert-the-assignment.md) | Insert the assignment |
+| [0046](0046-insert-the-assignment.md) | Insert the assignment and the pipe |

@@ -5,7 +5,7 @@ use super::{
     replace, scroll, sexp, visits,
 };
 
-pub(super) const APP_COMMANDS: [&str; 24] = [
+pub(super) const APP_COMMANDS: [&str; 25] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -30,6 +30,7 @@ pub(super) const APP_COMMANDS: [&str; 24] = [
     sexp::BACKWARD_UP_LIST,
     sexp::DOWN_LIST,
     assign::INSERT_ASSIGN,
+    assign::INSERT_PIPE,
 ];
 
 impl App {
@@ -61,6 +62,7 @@ impl App {
             sexp::BACKWARD_UP_LIST => self.move_by_group(sexp::Motion::Up),
             sexp::DOWN_LIST => self.move_by_group(sexp::Motion::Down),
             assign::INSERT_ASSIGN => self.insert_assign(),
+            assign::INSERT_PIPE => self.insert_pipe(),
             _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }
