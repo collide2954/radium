@@ -2006,6 +2006,14 @@ name = "radium-files"
 version = "0.1.0"
 
 [[package]]
+name = "radium-indent"
+version = "0.1.0"
+dependencies = [
+ "radium-syntax",
+ "vstd",
+]
+
+[[package]]
 name = "radium-keymap"
 version = "0.1.0"
 dependencies = [

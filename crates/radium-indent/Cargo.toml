@@ -1,0 +1,18 @@
+[package]
+name = "radium-indent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+radium-syntax = { path = "../radium-syntax" }
+vstd = "=0.0.0-2026-11-22-0344"
+
+[package.metadata.verus]
+verify = true
+
+[lints]
+workspace = true
