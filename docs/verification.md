@@ -84,13 +84,30 @@ The proofs do not show that line motion goes to the correct column. The tests ch
 The proofs show only that the dispatcher stops and does not overflow. The tests check the
 behavior of each command.
 
+### `radium-toml`
+
+| Function | What the proof shows |
+| --- | --- |
+| `lex` | The lengths of the tokens add up to the length of the text. Each token has one byte or more. Each token ends at a char boundary of the text. |
+| `parse` | The tokens of the tree have the three properties of `lex`. The starts and the ends of the nodes balance. An unchanged document prints back byte for byte. |
+| Parser functions | Each function stops on each input. The tokens of the tree are always the tokens of the lexer up to the position of the parser, in the same order. |
+| `highlight` | The highlighter makes one run for each token of the tree, and each run has the length of its token. |
+
+The proofs do not show that the tree follows the TOML 1.1.0 grammar, and they do not show that
+the faces are correct. The tests check the shape of the tree and the faces. The reader of values
+and the writer do not exist yet.
+
+### `radium-face`
+
+The crate has only the `Face` and `Run` types. It has no functions to prove.
+
 ### Plan
 
 | Part | Crate | Property to prove |
 | --- | --- | --- |
 | UTF-16 positions | `radium-text` | Each conversion between offsets and UTF-16 positions is correct. |
 | Protocol codec | `radium-protocol` | The reader gives back each message that the writer writes. |
-| TOML | `radium-toml` | The reader gives back each value that the writer writes. An unchanged document prints back byte for byte. |
+| TOML values | `radium-toml` | The reader gives back each value that the writer writes. |
 | Analysis | `radium-query` | To be specified with the first analysis. |
 | Formatter | `radium-format` | To be specified with the first formatter rules. |
 

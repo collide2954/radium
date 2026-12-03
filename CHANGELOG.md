@@ -30,3 +30,8 @@ All notable changes to radium are in this file. The format follows
   keys.
 - `radium-command`: the dispatcher that runs buffer commands from key sequences, with
   self-insert and joined consecutive kills.
+- `radium-toml`: a TOML 1.1.0 lexer and a lossless, error-tolerant TOML parser. Verus proves
+  that the tree keeps each byte of the text in order and that the parser stops on each input.
+- `radium-toml`: highlighting faces for TOML, with table headings, keys, strings, numbers and
+  the constants `true` and `false`.
+- `radium-face`: the faces and runs that all highlighters share.
