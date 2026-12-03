@@ -2,8 +2,8 @@
 
 ## Context
 
-R reports some parse errors with a character position, and other tools give offsets too.
-Emacs moves to a position with `M-g c`. radium has `M-g g` for lines.
+Some tools give a character position, not a line. `C-x =` shows the position of the point
+(ADR 0053). Emacs moves to a position with `M-g c`. radium has `M-g g` for lines.
 
 | Fact | Value | Source |
 | --- | --- | --- |
