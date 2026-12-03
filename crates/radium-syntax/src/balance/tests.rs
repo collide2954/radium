@@ -1,4 +1,6 @@
-use super::{Stop, backward_expression, forward_expression};
+use super::{
+    Stop, backward_expression, enclosing_group_start, forward_expression, next_group_inside,
+};
 
 fn ends(text: &str) -> Vec<usize> {
     let mut at = 0;
@@ -45,4 +47,21 @@ fn moves_back_over_names_and_groups() {
     assert_eq!(backward_expression(text, 0), Ok(0));
     assert_eq!(backward_expression("x[[1]]", 6), Ok(1));
     assert_eq!(backward_expression("alpha", 3), Ok(0));
+}
+
+#[test]
+fn finds_the_start_of_the_enclosing_group() {
+    assert_eq!(enclosing_group_start("f(a, g(b), c)", 11), Ok(1));
+    assert_eq!(enclosing_group_start("f(a, g(b), c)", 7), Ok(6));
+    assert_eq!(enclosing_group_start("x[[1]]", 4), Ok(1));
+    assert_eq!(enclosing_group_start("f(\"a b\")", 4), Ok(2));
+    assert_eq!(enclosing_group_start("a + b", 3), Err(Stop::Unbalanced));
+}
+
+#[test]
+fn goes_into_the_next_group() {
+    assert_eq!(next_group_inside("x <- f(a, (b))", 0), Ok(7));
+    assert_eq!(next_group_inside("x <- f(a, (b))", 7), Ok(11));
+    assert_eq!(next_group_inside("f(a) b", 3), Err(Stop::Premature));
+    assert_eq!(next_group_inside("a b", 1), Ok(3));
 }

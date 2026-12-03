@@ -1,6 +1,8 @@
 use radium_mode::mode::Mode;
 use radium_mode::r_code::r_code_span;
-use radium_syntax::balance::{Stop, backward_expression, forward_expression};
+use radium_syntax::balance::{
+    Stop, backward_expression, enclosing_group_start, forward_expression, next_group_inside,
+};
 
 use super::App;
 use crate::strings::{Text, english};
@@ -12,6 +14,8 @@ pub const FORWARD_SEXP: &str = "forward-sexp";
 pub const BACKWARD_SEXP: &str = "backward-sexp";
 pub const MARK_SEXP: &str = "mark-sexp";
 pub const KILL_SEXP: &str = "kill-sexp";
+pub const BACKWARD_UP_LIST: &str = "backward-up-list";
+pub const DOWN_LIST: &str = "down-list";
 
 fn stop_text(stop: Stop) -> Text {
     match stop {
@@ -20,31 +24,57 @@ fn stop_text(stop: Stop) -> Text {
     }
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum Motion {
+    Forward,
+    Backward,
+    Up,
+    Down,
+}
+
+fn scan(motion: Motion, code: &str, at: usize) -> Result<usize, Stop> {
+    match motion {
+        Motion::Forward => forward_expression(code, at),
+        Motion::Backward => backward_expression(code, at),
+        Motion::Up => enclosing_group_start(code, at),
+        Motion::Down => next_group_inside(code, at),
+    }
+}
+
 impl App {
-    pub(super) fn move_over_expression(&mut self, forward: bool) {
+    fn move_in_r_code(&mut self, motion: Motion) -> bool {
         let text = self.text();
         let point = self.current.buffer.point();
         let Some((from, to)) = r_code_span(self.current.mode, &text, point) else {
-            let _moved = if forward {
-                self.current.buffer.forward_word()
-            } else {
-                self.current.buffer.backward_word()
-            };
-            return;
+            return false;
         };
         let code = text.get(from..to).unwrap_or("");
-        let inside = point.saturating_sub(from);
-        let found = if forward {
-            forward_expression(code, inside)
-        } else {
-            backward_expression(code, inside)
-        };
-        match found {
+        match scan(motion, code, point.saturating_sub(from)) {
             Ok(at) => {
                 let _moved = self.current.buffer.goto(from + at);
             }
             Err(stop) => english(stop_text(stop)).clone_into(&mut self.echo),
         }
+        true
+    }
+
+    pub(super) fn move_over_expression(&mut self, forward: bool) {
+        let motion = if forward {
+            Motion::Forward
+        } else {
+            Motion::Backward
+        };
+        if !self.move_in_r_code(motion) {
+            let _moved = if forward {
+                self.current.buffer.forward_word()
+            } else {
+                self.current.buffer.backward_word()
+            };
+        }
+    }
+
+    pub(super) fn move_by_group(&mut self, motion: Motion) {
+        let _in_r_code = self.move_in_r_code(motion);
     }
 
     pub(super) fn mark_expression(&mut self) {

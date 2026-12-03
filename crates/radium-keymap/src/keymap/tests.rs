@@ -103,6 +103,10 @@ fn has_the_emacs_keys_by_default() {
         ("C-M-SPC", "mark-sexp"),
         ("C-M-@", "mark-sexp"),
         ("C-M-k", "kill-sexp"),
+        ("C-M-u", "backward-up-list"),
+        ("C-M-<up>", "backward-up-list"),
+        ("C-M-d", "down-list"),
+        ("C-M-<down>", "down-list"),
     ] {
         assert_eq!(
             find(&keymap, keys),

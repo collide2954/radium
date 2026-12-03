@@ -61,6 +61,8 @@ The balanced expression motion has a proof too:
 | --- | --- |
 | `forward_expression` | The scan stops and does not overflow. A result is at or before the end of the text. |
 | `backward_expression` | The scan stops and does not overflow. A result is at or before the start offset. |
+| `enclosing_group_start` | The scan stops and does not overflow. A result is at or before the start offset. |
+| `next_group_inside` | The scan stops and does not overflow. A result is at or before the end of the text. |
 
 The proofs do not show that a result is the end or the start of a balanced expression, or that
 the stops are correct. The tests check them.

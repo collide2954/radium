@@ -170,4 +170,72 @@ pub fn backward_expression(text: &str, from: usize) -> (result: Result<usize, St
     }
 }
 
+pub fn enclosing_group_start(text: &str, from: usize) -> (result: Result<usize, Stop>)
+    ensures
+        match result {
+            Ok(at) => at <= from,
+            Err(_) => true,
+        },
+{
+    let tokens = lex(text);
+    let starts = starts_of(&tokens);
+    let mut depth: usize = 0;
+    let mut index: usize = tokens.len();
+    while index > 0
+        invariant
+            index <= tokens@.len(),
+            starts@.len() == tokens@.len(),
+        decreases index,
+    {
+        index -= 1;
+        let kind = tokens[index].kind;
+        let begin = starts[index];
+        let end = begin.saturating_add(tokens[index].length);
+        let weight = opening(kind);
+        if begin >= from {
+        } else if kind == TokenKind::String && from < end {
+            return Ok(begin);
+        } else if is_close(kind) {
+            depth = depth.saturating_add(1);
+        } else if weight > depth {
+            return Ok(begin);
+        } else {
+            depth -= weight;
+        }
+    }
+    Err(Stop::Unbalanced)
+}
+
+pub fn next_group_inside(text: &str, from: usize) -> (result: Result<usize, Stop>)
+    ensures
+        match result {
+            Ok(at) => at <= text.spec_bytes().len(),
+            Err(_) => true,
+        },
+{
+    let tokens = lex(text);
+    let size = size_of(text);
+    let mut start: usize = 0;
+    let mut index: usize = 0;
+    while index < tokens.len()
+        invariant
+            index <= tokens@.len(),
+            size == text.spec_bytes().len(),
+        decreases tokens@.len() - index,
+    {
+        let kind = tokens[index].kind;
+        let end = start.saturating_add(tokens[index].length);
+        index += 1;
+        if start >= from {
+            if opening(kind) > 0 {
+                return Ok(if end < size { end } else { size });
+            } else if is_close(kind) {
+                return Err(Stop::Premature);
+            }
+        }
+        start = end;
+    }
+    Ok(size)
+}
+
 }

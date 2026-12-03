@@ -134,3 +134,29 @@ fn refuses_to_kill_in_a_directory_buffer() {
     assert!(app.text().ends_with("\nf(a)"));
     assert_eq!(app.echo(), "Buffer is read-only");
 }
+
+#[test]
+fn moves_up_and_down_the_groups() {
+    let (mut app, start) = with_line(Mode::R, "f(a, g(b), c)");
+    place(&mut app, start + 11);
+    app.press(control_meta('u'));
+    assert_eq!(app.current.buffer.point(), start + 1);
+    app.press(control_meta('u'));
+    assert_eq!(app.current.buffer.point(), start + 1);
+    assert_eq!(app.echo(), "Unbalanced parentheses");
+    app.press(control_meta('d'));
+    assert_eq!(app.current.buffer.point(), start + 2);
+    app.press(control_meta('d'));
+    assert_eq!(app.current.buffer.point(), start + 7);
+    app.press(control_meta('d'));
+    assert_eq!(app.current.buffer.point(), start + 7);
+    assert_eq!(app.echo(), "Containing expression ends prematurely");
+}
+
+#[test]
+fn keeps_the_point_for_groups_outside_r_code() {
+    let (mut app, start) = with_line(Mode::Markdown, "a (b)");
+    place(&mut app, start);
+    app.press(control_meta('d'));
+    assert_eq!(app.current.buffer.point(), start);
+}

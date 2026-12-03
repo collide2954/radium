@@ -41,7 +41,7 @@ mod visits;
 #[cfg(test)]
 mod tests;
 
-const APP_COMMANDS: [&str; 21] = [
+const APP_COMMANDS: [&str; 23] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -63,6 +63,8 @@ const APP_COMMANDS: [&str; 21] = [
     sexp::BACKWARD_SEXP,
     sexp::MARK_SEXP,
     sexp::KILL_SEXP,
+    sexp::BACKWARD_UP_LIST,
+    sexp::DOWN_LIST,
 ];
 
 #[derive(Debug, Clone)]
@@ -318,6 +320,8 @@ impl App {
             sexp::BACKWARD_SEXP => self.move_over_expression(false),
             sexp::MARK_SEXP => self.mark_expression(),
             sexp::KILL_SEXP => self.kill_expression(),
+            sexp::BACKWARD_UP_LIST => self.move_by_group(sexp::Motion::Up),
+            sexp::DOWN_LIST => self.move_by_group(sexp::Motion::Down),
             _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }
