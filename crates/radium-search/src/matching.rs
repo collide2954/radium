@@ -1,6 +1,17 @@
 use vstd::prelude::*;
 
+#[cfg(test)]
+mod tests;
+
 verus! {
+
+pub open spec fn is_upper(byte: u8) -> bool {
+    b'A' <= byte <= b'Z'
+}
+
+pub open spec fn lowercase(bytes: Seq<u8>) -> bool {
+    forall|index: int| 0 <= index < bytes.len() ==> !is_upper(#[trigger] bytes[index])
+}
 
 pub open spec fn fold(byte: u8) -> u8 {
     if b'A' <= byte <= b'Z' {
@@ -29,7 +40,8 @@ pub open spec fn occurs(text: Seq<u8>, part: Seq<u8>, insensitive: bool) -> bool
 }
 
 #[allow(clippy::manual_is_ascii_check, reason = "vstd specifies is_ascii_uppercase only for char")]
-pub(super) fn is_upper_byte(byte: u8) -> (result: bool)
+#[must_use]
+pub fn is_upper_byte(byte: u8) -> (result: bool)
     ensures
         result == (b'A' <= byte <= b'Z'),
 {
@@ -58,7 +70,8 @@ fn same_byte(left: u8, right: u8, insensitive: bool) -> (result: bool)
     }
 }
 
-fn occurs_here(text: &[u8], part: &[u8], insensitive: bool, at: usize) -> (result: bool)
+#[must_use]
+pub fn occurs_here(text: &[u8], part: &[u8], insensitive: bool, at: usize) -> (result: bool)
     requires
         at + part@.len() <= text@.len() <= usize::MAX,
     ensures
@@ -81,7 +94,8 @@ fn occurs_here(text: &[u8], part: &[u8], insensitive: bool, at: usize) -> (resul
     true
 }
 
-pub(super) fn find(text: &[u8], part: &[u8], insensitive: bool) -> (result: bool)
+#[must_use]
+pub fn find(text: &[u8], part: &[u8], insensitive: bool) -> (result: bool)
     ensures
         result == occurs(text@, part@, insensitive),
 {
@@ -105,6 +119,27 @@ pub(super) fn find(text: &[u8], part: &[u8], insensitive: bool) -> (result: bool
         }
         at += 1;
     }
+}
+
+#[must_use]
+pub fn insensitive(part: &[u8]) -> (result: bool)
+    ensures
+        result == lowercase(part@),
+{
+    let mut index = 0;
+    while index < part.len()
+        invariant
+            index <= part@.len(),
+            forall|done: int| 0 <= done < index ==> !is_upper(#[trigger] part@[done]),
+        decreases part@.len() - index,
+    {
+        if is_upper_byte(part[index]) {
+            assert(is_upper(part@[index as int]));
+            return false;
+        }
+        index += 1;
+    }
+    true
 }
 
 }

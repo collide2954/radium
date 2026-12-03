@@ -6,20 +6,12 @@ use vstd::string::StringSliceAdditionalSpecFns;
 #[cfg(test)]
 mod tests;
 
-mod search;
+use radium_search::matching::{find, is_upper_byte};
 
 #[cfg(verus_only)]
-pub use self::search::{fold, occurs, occurs_at, same};
+pub use radium_search::matching::{fold, is_upper, lowercase, occurs, occurs_at, same};
 
 verus! {
-
-pub open spec fn is_upper(byte: u8) -> bool {
-    b'A' <= byte <= b'Z'
-}
-
-pub open spec fn lowercase(bytes: Seq<u8>) -> bool {
-    forall|index: int| 0 <= index < bytes.len() ==> !is_upper(#[trigger] bytes[index])
-}
 
 pub open spec fn well_formed(part: Component) -> bool {
     &&& part.bytes@.len() > 0
@@ -111,7 +103,7 @@ impl Pattern {
                     }
                 }
             }
-            lower = lower && !search::is_upper_byte(byte);
+            lower = lower && !is_upper_byte(byte);
             part.push(byte);
             index += 1;
         }
@@ -141,7 +133,7 @@ impl Pattern {
             decreases self.parts@.len() - index,
         {
             let part = &self.parts[index];
-            if !search::find(text, part.bytes.as_slice(), part.insensitive) {
+            if !find(text, part.bytes.as_slice(), part.insensitive) {
                 return false;
             }
             proof {

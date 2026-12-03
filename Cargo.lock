@@ -1990,6 +1990,7 @@ dependencies = [
 name = "radium-completion"
 version = "0.1.0"
 dependencies = [
+ "radium-search",
  "vstd",
 ]
 
@@ -2034,6 +2035,13 @@ dependencies = [
  "radium-markdown",
  "radium-syntax",
  "radium-toml",
+ "vstd",
+]
+
+[[package]]
+name = "radium-search"
+version = "0.1.0"
+dependencies = [
  "vstd",
 ]
 
