@@ -8,7 +8,7 @@ All notable changes to radium are in this file. The format follows
 
 ### Added
 
-- The work rules, the design brief, the glossary and the decision records 0001 to 0022.
+- The work rules, the design brief, the glossary and the decision records 0001 to 0066.
 - The `xtask` gates: the commit message check, the comment and size check, the dependency
   allowlist, the coverage gate and the Verus run.
 - The git hooks in `.githooks` and the Claude Code hooks.
