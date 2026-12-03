@@ -8,6 +8,7 @@ expression is a name, a number, a string or a group in parentheses, braces or br
 | Fact | Value | Source |
 | --- | --- | --- |
 | Keys | `C-M-f` and `C-M-<right>` run `forward-sexp`; `C-M-b` and `C-M-<left>` run `backward-sexp` | <https://github.com/emacs-mirror/emacs/blob/master/lisp/bindings.el> |
+| Mark | `C-M-SPC` and `C-M-@` run `mark-sexp`; with an active region it marks the next expression after the mark | <https://github.com/emacs-mirror/emacs/blob/master/lisp/bindings.el>, <https://github.com/emacs-mirror/emacs/blob/master/lisp/emacs-lisp/lisp.el> |
 | Command | `forward-sexp` moves across one balanced expression and signals `scan-error` when it cannot | <https://github.com/emacs-mirror/emacs/blob/master/lisp/emacs-lisp/lisp.el> |
 | Errors | `scan-lists` gives `Containing expression ends prematurely` at a close of the group that holds the point, and `Unbalanced parentheses` at the end of the text inside a group | <https://github.com/emacs-mirror/emacs/blob/master/src/syntax.c> |
 | R syntax | ESS gives `` ` `` and `%` string syntax, and `.`, `_`, `$`, `@` and `:` symbol syntax in R code | <https://github.com/emacs-ess/ESS/blob/master/lisp/ess-r-mode.el> |
@@ -23,6 +24,8 @@ expression is a name, a number, a string or a group in parentheses, braces or br
   end of the group that starts first after the point.
 - A close of the group that holds the point gives `Containing expression ends prematurely`.
   The end of the text inside a group gives `Unbalanced parentheses`. The point does not move.
+- `C-M-SPC` and `C-M-@` set the mark at the end of the next expression and keep the point.
+  With an active region, the scan starts at the mark, so each press marks one more expression.
 - The motion uses the R code span: the whole buffer in R mode, and the R cell or R code block
   in Markdown. Outside R code, the keys move over words.
 
@@ -32,6 +35,8 @@ expression is a name, a number, a string or a group in parentheses, braces or br
   words of a comment.
 - `$`, `@` and `::` are operators in the lexer, so `df$x` is two expressions. ESS gives these
   characters symbol syntax, so Emacs moves over `df$x` at once.
-- There is no count argument, no `C-M-k`, no `C-M-u` and no `C-M-SPC` yet.
+- There is no count argument, no `C-M-u` and no `C-M-k` yet. The dispatcher forgets the last
+  command before it runs a command of the window, so a `C-M-k` there could not join its kill
+  with the kill before it. `C-M-k` waits for a change to the dispatcher.
 - Verus proves that the result stays in the text and that the scan stops. It does not prove
   that the result is the end of a balanced expression. The tests check this.

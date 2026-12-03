@@ -5,7 +5,7 @@ use crate::notation::read;
 
 verus! {
 
-pub const EMACS_KEYS: [(&str, &str); 73] = [
+pub const EMACS_KEYS: [(&str, &str); 75] = [
     ("C-f", "forward-char"),
     ("<right>", "forward-char"),
     ("C-b", "backward-char"),
@@ -76,6 +76,8 @@ pub const EMACS_KEYS: [(&str, &str); 73] = [
     ("C-M-b", "backward-sexp"),
     ("C-M-<right>", "forward-sexp"),
     ("C-M-<left>", "backward-sexp"),
+    ("C-M-SPC", "mark-sexp"),
+    ("C-M-@", "mark-sexp"),
     ("M-g g", "goto-line"),
     ("M-g M-g", "goto-line"),
     ("C-x p f", "project-find-file"),

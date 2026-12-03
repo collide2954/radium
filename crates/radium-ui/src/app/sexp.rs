@@ -9,6 +9,7 @@ mod tests;
 
 pub const FORWARD_SEXP: &str = "forward-sexp";
 pub const BACKWARD_SEXP: &str = "backward-sexp";
+pub const MARK_SEXP: &str = "mark-sexp";
 
 fn stop_text(stop: Stop) -> Text {
     match stop {
@@ -42,5 +43,20 @@ impl App {
             }
             Err(stop) => english(stop_text(stop)).clone_into(&mut self.echo),
         }
+    }
+
+    pub(super) fn mark_expression(&mut self) {
+        let buffer = &self.current.buffer;
+        let point = buffer.point();
+        let start = match buffer.mark() {
+            Some(mark) if buffer.active() => mark,
+            _ => point,
+        };
+        let _at_start = self.current.buffer.goto(start);
+        self.move_over_expression(true);
+        if self.current.buffer.point() != start {
+            self.current.buffer.set_mark();
+        }
+        let _back = self.current.buffer.goto(point);
     }
 }

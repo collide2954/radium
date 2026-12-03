@@ -100,6 +100,8 @@ fn has_the_emacs_keys_by_default() {
         ("M-\\", "delete-horizontal-space"),
         ("M-SPC", "just-one-space"),
         ("C-o", "open-line"),
+        ("C-M-SPC", "mark-sexp"),
+        ("C-M-@", "mark-sexp"),
     ] {
         assert_eq!(
             find(&keymap, keys),

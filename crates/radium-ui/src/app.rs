@@ -41,7 +41,7 @@ mod visits;
 #[cfg(test)]
 mod tests;
 
-const APP_COMMANDS: [&str; 19] = [
+const APP_COMMANDS: [&str; 20] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -61,6 +61,7 @@ const APP_COMMANDS: [&str; 19] = [
     replace::QUERY_REPLACE,
     sexp::FORWARD_SEXP,
     sexp::BACKWARD_SEXP,
+    sexp::MARK_SEXP,
 ];
 
 #[derive(Debug, Clone)]
@@ -311,6 +312,7 @@ impl App {
             replace::QUERY_REPLACE => self.open_query_replace(),
             sexp::FORWARD_SEXP => self.move_over_expression(true),
             sexp::BACKWARD_SEXP => self.move_over_expression(false),
+            sexp::MARK_SEXP => self.mark_expression(),
             _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }

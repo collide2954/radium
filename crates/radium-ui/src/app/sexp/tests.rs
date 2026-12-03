@@ -1,4 +1,4 @@
-use radium_keymap::key::{Key, KeyCode, Modifiers};
+use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
 use radium_mode::mode::Mode;
 
 use crate::app::App;
@@ -78,4 +78,35 @@ fn moves_inside_an_r_cell_of_markdown() {
     assert_eq!(app.current.buffer.point(), start + 8);
     app.press(control_meta('f'));
     assert_eq!(app.current.buffer.point(), start + 11);
+}
+
+fn mark_sexp(app: &mut App) {
+    app.press(Key::new(
+        Modifiers::CONTROL.with(Modifiers::META),
+        KeyCode::Named(NamedKey::Space),
+    ));
+}
+
+#[test]
+fn marks_the_next_expressions() {
+    let (mut app, start) = with_line(Mode::R, "x <- f(a) + 1");
+    place(&mut app, start + 5);
+    mark_sexp(&mut app);
+    assert_eq!(app.current.buffer.point(), start + 5);
+    assert_eq!(app.current.buffer.mark(), Some(start + 6));
+    assert!(app.current.buffer.active());
+    mark_sexp(&mut app);
+    assert_eq!(app.current.buffer.mark(), Some(start + 9));
+    assert_eq!(app.current.buffer.point(), start + 5);
+}
+
+#[test]
+fn keeps_the_mark_at_an_unbalanced_group() {
+    let (mut app, start) = with_line(Mode::R, "f(a");
+    place(&mut app, start + 1);
+    let before = app.current.buffer.mark();
+    mark_sexp(&mut app);
+    assert_eq!(app.current.buffer.mark(), before);
+    assert_eq!(app.current.buffer.point(), start + 1);
+    assert_eq!(app.echo(), "Unbalanced parentheses");
 }
