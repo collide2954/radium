@@ -2,7 +2,8 @@ use vstd::prelude::*;
 
 #[cfg(verus_only)]
 use vstd::utf8::{
-    encode_utf8, is_char_boundary, length_of_first_scalar, pop_first_scalar, valid_utf8,
+    encode_utf8, is_char_boundary, is_continuation_byte, length_of_first_scalar, pop_first_scalar,
+    valid_utf8,
 };
 
 verus! {
@@ -106,6 +107,63 @@ pub proof fn lemma_boundary_near(bytes: Seq<u8>, index: int)
             );
         assert(is_char_boundary(bytes, found + width));
     }
+}
+
+pub proof fn lemma_boundary_in_chunk(chunks: Seq<String>, index: int, inner: int)
+    requires
+        0 <= index < chunks.len(),
+        0 <= inner < chunk_bytes(chunks[index]).len(),
+    ensures
+        is_char_boundary(joined(chunks), joined(chunks.take(index)).len() + inner)
+            == is_char_boundary(chunk_bytes(chunks[index]), inner),
+{
+    let piece = chunk_bytes(chunks[index]);
+    let offset = joined(chunks.take(index)).len() + inner;
+    lemma_joined_valid(chunks);
+    lemma_joined_around(chunks, index);
+    assert(valid_utf8(piece));
+    assert(joined(chunks)[offset] == piece[inner]);
+    assert(is_char_boundary(piece, inner) <==> !is_continuation_byte(piece[inner]));
+    if offset > 0 {
+        assert(is_char_boundary(joined(chunks), offset) <==> !is_continuation_byte(
+            joined(chunks)[offset],
+        ));
+    } else {
+        assert(is_char_boundary(joined(chunks), 0));
+        assert(is_char_boundary(piece, 0));
+    }
+}
+
+pub proof fn lemma_prefix_grows(chunks: Seq<String>, low: int, high: int)
+    requires
+        0 <= low < high <= chunks.len(),
+    ensures
+        joined(chunks.take(low)).len() + chunk_bytes(chunks[low]).len() <= joined(
+            chunks.take(high),
+        ).len(),
+{
+    assert(chunks.take(high) =~= chunks.take(low + 1) + chunks.take(high).skip(low + 1));
+    lemma_joined_concat(chunks.take(low + 1), chunks.take(high).skip(low + 1));
+    lemma_joined_take(chunks, low);
+}
+
+pub proof fn lemma_split_inside(chunks: Seq<String>, index: int, inner: int)
+    requires
+        0 <= index < chunks.len(),
+        0 <= inner <= chunk_bytes(chunks[index]).len(),
+    ensures
+        joined(chunks).take(joined(chunks.take(index)).len() + inner) == joined(chunks.take(index))
+            + chunk_bytes(chunks[index]).take(inner),
+        joined(chunks).skip(joined(chunks.take(index)).len() + inner) == chunk_bytes(
+            chunks[index],
+        ).skip(inner) + joined(chunks.skip(index + 1)),
+{
+    let before = joined(chunks.take(index));
+    let piece = chunk_bytes(chunks[index]);
+    let after = joined(chunks.skip(index + 1));
+    lemma_joined_around(chunks, index);
+    assert((before + piece + after).take(before.len() + inner) =~= before + piece.take(inner));
+    assert((before + piece + after).skip(before.len() + inner) =~= piece.skip(inner) + after);
 }
 
 }

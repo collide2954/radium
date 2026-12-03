@@ -3,15 +3,20 @@ use vstd::prelude::*;
 #[cfg(verus_only)]
 use vstd::string::StringSliceAdditionalSpecFns;
 #[cfg(verus_only)]
-use vstd::utf8::{encode_utf8, is_char_boundary, is_continuation_byte};
+use vstd::utf8::{encode_utf8, is_char_boundary};
 
 #[cfg(verus_only)]
 use self::joined::{
-    chunk_bytes, joined, lemma_boundary_near, lemma_joined_around, lemma_joined_push,
-    lemma_joined_take, lemma_joined_valid,
+    chunk_bytes, joined, lemma_boundary_in_chunk, lemma_joined_take, lemma_joined_valid,
 };
+#[cfg(verus_only)]
+use self::pieces::chunks_fit;
 
+use self::pieces::{byte_length, push_pieces};
+
+mod edit;
 mod joined;
+mod pieces;
 
 #[cfg(test)]
 mod tests;
@@ -22,46 +27,15 @@ broadcast use vstd::utf8::group_utf8_lib;
 
 pub const MAX_CHUNK: usize = 1024;
 
-#[allow(clippy::needless_as_bytes, reason = "Verus knows the bound of a slice length, not of str::len")]
-fn byte_length(text: &str) -> (result: usize)
-    ensures
-        result == text.spec_bytes().len(),
-{
-    text.as_bytes().len()
+pub open spec fn spliced(bytes: Seq<u8>, start: int, end: int, text: Seq<u8>) -> Seq<u8> {
+    bytes.take(start) + text + bytes.skip(end)
 }
 
-fn cut_point(rest: &str) -> (cut: usize)
-    requires
-        rest.spec_bytes().len() > 0,
-    ensures
-        0 < cut <= rest.spec_bytes().len(),
-        cut <= MAX_CHUNK,
-        is_char_boundary(rest.spec_bytes(), cut as int),
-{
-    let length = byte_length(rest);
-    if length <= MAX_CHUNK {
-        return length;
-    }
-    proof {
-        lemma_boundary_near(rest.spec_bytes(), MAX_CHUNK as int);
-    }
-    let ghost witness = choose|boundary: int|
-        MAX_CHUNK - 3 <= boundary <= MAX_CHUNK && 0 <= boundary && is_char_boundary(
-            rest.spec_bytes(),
-            boundary,
-        );
-    let mut at = MAX_CHUNK;
-    while !rest.is_char_boundary(at)
-        invariant
-            witness <= at <= MAX_CHUNK,
-            MAX_CHUNK - 3 <= witness,
-            MAX_CHUNK < rest.spec_bytes().len(),
-            is_char_boundary(rest.spec_bytes(), witness),
-        decreases at,
-    {
-        at -= 1;
-    }
-    at
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum EditError {
+    OutOfRange,
+    NotCharBoundary,
+    TooLong,
 }
 
 pub struct Rope {
@@ -79,9 +53,7 @@ impl Rope {
     #[verifier::type_invariant]
     spec fn well_formed(self) -> bool {
         &&& self.length == joined(self.chunks@).len()
-        &&& forall|index: int|
-            0 <= index < self.chunks@.len() ==> 0 < #[trigger] chunk_bytes(self.chunks@[index]).len()
-                <= MAX_CHUNK
+        &&& chunks_fit(self.chunks@)
     }
 
     pub closed spec fn spec_bytes(&self) -> Seq<u8> {
@@ -102,30 +74,9 @@ impl Rope {
             result.spec_bytes() == text.spec_bytes(),
     {
         let mut chunks: Vec<String> = Vec::new();
-        let mut rest = text;
-        while byte_length(rest) > 0
-            invariant
-                joined(chunks@) + rest.spec_bytes() == text.spec_bytes(),
-                forall|index: int|
-                    0 <= index < chunks@.len() ==> 0 < #[trigger] chunk_bytes(chunks@[index]).len()
-                        <= MAX_CHUNK,
-            decreases rest.spec_bytes().len(),
-        {
-            let cut = cut_point(rest);
-            let (head, tail) = rest.split_at(cut);
-            let chunk = head.to_owned();
-            proof {
-                lemma_joined_push(chunks@, chunk);
-                assert(chunk_bytes(chunk) == head.spec_bytes());
-                assert(rest.spec_bytes() =~= head.spec_bytes() + tail.spec_bytes());
-                assert(joined(chunks@) + head.spec_bytes() + tail.spec_bytes() =~= joined(chunks@)
-                    + rest.spec_bytes());
-            }
-            chunks.push(chunk);
-            rest = tail;
-        }
+        push_pieces(&mut chunks, text);
         proof {
-            assert(joined(chunks@) =~= text.spec_bytes());
+            assert(joined(Seq::<String>::empty()) + text.spec_bytes() =~= text.spec_bytes());
         }
         Rope { chunks, length: byte_length(text) }
     }
@@ -243,18 +194,7 @@ impl Rope {
         }
         let result = self.chunks[index].as_str().is_char_boundary(inner);
         proof {
-            let chunks = self.chunks@;
-            let piece = chunk_bytes(chunks[index as int]);
-            lemma_joined_around(chunks, index as int);
-            assert(joined(chunks)[offset as int] == piece[inner as int]);
-            assert(is_char_boundary(piece, inner as int) <==> !is_continuation_byte(
-                piece[inner as int],
-            ));
-            if offset > 0 {
-                assert(is_char_boundary(joined(chunks), offset as int) <==> !is_continuation_byte(
-                    joined(chunks)[offset as int],
-                ));
-            }
+            lemma_boundary_in_chunk(self.chunks@, index as int, inner as int);
         }
         result
     }
