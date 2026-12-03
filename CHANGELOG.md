@@ -65,5 +65,6 @@ All notable changes to radium are in this file. The format follows
 - The directory buffer (`C-x d`) with `RET`, `^`, `g`, `n`, `p` and `q`. Read-only buffers.
 - `kill-ring-save` (`M-w`) and `mark-whole-buffer` (`C-x h`).
 - Word commands: `M-f`, `M-b`, `M-d` and `M-DEL`.
+- A drag with the mouse sets the region.
 - The bundled fonts JetBrains Mono 2.304 and Inter 4.1 (SIL Open Font License 1.1), recorded in
   `design/assets.toml`.

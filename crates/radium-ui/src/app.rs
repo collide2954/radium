@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use iced::theme::Palette;
 use iced::{Point, Subscription, Task, Theme};
-use iced::{keyboard, mouse, window};
+use iced::{event, keyboard, mouse, window};
 use radium_buffer::buffer::Buffer;
 use radium_buffer::kill_ring::KillRing;
 use radium_command::command::Command;
@@ -63,6 +63,7 @@ pub enum Message {
     Wheel(mouse::ScrollDelta),
     Pointer(Point),
     Click,
+    Release,
 }
 
 struct Visit {
@@ -112,6 +113,7 @@ pub struct App {
     search: Option<Isearch>,
     last_search: Vec<u8>,
     pointer: Option<Point>,
+    drag: Option<usize>,
 }
 
 impl Default for App {
@@ -196,6 +198,7 @@ impl App {
             search: None,
             last_search: Vec::new(),
             pointer: None,
+            drag: None,
         }
     }
 
@@ -305,8 +308,9 @@ impl App {
             }
             Message::Window(_) => {}
             Message::Wheel(delta) => self.wheel(delta),
-            Message::Pointer(position) => self.pointer = Some(position),
+            Message::Pointer(position) => self.pointer_moved(position),
             Message::Click => self.click(),
+            Message::Release => self.drag = None,
             Message::Frame(action) => {
                 return window::latest().and_then(move |id| crate::frame::task(id, action));
             }
@@ -318,6 +322,7 @@ impl App {
         Subscription::batch([
             keyboard::listen().map(Message::Key),
             window::events().map(|(_, event)| Message::Window(event)),
+            event::listen_with(pointer::released),
         ])
     }
 
