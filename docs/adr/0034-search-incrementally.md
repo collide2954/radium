@@ -36,7 +36,9 @@ and must be easy to prove, because it has no input and no output.
 
 ## Consequences
 
-- Other matches do not get a highlight yet. Emacs highlights them lazily.
+- The other matches in the window get the lazy highlight at once, without the delay of Emacs.
+  `find_all` finds them; its proof shows that each result is a match, but not that no match is
+  missing.
 - The prompt does not show `overwrapped`, `case-sensitive` or `pending` yet.
 - The search does not know regular expressions, `M-e`, `C-w` or the search ring. Only the
   last search string is kept.

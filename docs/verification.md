@@ -168,6 +168,7 @@ slice operator.
 | `insensitive` | The result is true exactly when the string has no ASCII upper-case letter. |
 | `find_forward` | A result is a match at or after the start offset, and no match is between the start offset and the result. No result means that no match starts at or after the start offset. |
 | `find_backward` | A result is a match that ends at or before the limit, and no later match ends at or before the limit. No result means that no match ends at or before the limit. |
+| `find_all` | Each result is a match that starts at or after the start offset and ends at or before the end offset. The proof does not show that the list has all matches. The tests check this. |
 | `Isearch::add` | When the new step shows a match, the match is a true match of the search string in the given text, with smart case, and the point is at the correct end of the match. |
 | `Isearch::repeat` | The same as `add`, when the step changes and the search string is not empty. |
 | `Isearch::back` | The call goes back one step exactly when there is an earlier step. |
