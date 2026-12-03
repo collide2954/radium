@@ -5,7 +5,7 @@ use crate::notation::read;
 
 verus! {
 
-pub const EMACS_KEYS: [(&str, &str); 51] = [
+pub const EMACS_KEYS: [(&str, &str); 53] = [
     ("C-f", "forward-char"),
     ("<right>", "forward-char"),
     ("C-b", "backward-char"),
@@ -57,6 +57,8 @@ pub const EMACS_KEYS: [(&str, &str); 51] = [
     ("C-s", "isearch-forward"),
     ("C-r", "isearch-backward"),
     ("C-x d", "dired"),
+    ("M-g g", "goto-line"),
+    ("M-g M-g", "goto-line"),
 ];
 
 impl Keymap {
