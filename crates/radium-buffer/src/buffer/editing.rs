@@ -95,8 +95,9 @@ impl Buffer {
         let point = previous.point;
         let mark = previous.mark;
         let goal = previous.goal;
+        let active = previous.active;
         if let Err(error) = document.edit(span, text) {
-            *self = Buffer { name, document, point, mark, goal };
+            *self = Buffer { name, document, point, mark, goal, active };
             return Err(error);
         }
         proof {
@@ -112,7 +113,7 @@ impl Buffer {
             None => None,
         };
         let point = shift(point, start, end, inserted, Ghost(length));
-        *self = Buffer { name, document, point, mark, goal: None };
+        *self = Buffer { name, document, point, mark, goal: None, active: false };
         Ok(())
     }
 

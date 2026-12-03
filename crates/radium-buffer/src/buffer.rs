@@ -36,6 +36,7 @@ pub struct Buffer {
     point: usize,
     mark: Option<usize>,
     goal: Option<usize>,
+    active: bool,
 }
 
 pub open spec fn as_int(offset: Option<usize>) -> Option<int> {
@@ -68,6 +69,10 @@ impl Buffer {
         as_int(self.mark)
     }
 
+    pub closed spec fn spec_active(&self) -> bool {
+        self.active
+    }
+
     pub proof fn lemma_placed(tracked &self)
         ensures
             valid_utf8(self.spec_text()),
@@ -90,7 +95,7 @@ impl Buffer {
         proof {
             document.lemma_valid();
         }
-        Buffer { name: name.to_owned(), document, point: 0, mark: None, goal: None }
+        Buffer { name: name.to_owned(), document, point: 0, mark: None, goal: None, active: false }
     }
 
     fn take(&mut self) -> (result: Buffer)
@@ -159,7 +164,7 @@ impl Buffer {
             Some(mark) => Some(rope.floor_boundary(mark)),
             None => None,
         };
-        Buffer { name, document, point, mark, goal: None }
+        Buffer { name, document, point, mark, goal: None, active: false }
     }
 
     #[must_use]

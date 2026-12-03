@@ -87,6 +87,10 @@ fn move_point(command: Command, buffer: &mut Buffer) -> bool {
             true
         },
         Command::ExchangePointAndMark => buffer.exchange_point_and_mark(),
+        Command::KeyboardQuit => {
+            buffer.deactivate_mark();
+            true
+        },
         _ => true,
     }
 }

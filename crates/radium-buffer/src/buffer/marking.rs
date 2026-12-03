@@ -11,12 +11,35 @@ impl Buffer {
             final(self).spec_text() == old(self).spec_text(),
             final(self).spec_point() == old(self).spec_point(),
             final(self).spec_mark() == Some(old(self).spec_point()),
+            final(self).spec_active(),
     {
         proof {
             use_type_invariant(&*self);
         }
         self.goal = None;
         self.mark = Some(self.point);
+        self.active = true;
+    }
+
+    pub fn deactivate_mark(&mut self)
+        ensures
+            final(self).spec_text() == old(self).spec_text(),
+            final(self).spec_point() == old(self).spec_point(),
+            final(self).spec_mark() == old(self).spec_mark(),
+            !final(self).spec_active(),
+    {
+        proof {
+            use_type_invariant(&*self);
+        }
+        self.active = false;
+    }
+
+    #[must_use]
+    pub fn active(&self) -> (result: bool)
+        ensures
+            result == self.spec_active(),
+    {
+        self.active
     }
 
     pub fn exchange_point_and_mark(&mut self) -> (result: bool)
@@ -24,7 +47,7 @@ impl Buffer {
             final(self).spec_text() == old(self).spec_text(),
             match old(self).spec_mark() {
                 Some(mark) => result && final(self).spec_point() == mark && final(self).spec_mark()
-                    == Some(old(self).spec_point()),
+                    == Some(old(self).spec_point()) && final(self).spec_active(),
                 None => !result && final(self).spec_point() == old(self).spec_point()
                     && final(self).spec_mark() == None::<int>,
             },
@@ -38,6 +61,7 @@ impl Buffer {
         };
         self.mark = Some(self.point);
         self.point = mark;
+        self.active = true;
         true
     }
 

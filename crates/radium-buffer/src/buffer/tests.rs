@@ -227,3 +227,23 @@ fn goes_to_a_char_boundary_only() {
     assert_eq!(buffer.point(), 3);
     assert!(buffer.goto(5));
 }
+
+#[test]
+fn keeps_the_mark_active_until_an_edit_or_a_quit() {
+    let mut buffer = Buffer::new("t", "abc");
+    assert!(!buffer.active());
+    buffer.set_mark();
+    assert!(buffer.active());
+    assert!(buffer.forward_char());
+    assert!(buffer.active());
+    assert!(buffer.insert("x").is_ok());
+    assert!(!buffer.active());
+    assert!(buffer.exchange_point_and_mark());
+    assert!(buffer.active());
+    buffer.deactivate_mark();
+    assert!(!buffer.active());
+    assert_eq!(buffer.mark(), Some(2));
+    buffer.set_mark();
+    assert!(buffer.undo());
+    assert!(!buffer.active());
+}

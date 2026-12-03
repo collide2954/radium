@@ -208,3 +208,13 @@ fn runs_a_command_by_its_name() {
         .run_named("find-file", &mut session.buffer, &mut session.ring);
     assert_eq!(outcome, Outcome::Other("find-file".to_owned()));
 }
+
+#[test]
+fn deactivates_the_mark_on_quit() {
+    let mut session = Session::new("ab");
+    session.press("C-SPC C-f");
+    assert!(session.buffer.active());
+    session.press("C-g");
+    assert!(!session.buffer.active());
+    assert_eq!(session.buffer.mark(), Some(0));
+}
