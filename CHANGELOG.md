@@ -45,3 +45,5 @@ All notable changes to radium are in this file. The format follows
 - `radium-minibuffer` and `M-x`: a vertical list of commands that narrows while the user types,
   as in vertico and orderless. Verus proves that the selection is always valid.
 - `radium-command`: the list of command names and a run of a command by its name.
+- The bundled fonts JetBrains Mono 2.304 and Inter 4.1 (SIL Open Font License 1.1), recorded in
+  `design/assets.toml`.

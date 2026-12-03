@@ -22,8 +22,9 @@ letter.
   character. Shift becomes `S-` only for named keys, for example `S-<left>`.
 - The function keys F1 to F24 become `<f1>` to `<f24>`. Keys with no Emacs name, for example
   a key that is only a modifier, make no key.
-- The first frame uses the title bar of the system and the default monospace font. The custom
-  title bar of ADR 0018 and the bundled fonts come later.
+- The first frame uses the title bar of the system. The custom title bar of ADR 0018 comes later.
+- The frame uses the bundled fonts of ADR 0018: JetBrains Mono 2.304 for code and Inter 4.1 for
+  the interface. `design/assets.toml` records their sources, licenses and SHA-256 checksums.
 - The view lays out the whole buffer again for each change. A view of only the visible lines
   comes with large files.
 
