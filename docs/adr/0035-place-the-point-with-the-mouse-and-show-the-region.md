@@ -11,8 +11,8 @@ the region.
 | Click | `mouse-1` runs `mouse-set-point`; the point goes to the character under the pointer | <https://github.com/emacs-mirror/emacs/blob/master/lisp/mouse.el> |
 | Active mark | `set-mark-command` and `exchange-point-and-mark` activate the mark; a change of the text and `keyboard-quit` deactivate it | <https://github.com/emacs-mirror/emacs/blob/master/lisp/simple.el> |
 | Search and region | at the end of a search, Emacs pushes the mark only when the mark is not active | <https://github.com/emacs-mirror/emacs/blob/master/lisp/isearch.el> (`isearch-done`) |
-| Pointer position | `mouse_area::on_move` gives the position relative to the area | <https://docs.rs/iced/0.14.0/iced/widget/struct.MouseArea.html> |
-| Glyph width | JetBrains Mono has an advance width of 600 units for 1000 units per em | <https://github.com/JetBrains/JetBrainsMono> |
+| Pointer position | `mouse_area::on_move` gives the position relative to the area | <https://docs.rs/iced/0.14.0/iced/widget/fn.mouse_area.html> |
+| Glyph width | JetBrains Mono has an advance width of 600 units for 1000 units per em (the `head` and `hhea` tables of the bundled font) | <https://github.com/JetBrains/JetBrainsMono> |
 | Line height | the Iced text line height is 1.3 times the font size by default | <https://docs.rs/iced/0.14.0/iced/widget/text/enum.LineHeight.html> |
 
 ## Decision
