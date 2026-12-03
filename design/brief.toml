@@ -162,3 +162,4 @@ bump = "cargo xtask bump patch sets the version and moves the changelog; minor a
 count_words = "M-= and M-x count-words use the message of Emacs 28 with no count of sentences; C-x = shows the code and the position in characters, with file ... for each character that is not ASCII; no prefix argument and no character names yet (ADR 0053)"
 defun_motion = "C-M-a and C-M-e stop at each top-level R expression, not only at function definitions as in ESS; they do not set the mark; C-M-h marks one expression with the comment lines above it, and a second C-M-h does not extend it yet (ADR 0054)"
 kill_whole_line = "C-S-DEL (Ctrl+Shift+Backspace) kills the whole line with its line feed as in Emacs; no prefix argument yet (ADR 0055)"
+delete_blank_lines = "C-x C-o follows delete-blank-lines of Emacs in all modes; the deletion of a blank last line is a second undo step (ADR 0056)"

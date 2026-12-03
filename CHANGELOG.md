@@ -79,6 +79,7 @@ All notable changes to radium are in this file. The format follows
   lines.
 - `back-to-indentation` (`M-m`), `delete-horizontal-space` (`M-\`), `just-one-space`
   (`M-SPC`), `open-line` (`C-o`) and `delete-indentation` (`M-^`).
+- `delete-blank-lines` (`C-x C-o`).
 - A drag with the mouse sets the region.
 - Typed text and repeated deletions undo in groups of 20 changes at most. Verus proves the
   join of undo steps.

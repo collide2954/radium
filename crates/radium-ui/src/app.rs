@@ -24,6 +24,7 @@ use crate::tokens::{ACCENT, BACKGROUND, DANGER, TEXT, WARNING};
 use commands::APP_COMMANDS;
 
 mod assign;
+mod blank_lines;
 mod buffers;
 mod case;
 mod chrome;
