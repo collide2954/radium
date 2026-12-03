@@ -1,3 +1,4 @@
+pub mod claude;
 pub mod comments;
 pub mod commit_msg;
 pub mod dependencies;
