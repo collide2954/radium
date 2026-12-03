@@ -25,3 +25,4 @@ No crate has a proof yet. The plan in ADR 0003 gives proofs to these parts:
 | `radium-env` and rattler | Network, files and a large dependency tree. |
 | `radium-r-sys` and the kernel | The R frontend API and R itself are C code. |
 | Files and processes | Input and output. |
+| `xtask` | The project tools are not part of radium. Tests and the coverage gate check the library of `xtask`. |

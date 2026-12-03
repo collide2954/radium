@@ -26,3 +26,4 @@ the next number. A change to a decision gets a new record.
 | [0019](0019-configure-with-toml.md) | Configure with TOML now and choose an extension language later |
 | [0020](0020-write-own-r-tools.md) | Write our own R tools |
 | [0021](0021-native-installers-and-no-traffic.md) | Ship native installers and send nothing by default |
+| [0022](0022-pin-the-gate-tools.md) | Pin the gate tools in xtask |
