@@ -31,14 +31,13 @@ correct indentation. A new line must also start at the correct indentation, as w
   - A line that starts inside a string keeps its indentation.
 - The rules read the real indentation of earlier lines, as ESS does.
 - In R buffers, `RET` reindents the old line, removes its trailing blanks and indents the new
-  line. `}` reindents its line. `TAB` reindents the line; when the point is in the indentation,
-  it goes to the end of the indentation.
+  line. `}` reindents its line. Each of the two keys makes one change of the buffer, so one
+  undo removes the key and its indentation. `TAB` reindents the line; when the point is in the
+  indentation, it goes to the end of the indentation.
 - In other major modes, `TAB` inserts spaces up to the next multiple of 2.
 
 ## Consequences
 
 - The proofs do not show that the rules are correct. The tests check them.
 - A line after `if (x)` without braces does not get an offset yet. ESS gives it one.
-- An electric edit is its own undo step. Emacs undoes the command and its electric edits in one
-  step.
 - R code in Markdown and Quarto cells does not get R indentation yet.
