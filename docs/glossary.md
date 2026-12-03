@@ -1,0 +1,125 @@
+# Glossary
+
+Use these names in code, tests, documents and commit messages. Use one name for one concept.
+Add a name here before you use a new concept.
+
+## Text
+
+| Name | Meaning |
+| --- | --- |
+| text | The UTF-8 contents of a buffer. |
+| rope | The tree of text chunks that keeps the text of a buffer. |
+| chunk | A leaf of the rope. It holds a short run of UTF-8 text. |
+| offset | A position in the text, in bytes from the start. |
+| line | A run of text that ends with a line feed or with the end of the text. |
+| column | A position in a line, in characters from the start of the line. |
+| UTF-16 position | A position in UTF-16 code units, for tools that count in UTF-16. |
+| span | A range of offsets. It contains its start offset but not its end offset. |
+| edit | One change to the text: a span to remove and a text to insert. |
+| history | All edits of a buffer, kept as a tree. |
+| undo | An edit that reverses an earlier edit. An undo is also an edit in the history. |
+| history view | The view that shows the history tree and moves to any earlier state. |
+
+## Editor
+
+| Name | Meaning |
+| --- | --- |
+| buffer | A text or a view with a name. A buffer can show a file. |
+| file buffer | A buffer that shows a file. |
+| special buffer | A buffer that radium makes, for example the console or the directory buffer. |
+| window | An area of the frame that shows one buffer. |
+| frame | A top-level window of the operating system. |
+| point | The position of the cursor in a buffer. |
+| mark | A saved position in a buffer. |
+| region | The text between the point and the mark. |
+| kill | Text that a command removes and keeps for a later yank. |
+| kill ring | The list of the most recent kills. |
+| yank | Insert the most recent kill, or an earlier kill from the kill ring. |
+| command | A named action. Each key binding, menu item and `M-x` entry runs a command. |
+| key binding | A key sequence that runs a command. |
+| keymap | A table of key bindings. |
+| prefix key | A key that starts a longer key sequence, for example `C-x`. |
+| keyboard macro | A recorded sequence of keys that radium can play again. |
+| minibuffer | The one-line area at the bottom of the frame for prompts and completion. |
+| candidate | One possible answer in a completion list. |
+| annotation | Short extra text after a candidate, for example a file size. |
+| preview | The effect of a candidate, shown before the user accepts it. |
+| completion popup | The list of candidates next to the point in a buffer. |
+| mode line | The status line at the bottom of each window. |
+| title bar | The bar at the top of a frame. radium draws it. |
+| project | A folder with a workspace manifest or a `.git` folder, and all files below it. |
+| directory buffer | A special buffer that lists a folder and changes its files. |
+| layout | An arrangement of windows. `r-layout` makes the R layout. |
+| setting | A value that the user can change in the settings file. |
+| string table | The list of all interface texts, with one key for each text. |
+| design token | A named value of the look, for example a color or a spacing. |
+| accent | The one color that shows focus, selection, point and active controls. |
+
+## R language
+
+| Name | Meaning |
+| --- | --- |
+| token | The smallest unit of R text, for example a name, a number or an operator. |
+| lexer | The code that divides R text into tokens. |
+| syntax tree | The lossless tree of an R file. It keeps each byte of the text. |
+| node | One element of the syntax tree. |
+| trivia | Spaces, line feeds and comments of the R text. |
+| error node | A node that contains text that the parser cannot read. |
+| reparse | The update of the syntax tree after an edit. |
+| query | The crate that gives facts about R code to the editor. |
+| session | The object in the query crate that keeps a cache and checks each new version of a file. |
+| analysis | The facts about one version of a file. |
+| diagnostic | An error or a warning at a span. |
+| outline | The list of the definitions in a file. |
+| definition | The place where a name gets its value. |
+| reference | A place where a name is used. |
+| live fact | A fact that comes from the running R session, for example the columns of a data frame. |
+| formatter | The code that writes R text in the standard layout. |
+| lint | A rule that finds a problem in R code. |
+| Rd | The format of R help files. |
+
+## Runtime
+
+| Name | Meaning |
+| --- | --- |
+| kernel | The `radium-kernel` process. It loads R and runs R code for the IDE. |
+| libR | The shared library of R: `R.dll`, `libR.dylib` or `libR.so`. |
+| frontend API | The C interface of R for programs that start and control R. |
+| protocol | The binary messages between the IDE and the kernel. |
+| codec | The code that writes and reads the protocol messages. |
+| console | The special buffer where the user types R code and reads its output. |
+| evaluation | One run of R code in the kernel. |
+| interrupt | A request that stops the current evaluation. |
+| graphics device | The R device in the kernel that sends drawing operations to the IDE. |
+| drawing operation | One instruction of a plot, for example a line or a text. |
+| plot | One picture from the graphics device. |
+| plot history | The list of plots of a session. |
+| debugger | The commands that stop R code at a breakpoint and step through it. |
+| breakpoint | A line where the debugger stops the evaluation. |
+| frame (R) | One function call on the R call stack. |
+| remote kernel | A kernel that runs in WSL or on another computer. |
+
+## Environments
+
+| Name | Meaning |
+| --- | --- |
+| workspace | A folder with a pixi manifest. |
+| manifest | The file `pixi.toml`, or `pyproject.toml` with a `[tool.pixi]` table. |
+| lock file | The file `pixi.lock`. It records the exact packages of each environment. |
+| environment | A named set of conda packages in `.pixi/envs/<name>`. |
+| platform | A conda platform name, for example `win-64`, `osx-arm64` or `linux-64`. |
+| channel | A conda package source, for example conda-forge. |
+| solve | Find the exact packages that agree with the manifest for each platform. |
+| install | Put the packages of an environment into its folder. |
+| activation | The environment variables that an environment needs, for example `PATH`. |
+| task | A named command in the manifest. |
+| unlocked package | An R package that `install.packages()` put in the environment library. |
+
+## Tools
+
+| Name | Meaning |
+| --- | --- |
+| xtask | The crate with the project tools. `cargo xtask` runs it. |
+| gate | A set of checks that must pass before a commit, a push or a version. |
+| hole | Code or an assumption without a proof. `docs/verification.md` names each hole. |
+| fuzz target | A test entry point that gets random input from a fuzzer. |
