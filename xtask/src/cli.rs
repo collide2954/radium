@@ -1,5 +1,6 @@
 pub mod claude;
 pub mod gates;
+pub mod proofs;
 
 use std::fs;
 use std::io::Write;

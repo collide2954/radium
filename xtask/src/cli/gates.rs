@@ -3,9 +3,10 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, ExitCode};
 
-use xtask::{coverage, json, tools, verus};
+use xtask::{coverage, json, tools};
 
-use super::{check_dependencies, check_files, failure, metadata, report, run};
+use super::proofs::{install_verus, verus};
+use super::{check_dependencies, check_files, failure, report, run};
 
 type Step = (&'static str, fn() -> ExitCode);
 
@@ -81,7 +82,7 @@ pub fn install_tools() -> ExitCode {
             return failure(&format!("cannot install {} {}", tool.name, tool.version));
         }
     }
-    ExitCode::SUCCESS
+    install_verus()
 }
 
 fn tool_path(extra: &[PathBuf]) -> Result<OsString, String> {
@@ -96,7 +97,7 @@ fn tool_path(extra: &[PathBuf]) -> Result<OsString, String> {
     std::env::join_paths(folders).map_err(|error| format!("cannot make PATH: {error}"))
 }
 
-fn cargo_with(arguments: &[&str], extra: &[PathBuf]) -> ExitCode {
+pub fn cargo_with(arguments: &[&str], extra: &[PathBuf]) -> ExitCode {
     let path = match tool_path(extra) {
         Ok(path) => path,
         Err(error) => return failure(&error),
@@ -114,32 +115,6 @@ fn cargo_with(arguments: &[&str], extra: &[PathBuf]) -> ExitCode {
 
 fn with_tools(arguments: &[&str]) -> ExitCode {
     cargo_with(arguments, &[])
-}
-
-pub fn verus() -> ExitCode {
-    let packages = match metadata() {
-        Ok(metadata) => verus::verified_packages(&metadata),
-        Err(error) => return failure(&error),
-    };
-    if packages.is_empty() {
-        report("verus: no crate has verify = true in [package.metadata.verus]");
-        return ExitCode::SUCCESS;
-    }
-    let Some(folder) = tools::verus_folder(std::env::consts::OS, std::env::consts::ARCH) else {
-        return failure("Verus has no release for this platform");
-    };
-    let folder = PathBuf::from(folder);
-    if !folder.exists() {
-        return failure(&format!(
-            "Verus is not in {}; read docs/adr for the Verus release",
-            folder.display()
-        ));
-    }
-    let mut arguments = vec!["verus", "verify"];
-    for package in &packages {
-        arguments.extend(["--package", package]);
-    }
-    cargo_with(&arguments, &[folder])
 }
 
 pub fn coverage() -> ExitCode {

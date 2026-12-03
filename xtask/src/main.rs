@@ -14,7 +14,7 @@ fn main() -> ExitCode {
         ["pre-commit"] => cli::gates::pre_commit(),
         ["pre-push"] => cli::gates::pre_push(),
         ["ci"] => cli::gates::ci(),
-        ["verus"] => cli::gates::verus(),
+        ["verus"] => cli::proofs::verus(),
         ["coverage"] => cli::gates::coverage(),
         ["claude-file"] => cli::claude::file(),
         ["claude-command"] => cli::claude::command(),
