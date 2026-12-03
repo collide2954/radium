@@ -1,11 +1,11 @@
 use radium_command::dispatcher::Outcome;
 
 use super::{
-    App, Purpose, buffers, comment, dired, echo_of, goto, indent, isearch, project, prompt,
+    App, Purpose, assign, buffers, comment, dired, echo_of, goto, indent, isearch, project, prompt,
     replace, scroll, sexp, visits,
 };
 
-pub(super) const APP_COMMANDS: [&str; 23] = [
+pub(super) const APP_COMMANDS: [&str; 24] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -29,6 +29,7 @@ pub(super) const APP_COMMANDS: [&str; 23] = [
     sexp::KILL_SEXP,
     sexp::BACKWARD_UP_LIST,
     sexp::DOWN_LIST,
+    assign::INSERT_ASSIGN,
 ];
 
 impl App {
@@ -59,6 +60,7 @@ impl App {
             sexp::KILL_SEXP => self.kill_expression(),
             sexp::BACKWARD_UP_LIST => self.move_by_group(sexp::Motion::Up),
             sexp::DOWN_LIST => self.move_by_group(sexp::Motion::Down),
+            assign::INSERT_ASSIGN => self.insert_assign(),
             _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }

@@ -23,6 +23,7 @@ use crate::strings::{Text, english, fill};
 use crate::tokens::{ACCENT, BACKGROUND, DANGER, TEXT, WARNING};
 use commands::APP_COMMANDS;
 
+mod assign;
 mod buffers;
 mod chrome;
 mod commands;

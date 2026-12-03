@@ -107,6 +107,7 @@ fn has_the_emacs_keys_by_default() {
         ("C-M-<up>", "backward-up-list"),
         ("C-M-d", "down-list"),
         ("C-M-<down>", "down-list"),
+        ("M--", "insert-assign"),
     ] {
         assert_eq!(
             find(&keymap, keys),

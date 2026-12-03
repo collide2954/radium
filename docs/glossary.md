@@ -59,6 +59,7 @@ Add a name here before you use a new concept.
 | incremental search | A search that moves to a match after each typed character. `C-s` starts it. |
 | search string | The text that an incremental search looks for. |
 | match | A place in the text where the search string occurs. |
+| assignment | The R operator `<-` with a space on each side, as `M--` inserts it. |
 | comment column | The column where `M-;` puts a comment after code. It is 32, as `comment-column` in Emacs. |
 | replacement | The text that `query-replace` puts in the place of each match. |
 | lazy highlight | The shade of the other matches of an incremental search in the window. |
