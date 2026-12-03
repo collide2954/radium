@@ -56,6 +56,7 @@ Add a name here before you use a new concept.
 | preview | The effect of a candidate, shown before the user accepts it. |
 | completion popup | The list of candidates next to the point in a buffer. |
 | mode line | The status line at the bottom of each window. |
+| echo area | The line at the bottom of the frame that shows messages and the keys of an unfinished key sequence. It is the minibuffer when no prompt is active. |
 | title bar | The bar at the top of a frame. radium draws it. |
 | project | A folder with a workspace manifest or a `.git` folder, and all files below it. |
 | directory buffer | A special buffer that lists a folder and changes its files. |

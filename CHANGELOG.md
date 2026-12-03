@@ -39,3 +39,6 @@ All notable changes to radium are in this file. The format follows
   any order with smart case, as orderless does. Verus proves that the filter is exact.
 - `radium-markdown`: the split of Markdown, R Markdown and Quarto text into prose, fences, code
   and code cells. Verus proves that the blocks cover the text.
+- `radium-ui` and the `radium` program: the first frame with Iced. It shows the `*scratch*`
+  buffer with R highlighting, the point, the mode line and the echo area, and it runs the Emacs
+  keys through the dispatcher.

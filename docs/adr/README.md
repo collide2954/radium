@@ -31,3 +31,4 @@ the next number. A change to a decision gets a new record.
 | [0024](0024-read-toml-1-1-with-small-tokens.md) | Read TOML 1.1.0 with small tokens |
 | [0025](0025-match-candidates-with-literal-components.md) | Match candidates with literal components in any order |
 | [0026](0026-find-code-cells-by-fence-lines.md) | Find code cells by fence lines |
+| [0027](0027-translate-window-keys-into-emacs-keys.md) | Translate window system keys into Emacs keys |
