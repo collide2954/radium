@@ -21,9 +21,11 @@ use crate::frame::FrameAction;
 use crate::keys::translate;
 use crate::strings::{Text, english, fill};
 use crate::tokens::{ACCENT, BACKGROUND, DANGER, TEXT, WARNING};
+use commands::APP_COMMANDS;
 
 mod buffers;
 mod chrome;
+mod commands;
 mod comment;
 mod dired;
 mod goto;
@@ -40,32 +42,6 @@ mod visits;
 
 #[cfg(test)]
 mod tests;
-
-const APP_COMMANDS: [&str; 23] = [
-    visits::FIND_FILE,
-    visits::SAVE_BUFFER,
-    buffers::WRITE_FILE,
-    buffers::KILL_BUFFER,
-    visits::SWITCH_TO_BUFFER,
-    scroll::SCROLL_UP,
-    scroll::SCROLL_DOWN,
-    scroll::RECENTER,
-    isearch::ISEARCH_FORWARD,
-    isearch::ISEARCH_BACKWARD,
-    goto::GOTO_LINE,
-    indent::INDENT,
-    project::PROJECT_FIND_FILE,
-    dired::DIRED,
-    comment::COMMENT_LINE,
-    comment::COMMENT_DWIM,
-    replace::QUERY_REPLACE,
-    sexp::FORWARD_SEXP,
-    sexp::BACKWARD_SEXP,
-    sexp::MARK_SEXP,
-    sexp::KILL_SEXP,
-    sexp::BACKWARD_UP_LIST,
-    sexp::DOWN_LIST,
-];
 
 #[derive(Debug, Clone)]
 pub enum Message {
@@ -292,37 +268,6 @@ impl App {
         match outcome {
             Outcome::Other(name) => self.run_other(&name),
             outcome => self.echo = echo_of(&outcome),
-        }
-    }
-
-    fn run_other(&mut self, name: &str) {
-        if name != sexp::KILL_SEXP {
-            self.dispatcher.forget();
-        }
-        match name {
-            prompt::EXTENDED_COMMAND => self.open_extended_command(),
-            visits::FIND_FILE => self.open_file_prompt(self.default_directory(), Purpose::Visit),
-            buffers::WRITE_FILE => self.open_file_prompt(self.default_directory(), Purpose::Write),
-            buffers::KILL_BUFFER => self.open_kill_buffer(),
-            visits::SAVE_BUFFER => self.save(),
-            visits::SWITCH_TO_BUFFER => self.open_switch_buffer(),
-            scroll::SCROLL_UP | scroll::SCROLL_DOWN | scroll::RECENTER => self.scroll(name),
-            isearch::ISEARCH_FORWARD => self.open_search(true),
-            isearch::ISEARCH_BACKWARD => self.open_search(false),
-            goto::GOTO_LINE => self.open_goto_line(),
-            indent::INDENT => self.indent_for_tab(),
-            project::PROJECT_FIND_FILE => self.open_project_file(),
-            dired::DIRED => self.open_dired(self.default_directory()),
-            comment::COMMENT_LINE => self.comment_line(),
-            comment::COMMENT_DWIM => self.comment_dwim(),
-            replace::QUERY_REPLACE => self.open_query_replace(),
-            sexp::FORWARD_SEXP => self.move_over_expression(true),
-            sexp::BACKWARD_SEXP => self.move_over_expression(false),
-            sexp::MARK_SEXP => self.mark_expression(),
-            sexp::KILL_SEXP => self.kill_expression(),
-            sexp::BACKWARD_UP_LIST => self.move_by_group(sexp::Motion::Up),
-            sexp::DOWN_LIST => self.move_by_group(sexp::Motion::Down),
-            _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }
 

@@ -1,0 +1,65 @@
+use radium_command::dispatcher::Outcome;
+
+use super::{
+    App, Purpose, buffers, comment, dired, echo_of, goto, indent, isearch, project, prompt,
+    replace, scroll, sexp, visits,
+};
+
+pub(super) const APP_COMMANDS: [&str; 23] = [
+    visits::FIND_FILE,
+    visits::SAVE_BUFFER,
+    buffers::WRITE_FILE,
+    buffers::KILL_BUFFER,
+    visits::SWITCH_TO_BUFFER,
+    scroll::SCROLL_UP,
+    scroll::SCROLL_DOWN,
+    scroll::RECENTER,
+    isearch::ISEARCH_FORWARD,
+    isearch::ISEARCH_BACKWARD,
+    goto::GOTO_LINE,
+    indent::INDENT,
+    project::PROJECT_FIND_FILE,
+    dired::DIRED,
+    comment::COMMENT_LINE,
+    comment::COMMENT_DWIM,
+    replace::QUERY_REPLACE,
+    sexp::FORWARD_SEXP,
+    sexp::BACKWARD_SEXP,
+    sexp::MARK_SEXP,
+    sexp::KILL_SEXP,
+    sexp::BACKWARD_UP_LIST,
+    sexp::DOWN_LIST,
+];
+
+impl App {
+    pub(super) fn run_other(&mut self, name: &str) {
+        if name != sexp::KILL_SEXP {
+            self.dispatcher.forget();
+        }
+        match name {
+            prompt::EXTENDED_COMMAND => self.open_extended_command(),
+            visits::FIND_FILE => self.open_file_prompt(self.default_directory(), Purpose::Visit),
+            buffers::WRITE_FILE => self.open_file_prompt(self.default_directory(), Purpose::Write),
+            buffers::KILL_BUFFER => self.open_kill_buffer(),
+            visits::SAVE_BUFFER => self.save(),
+            visits::SWITCH_TO_BUFFER => self.open_switch_buffer(),
+            scroll::SCROLL_UP | scroll::SCROLL_DOWN | scroll::RECENTER => self.scroll(name),
+            isearch::ISEARCH_FORWARD => self.open_search(true),
+            isearch::ISEARCH_BACKWARD => self.open_search(false),
+            goto::GOTO_LINE => self.open_goto_line(),
+            indent::INDENT => self.indent_for_tab(),
+            project::PROJECT_FIND_FILE => self.open_project_file(),
+            dired::DIRED => self.open_dired(self.default_directory()),
+            comment::COMMENT_LINE => self.comment_line(),
+            comment::COMMENT_DWIM => self.comment_dwim(),
+            replace::QUERY_REPLACE => self.open_query_replace(),
+            sexp::FORWARD_SEXP => self.move_over_expression(true),
+            sexp::BACKWARD_SEXP => self.move_over_expression(false),
+            sexp::MARK_SEXP => self.mark_expression(),
+            sexp::KILL_SEXP => self.kill_expression(),
+            sexp::BACKWARD_UP_LIST => self.move_by_group(sexp::Motion::Up),
+            sexp::DOWN_LIST => self.move_by_group(sexp::Motion::Down),
+            _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
+        }
+    }
+}
