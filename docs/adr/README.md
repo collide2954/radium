@@ -40,3 +40,4 @@ the next number. A change to a decision gets a new record.
 | [0033](0033-kill-and-write-buffers.md) | Kill and write buffers |
 | [0034](0034-search-incrementally.md) | Search incrementally |
 | [0035](0035-place-the-point-with-the-mouse-and-show-the-region.md) | Place the point with the mouse and show the region |
+| [0036](0036-indent-r-code.md) | Indent R code |

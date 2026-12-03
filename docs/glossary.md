@@ -69,6 +69,8 @@ Add a name here before you use a new concept.
 | preview | The effect of a candidate, shown before the user accepts it. |
 | completion popup | The list of candidates next to the point in a buffer. |
 | mode line | The status line at the bottom of each window. |
+| indentation | The blanks at the start of a line. `TAB` sets it in R buffers. |
+| electric indentation | Indentation that radium does after `RET` and `}` without a `TAB`. |
 | major mode | The kind of a buffer, for example R, TOML, Markdown or Text. It sets the highlighting. |
 | echo area | The line at the bottom of the frame that shows messages and the keys of an unfinished key sequence. It is the minibuffer when no prompt is active. |
 | project | A folder with a workspace manifest or a `.git` folder, and all files below it. |

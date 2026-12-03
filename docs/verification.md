@@ -65,6 +65,7 @@ The proofs do not show that the faces are correct. The tests check them.
 | `yank`, `yank_pop` | The mark goes to the start of the inserted kill. |
 | `undo`, `redo` | The text is the text of the target state. The point and the mark move to the nearest char boundary at or before them. |
 | `rename` | The text, the point and the mark do not change. |
+| `change` | When the result is true, the text is the old text with the span replaced. When it is false, the text does not change. |
 | `set_mark`, `exchange_point_and_mark`, `deactivate_mark` | `set_mark` and a successful `exchange_point_and_mark` make the mark active. `deactivate_mark` makes it inactive and does not change the text, the point or the mark. |
 | `goto` | When the result is true, the point is at the offset. When it is false, the point does not change. The text and the mark do not change. |
 | `KillRing` | The ring never has more kills than its limit, and the limit is 1 or more. The current kill is always a kill of the ring. `rotate` moves the current kill by the given count, modulo the number of kills. `append` and `prepend` join the text to the newest kill. |
@@ -159,6 +160,15 @@ slice operator.
 | `Window::place` | The line is in the window after the call, at each place. |
 | `Window::scroll_forward` and `Window::scroll_backward` | A scroll that moves changes the top in the correct direction, and the top stays before the line count. A scroll that does not move does not change the window. |
 | `Window::nearest` | The result is a line in the window. A line in the window gives itself. |
+
+### `radium-indent`
+
+| Function | What the proof shows |
+| --- | --- |
+| `indentation` | The function stops and does not overflow or index out of bounds. |
+
+The proof does not show that the result follows the indentation rules of ADR 0036. The tests
+check this.
 
 ### `radium-search`
 

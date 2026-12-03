@@ -60,5 +60,6 @@ All notable changes to radium are in this file. The format follows
   match is a true match and that the search functions skip no match.
 - A mouse click moves the point. The active region has a shade.
 - `goto-line` (`M-g g`). The other matches of a search in the window have a shade.
+- `radium-indent` and R indentation: `TAB`, and electric indentation after `RET` and `}`.
 - The bundled fonts JetBrains Mono 2.304 and Inter 4.1 (SIL Open Font License 1.1), recorded in
   `design/assets.toml`.

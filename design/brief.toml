@@ -137,3 +137,6 @@ mouse_click = "a click moves the point to the cell under the pointer with a fixe
 active_region = "the region shows while the mark is active, as with transient-mark-mode; C-SPC and C-x C-x activate, edits and C-g deactivate; the region color is #2E4A3F and the match color is #5C4A1F (ADR 0035)"
 goto_line = "M-g g and M-g M-g read a line number without a count in the prompt; a line after the end goes to the end of the buffer; the mark is pushed unless the region is active, as in Emacs"
 lazy_highlight = "during a search the other matches in the window get the lazy shade #3D3524 at once; Emacs waits 0.25 seconds (lazy-highlight-initial-delay)"
+indent_offset = "R code indents by 2 spaces as in the RStudio style of ESS and the tidyverse style; the ESS default style RRR uses 4 (ADR 0036)"
+electric_indent = "in R buffers RET reindents the old line, trims it and indents the new line, and } reindents its line, as electric-indent-mode; each electric edit is its own undo step for now (ADR 0036)"
+tab_outside_r = "TAB outside R buffers inserts spaces up to the next multiple of 2; Emacs uses indent-relative in text modes (ADR 0036)"
