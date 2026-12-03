@@ -7,8 +7,8 @@ use vstd::utf8::{encode_utf8, is_char_boundary, valid_utf8};
 
 #[cfg(verus_only)]
 use self::history::{
-    applies, history_holds, inserted_bytes, lemma_history_push, lemma_history_redo, lemma_undo,
-    redo_holds, removed_bytes, step_holds, text_holds,
+    applies, history_holds, inserted_bytes, lemma_history_join, lemma_history_push,
+    lemma_history_redo, lemma_undo, redo_holds, removed_bytes, step_holds, text_holds,
 };
 #[cfg(verus_only)]
 use crate::rope::spliced;
@@ -162,6 +162,56 @@ impl Document {
         let ghost after = texts.push(rope.spec_bytes());
         *self = Document { rope, states, redo, current: next, texts: Ghost(after) };
         Ok(())
+    }
+
+    pub fn join_last(&mut self) -> (result: bool)
+        ensures
+            final(self).spec_text() == old(self).spec_text(),
+            result ==> final(self).spec_redo_text() == None::<Seq<u8>>,
+            !result ==> *final(self) == *old(self),
+    {
+        proof {
+            use_type_invariant(&*self);
+        }
+        let current = self.current;
+        if current < 2 || current != self.states.len() - 1 {
+            return false;
+        }
+        let middle = current - 1;
+        let last = &self.states[current];
+        let before = &self.states[middle];
+        if last.parent != middle || !last.removed.is_empty() {
+            return false;
+        }
+        let Some(end) = before.start.checked_add(byte_length(before.inserted.as_str())) else {
+            return false;
+        };
+        if last.start != end {
+            return false;
+        }
+        let mut inserted = before.inserted.clone();
+        inserted.push_str(last.inserted.as_str());
+        let merged = State {
+            parent: before.parent,
+            start: before.start,
+            removed: before.removed.clone(),
+            inserted,
+        };
+        let previous = self.take();
+        let rope = previous.rope;
+        let mut states = previous.states;
+        let mut redo = previous.redo;
+        let ghost texts = previous.texts@;
+        proof {
+            lemma_history_join(texts, states@, redo@, merged);
+        }
+        states.truncate(current);
+        states.set(middle, merged);
+        redo.truncate(current);
+        redo.set(middle, None);
+        let ghost joined = texts.take(current as int).update(middle as int, texts[current as int]);
+        *self = Document { rope, states, redo, current: middle, texts: Ghost(joined) };
+        true
     }
 
     pub fn undo(&mut self) -> (result: bool)

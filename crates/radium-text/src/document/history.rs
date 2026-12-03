@@ -164,4 +164,98 @@ pub proof fn lemma_history_redo(
     }
 }
 
+pub proof fn lemma_join_applies(grand: Seq<u8>, middle: Seq<u8>, last: Seq<u8>, first: State, second: State, merged: State)
+    requires
+        applies(grand, middle, first),
+        applies(middle, last, second),
+        second.removed@.len() == 0,
+        second.start == first.start + inserted_bytes(first).len(),
+        merged.start == first.start,
+        merged.removed@ == first.removed@,
+        merged.inserted@ == first.inserted@ + second.inserted@,
+    ensures
+        applies(grand, last, merged),
+{
+    let start = first.start as int;
+    let end = start + removed_bytes(first).len();
+    let joint = second.start as int;
+    assert(removed_bytes(second) =~= Seq::<u8>::empty());
+    assert(inserted_bytes(merged) == inserted_bytes(first) + inserted_bytes(second));
+    assert(middle.take(joint) =~= grand.take(start) + inserted_bytes(first));
+    assert(middle.skip(joint) =~= grand.skip(end));
+    assert(last =~= spliced(grand, start, end, inserted_bytes(merged)));
+}
+
+pub proof fn lemma_history_join(
+    texts: Seq<Seq<u8>>,
+    states: Seq<State>,
+    redo: Seq<Option<usize>>,
+    merged: State,
+)
+    requires
+        history_holds(texts, states, redo),
+        3 <= texts.len(),
+        states[texts.len() - 1].parent == texts.len() - 2,
+        states[texts.len() - 1].removed@.len() == 0,
+        states[texts.len() - 1].start == states[texts.len() - 2].start + inserted_bytes(
+            states[texts.len() - 2],
+        ).len(),
+        merged.parent == states[texts.len() - 2].parent,
+        merged.start == states[texts.len() - 2].start,
+        merged.removed@ == states[texts.len() - 2].removed@,
+        merged.inserted@ == states[texts.len() - 2].inserted@ + states[texts.len() - 1].inserted@,
+    ensures
+        history_holds(
+            texts.take(texts.len() - 1).update(texts.len() - 2, texts[texts.len() - 1]),
+            states.take(texts.len() - 1).update(texts.len() - 2, merged),
+            redo.take(texts.len() - 1).update(texts.len() - 2, None),
+        ),
+{
+    let last = texts.len() - 1;
+    let middle = texts.len() - 2;
+    let new_texts = texts.take(last).update(middle, texts[last]);
+    let new_states = states.take(last).update(middle, merged);
+    let new_redo = redo.take(last).update(middle, None);
+    assert(step_holds(texts, states, last));
+    assert(step_holds(texts, states, middle));
+    let grand = states[middle].parent as int;
+    lemma_join_applies(texts[grand], texts[middle], texts[last], states[middle], states[last], merged);
+    assert forall|node: int| 0 <= node < new_texts.len() implies #[trigger] text_holds(
+        new_texts[node],
+    ) by {
+        if node == middle {
+            assert(text_holds(texts[last]));
+        } else {
+            assert(text_holds(texts[node]));
+        }
+    }
+    assert forall|node: int| 1 <= node < new_texts.len() implies #[trigger] step_holds(
+        new_texts,
+        new_states,
+        node,
+    ) by {
+        if node != middle {
+            assert(step_holds(texts, states, node));
+            assert(new_states[node] == states[node]);
+            assert(states[node].parent != middle);
+        }
+    }
+    assert forall|node: int| 0 <= node < new_redo.len() implies #[trigger] redo_holds(
+        new_states,
+        new_redo[node],
+        node,
+    ) by {
+        if node != middle {
+            assert(redo_holds(states, redo[node], node));
+            assert(new_redo[node] == redo[node]);
+            match redo[node] {
+                Some(child) => {
+                    assert(child != last);
+                },
+                None => {},
+            }
+        }
+    }
+}
+
 }

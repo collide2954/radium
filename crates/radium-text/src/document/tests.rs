@@ -87,3 +87,37 @@ fn keeps_the_history_when_an_edit_fails() {
     assert_eq!(text_of(&document), "aé");
     assert!(!document.undo());
 }
+
+#[test]
+fn joins_an_insertion_with_the_one_before() {
+    let mut document = Document::new("x");
+    assert!(!document.join_last());
+    assert_eq!(document.edit(span(1, 1), "a"), Ok(()));
+    assert!(!document.join_last());
+    assert_eq!(document.edit(span(2, 2), "é"), Ok(()));
+    assert!(document.join_last());
+    assert_eq!(document.edit(span(4, 4), "c"), Ok(()));
+    assert!(document.join_last());
+    assert_eq!(text_of(&document), "xaéc");
+    assert!(document.undo());
+    assert_eq!(text_of(&document), "x");
+    assert!(document.redo());
+    assert_eq!(text_of(&document), "xaéc");
+}
+
+#[test]
+fn joins_only_an_insertion_at_the_end_of_the_last() {
+    let mut document = Document::new("abc");
+    assert_eq!(document.edit(span(1, 2), "X"), Ok(()));
+    assert_eq!(document.edit(span(0, 0), "Y"), Ok(()));
+    assert!(!document.join_last());
+    assert_eq!(document.edit(span(1, 2), ""), Ok(()));
+    assert!(!document.join_last());
+    assert!(document.undo());
+    assert!(document.undo());
+    assert_eq!(document.edit(span(1, 1), "Z"), Ok(()));
+    assert!(!document.join_last());
+    assert!(document.undo());
+    assert!(document.redo());
+    assert_eq!(text_of(&document), "aZXc");
+}
