@@ -146,6 +146,7 @@ fn has_the_emacs_help_and_count_keys() {
         ("C-x C-o", "delete-blank-lines"),
         ("C-x C-t", "transpose-lines"),
         ("M-g c", "goto-char"),
+        ("M-t", "transpose-words"),
     ] {
         assert_eq!(
             find(&keymap, keys),

@@ -68,7 +68,7 @@ All notable changes to radium are in this file. The format follows
 - `kill-ring-save` (`M-w`) and `mark-whole-buffer` (`C-x h`).
 - Word commands: `M-f`, `M-b`, `M-d` and `M-DEL`.
 - `upcase-word` (`M-u`), `downcase-word` (`M-l`) and `capitalize-word` (`M-c`).
-- `transpose-chars` (`C-t`) and `transpose-lines` (`C-x C-t`).
+- `transpose-chars` (`C-t`), `transpose-words` (`M-t`) and `transpose-lines` (`C-x C-t`).
 - `zap-to-char` (`M-z`).
 - `kill-whole-line` (`C-S-DEL`, that is Ctrl+Shift+Backspace).
 - `describe-key-briefly` (`C-h c` and `C-h k`) names the command of a key.

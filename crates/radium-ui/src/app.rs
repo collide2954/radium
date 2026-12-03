@@ -45,7 +45,7 @@ mod replace;
 mod scroll;
 mod sexp;
 mod trailing;
-mod transpose_lines;
+mod transpose;
 mod view;
 mod visits;
 mod whole_line;

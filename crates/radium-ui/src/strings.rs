@@ -80,10 +80,11 @@ pub enum Text {
     FileBytes,
     EndPosition,
     GotoChar,
+    NothingToTranspose,
 }
 
 impl Text {
-    pub const ALL: [Text; 77] = [
+    pub const ALL: [Text; 78] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -161,6 +162,7 @@ impl Text {
         Text::FileBytes,
         Text::EndPosition,
         Text::GotoChar,
+        Text::NothingToTranspose,
     ];
 }
 
@@ -254,6 +256,7 @@ fn command_english(text: Text) -> &'static str {
         Text::FileBytes => ", file ...",
         Text::EndPosition => "point={point} of {total} (EOB) column={column}",
         Text::GotoChar => "Go to char: ",
+        Text::NothingToTranspose => "Don't have two things to transpose",
         _ => "",
     }
 }
