@@ -203,7 +203,10 @@ impl Rope {
     pub fn slice(&self, span: Span) -> (result: Result<String, EditError>)
         ensures
             match result {
-                Ok(text) => span.spec_end() <= self.spec_bytes().len() && encode_utf8(text@)
+                Ok(text) => span.spec_end() <= self.spec_bytes().len() && is_char_boundary(
+                    self.spec_bytes(),
+                    span.spec_start(),
+                ) && is_char_boundary(self.spec_bytes(), span.spec_end()) && encode_utf8(text@)
                     == self.spec_bytes().subrange(span.spec_start(), span.spec_end()),
                 Err(EditError::OutOfRange) => span.spec_end() > self.spec_bytes().len(),
                 Err(EditError::NotCharBoundary) => !is_char_boundary(
