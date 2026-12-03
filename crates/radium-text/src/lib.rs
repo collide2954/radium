@@ -1,3 +1,4 @@
+pub mod columns;
 pub mod document;
 pub mod rope;
 pub mod span;

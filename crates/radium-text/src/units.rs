@@ -85,6 +85,30 @@ pub proof fn lemma_units_bound(unit: Unit, bytes: Seq<u8>)
     }
 }
 
+pub proof fn lemma_units_split(unit: Unit, bytes: Seq<u8>, low: int, high: int)
+    requires
+        0 <= low <= high <= bytes.len(),
+    ensures
+        units(unit, bytes.take(high)) == units(unit, bytes.take(low)) + units(
+            unit,
+            bytes.subrange(low, high),
+        ),
+{
+    assert(bytes.take(high) =~= bytes.take(low) + bytes.subrange(low, high));
+    lemma_units_concat(unit, bytes.take(low), bytes.subrange(low, high));
+}
+
+pub proof fn lemma_units_grow(unit: Unit, bytes: Seq<u8>, low: int, high: int)
+    requires
+        0 <= low < high <= bytes.len(),
+        starts_unit(unit, bytes[low]),
+    ensures
+        units(unit, bytes.take(low)) < units(unit, bytes.take(high)),
+{
+    lemma_units_take(unit, bytes, low);
+    lemma_units_split(unit, bytes, low + 1, high);
+}
+
 #[must_use]
 pub fn count_units(bytes: &[u8], end: usize, unit: Unit) -> (result: usize)
     ensures

@@ -3,7 +3,7 @@ use vstd::prelude::*;
 #[cfg(verus_only)]
 use vstd::string::StringSliceAdditionalSpecFns;
 #[cfg(verus_only)]
-use vstd::utf8::{encode_utf8, is_char_boundary};
+use vstd::utf8::{encode_utf8, is_char_boundary, valid_utf8};
 
 #[cfg(verus_only)]
 use self::joined::{
@@ -15,6 +15,7 @@ use self::pieces::chunks_fit;
 pub(crate) use self::pieces::byte_length;
 use self::pieces::push_pieces;
 
+mod columns;
 mod edit;
 mod joined;
 mod lines;
@@ -69,6 +70,14 @@ impl Rope {
             self.spec_bytes().len() <= usize::MAX,
     {
         use_type_invariant(self);
+    }
+
+    pub proof fn lemma_valid(tracked &self)
+        ensures
+            valid_utf8(self.spec_bytes()),
+    {
+        use_type_invariant(self);
+        lemma_joined_valid(self.chunks@);
     }
 
     #[must_use]
