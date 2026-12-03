@@ -65,3 +65,35 @@ fn stays_outside_r_code() {
     assert!(app.current.buffer.goto(0));
     assert_eq!(press(&mut app, 'e'), 0);
 }
+
+const DOCUMENTED: &str = "x <- 1\n\n#' Add one\n#' @param y\nf <- function(y) {\n  y + 1\n}\n\nz\n";
+
+fn marked(app: &mut App, at: usize) -> String {
+    assert!(app.current.buffer.goto(at));
+    press(app, 'h');
+    let point = app.current.buffer.point();
+    let mark = app.current.buffer.mark().unwrap_or(point);
+    assert!(app.current.buffer.active());
+    app.text()[point..mark].to_owned()
+}
+
+#[test]
+fn marks_a_top_level_expression_with_its_comments() {
+    let mut app = with_text(DOCUMENTED);
+    assert_eq!(
+        marked(&mut app, at(DOCUMENTED, "y + 1")),
+        "\n#' Add one\n#' @param y\nf <- function(y) {\n  y + 1\n}\n"
+    );
+    assert_eq!(marked(&mut app, 0), "x <- 1\n");
+    assert_eq!(marked(&mut app, at(DOCUMENTED, "\nz")), "\nz\n");
+}
+
+#[test]
+fn marks_nothing_after_the_last_expression() {
+    let mut app = with_text("x\n# end\n");
+    assert!(app.current.buffer.goto(4));
+    let before = app.current.buffer.mark();
+    press(&mut app, 'h');
+    assert_eq!(app.current.buffer.point(), 4);
+    assert_eq!(app.current.buffer.mark(), before);
+}

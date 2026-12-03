@@ -141,6 +141,7 @@ fn has_the_emacs_help_and_count_keys() {
         ("C-M-<home>", "beginning-of-defun"),
         ("C-M-e", "end-of-defun"),
         ("C-M-<end>", "end-of-defun"),
+        ("C-M-h", "mark-defun"),
     ] {
         assert_eq!(
             find(&keymap, keys),

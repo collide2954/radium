@@ -73,7 +73,7 @@ All notable changes to radium are in this file. The format follows
 - `describe-key-briefly` (`C-h c` and `C-h k`) names the command of a key.
 - `count-words-region` (`M-=`), `count-words` and `what-cursor-position` (`C-x =`).
 - `beginning-of-defun` (`C-M-a`) and `end-of-defun` (`C-M-e`) move over top-level R
-  expressions. Verus proves that the scan of `radium-syntax` stops.
+  expressions, and `mark-defun` (`C-M-h`) marks one with its comments. Verus proves that the scan of `radium-syntax` stops.
 - `forward-paragraph` (`M-}`) and `backward-paragraph` (`M-{`) move over blocks between blank
   lines.
 - `back-to-indentation` (`M-m`), `delete-horizontal-space` (`M-\`), `just-one-space`

@@ -5,7 +5,7 @@ use super::{
     indent, isearch, position, project, prompt, replace, scroll, sexp, visits, zap,
 };
 
-pub(super) const APP_COMMANDS: [&str; 35] = [
+pub(super) const APP_COMMANDS: [&str; 36] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -41,6 +41,7 @@ pub(super) const APP_COMMANDS: [&str; 35] = [
     position::WHAT_CURSOR_POSITION,
     defun::BEGINNING_OF_DEFUN,
     defun::END_OF_DEFUN,
+    defun::MARK_DEFUN,
 ];
 
 impl App {
@@ -80,6 +81,7 @@ impl App {
             position::WHAT_CURSOR_POSITION => self.what_cursor_position(),
             defun::BEGINNING_OF_DEFUN => self.move_over_defun(false),
             defun::END_OF_DEFUN => self.move_over_defun(true),
+            defun::MARK_DEFUN => self.mark_defun(),
             case::UPCASE_WORD | case::DOWNCASE_WORD | case::CAPITALIZE_WORD => {
                 self.change_word_case(name);
             }
