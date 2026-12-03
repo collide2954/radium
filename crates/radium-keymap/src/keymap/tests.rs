@@ -82,6 +82,7 @@ fn has_the_emacs_keys_by_default() {
         ("M-v", "scroll-down-command"),
         ("<prior>", "scroll-down-command"),
         ("C-l", "recenter-top-bottom"),
+        ("C-x C-w", "write-file"),
     ] {
         assert_eq!(
             find(&keymap, keys),
