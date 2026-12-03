@@ -53,3 +53,13 @@ fn opens_a_line_after_the_point() {
     assert_eq!(text(&buffer), "a\nb");
     assert_eq!(buffer.point(), 1);
 }
+
+#[test]
+fn kills_a_span_on_char_boundaries_only() {
+    let mut buffer = at("aé b", 0);
+    assert_eq!(buffer.kill_span(0, 2), None);
+    assert_eq!(buffer.kill_span(2, 2), None);
+    assert_eq!(buffer.kill_span(3, 9), None);
+    assert_eq!(buffer.kill_span(0, 3), Some("aé".to_owned()));
+    assert_eq!(text(&buffer), " b");
+}

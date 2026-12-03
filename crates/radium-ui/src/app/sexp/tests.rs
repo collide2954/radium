@@ -110,3 +110,27 @@ fn keeps_the_mark_at_an_unbalanced_group() {
     assert_eq!(app.current.buffer.point(), start + 1);
     assert_eq!(app.echo(), "Unbalanced parentheses");
 }
+
+#[test]
+fn kills_expressions_into_one_entry() {
+    let (mut app, start) = with_line(Mode::R, "x <- f(a, b) + 1");
+    place(&mut app, start + 5);
+    app.press(control_meta('k'));
+    app.press(control_meta('k'));
+    assert!(app.text().ends_with("\nx <-  + 1"));
+    assert_eq!(app.ring.current(), Some("f(a, b)"));
+    app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('l')));
+    app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('k')));
+    assert_eq!(app.ring.current(), Some(" + 1"));
+    assert_eq!(app.ring.len(), 2);
+}
+
+#[test]
+fn refuses_to_kill_in_a_directory_buffer() {
+    let (mut app, start) = with_line(Mode::R, "f(a)");
+    app.current.mode = Mode::Directory;
+    place(&mut app, start);
+    app.press(control_meta('k'));
+    assert!(app.text().ends_with("\nf(a)"));
+    assert_eq!(app.echo(), "Buffer is read-only");
+}

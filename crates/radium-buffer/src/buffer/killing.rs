@@ -153,6 +153,27 @@ impl Buffer {
         Some(self.kill(start, point))
     }
 
+    pub fn kill_span(&mut self, start: usize, end: usize) -> (result: Option<String>)
+        ensures
+            match result {
+                Some(text) => final(self).spec_text().len() + encode_utf8(text@).len() == old(
+                    self,
+                ).spec_text().len() && encode_utf8(text@).len() > 0,
+                None => *final(self) == *old(self),
+            },
+    {
+        proof {
+            use_type_invariant(&*self);
+            self.lemma_placed();
+        }
+        let rope = self.document.rope();
+        if start >= end || end > rope.len() || !rope.is_char_boundary(start)
+            || !rope.is_char_boundary(end) {
+            return None;
+        }
+        Some(self.kill(start, end))
+    }
+
     pub fn yank(&mut self, ring: &KillRing) -> (result: bool)
         ensures
             result ==> ring.spec_current() is Some,

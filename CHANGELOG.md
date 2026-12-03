@@ -76,7 +76,7 @@ All notable changes to radium are in this file. The format follows
   comment of a line at column 32.
 - `query-replace` (`M-%`). The replacement copies the case of the match.
 - `forward-sexp` (`C-M-f`) and `backward-sexp` (`C-M-b`) move over balanced R expressions.
-  `mark-sexp` (`C-M-SPC`) marks them.
+  `mark-sexp` (`C-M-SPC`) marks them and `kill-sexp` (`C-M-k`) kills them.
   Verus proves that the scan stops and stays in the text.
 - The bundled fonts JetBrains Mono 2.304 and Inter 4.1 (SIL Open Font License 1.1), recorded in
   `design/assets.toml`.

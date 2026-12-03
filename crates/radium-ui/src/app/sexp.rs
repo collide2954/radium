@@ -1,3 +1,4 @@
+use radium_mode::mode::Mode;
 use radium_mode::r_code::r_code_span;
 use radium_syntax::balance::{Stop, backward_expression, forward_expression};
 
@@ -10,6 +11,7 @@ mod tests;
 pub const FORWARD_SEXP: &str = "forward-sexp";
 pub const BACKWARD_SEXP: &str = "backward-sexp";
 pub const MARK_SEXP: &str = "mark-sexp";
+pub const KILL_SEXP: &str = "kill-sexp";
 
 fn stop_text(stop: Stop) -> Text {
     match stop {
@@ -58,5 +60,19 @@ impl App {
             self.current.buffer.set_mark();
         }
         let _back = self.current.buffer.goto(point);
+    }
+
+    pub(super) fn kill_expression(&mut self) {
+        if self.current.mode == Mode::Directory {
+            self.dispatcher.forget();
+            english(Text::ReadOnly).clone_into(&mut self.echo);
+            return;
+        }
+        let point = self.current.buffer.point();
+        self.move_over_expression(true);
+        let end = self.current.buffer.point();
+        let _back = self.current.buffer.goto(point);
+        let killed = self.current.buffer.kill_span(point, end);
+        let _kept = self.dispatcher.keep_window_kill(killed, &mut self.ring);
     }
 }

@@ -358,3 +358,21 @@ fn changes_the_blanks_and_opens_lines() {
     assert_eq!(session.text(), "  a\nb");
     assert_eq!(session.buffer.point(), 3);
 }
+
+#[test]
+fn joins_a_kill_of_the_window_with_the_last_kill() {
+    let mut session = Session::new("ab\ncd");
+    session.press("C-k C-x C-f");
+    assert!(
+        session
+            .dispatcher
+            .keep_window_kill(Some(" x".to_owned()), &mut session.ring)
+    );
+    assert_eq!(session.ring.len(), 1);
+    assert_eq!(session.ring.current(), Some("ab x"));
+    session.press("C-k");
+    assert_eq!(session.ring.current(), Some("ab x\n"));
+    assert!(!session.dispatcher.keep_window_kill(None, &mut session.ring));
+    session.press("C-k");
+    assert_eq!(session.ring.len(), 2);
+}

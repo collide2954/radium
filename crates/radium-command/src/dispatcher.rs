@@ -189,6 +189,16 @@ impl Dispatcher {
         self.last = None;
     }
 
+    pub fn keep_window_kill(&mut self, killed: Option<String>, ring: &mut KillRing) -> bool {
+        let kept = keep_kill(killed, false, self.last, ring);
+        self.last = if kept {
+            Some(Command::KillRegion)
+        } else {
+            None
+        };
+        kept
+    }
+
     #[must_use]
     pub fn waiting(&self) -> bool {
         !self.pending.is_empty()
@@ -218,7 +228,6 @@ impl Dispatcher {
         if let Some(command) = command_named(name) {
             self.run(command, buffer, ring)
         } else {
-            self.last = None;
             Outcome::Other(name.to_owned())
         }
     }
@@ -238,7 +247,6 @@ impl Dispatcher {
                 if let Some(command) = command_named(name.as_str()) {
                     self.run(command, buffer, ring)
                 } else {
-                    self.last = None;
                     Outcome::Other(name)
                 }
             },

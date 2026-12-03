@@ -102,6 +102,7 @@ fn has_the_emacs_keys_by_default() {
         ("C-o", "open-line"),
         ("C-M-SPC", "mark-sexp"),
         ("C-M-@", "mark-sexp"),
+        ("C-M-k", "kill-sexp"),
     ] {
         assert_eq!(
             find(&keymap, keys),

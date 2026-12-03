@@ -41,7 +41,7 @@ mod visits;
 #[cfg(test)]
 mod tests;
 
-const APP_COMMANDS: [&str; 20] = [
+const APP_COMMANDS: [&str; 21] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -62,6 +62,7 @@ const APP_COMMANDS: [&str; 20] = [
     sexp::FORWARD_SEXP,
     sexp::BACKWARD_SEXP,
     sexp::MARK_SEXP,
+    sexp::KILL_SEXP,
 ];
 
 #[derive(Debug, Clone)]
@@ -293,6 +294,9 @@ impl App {
     }
 
     fn run_other(&mut self, name: &str) {
+        if name != sexp::KILL_SEXP {
+            self.dispatcher.forget();
+        }
         match name {
             prompt::EXTENDED_COMMAND => self.open_extended_command(),
             visits::FIND_FILE => self.open_file_prompt(self.default_directory(), Purpose::Visit),
@@ -313,6 +317,7 @@ impl App {
             sexp::FORWARD_SEXP => self.move_over_expression(true),
             sexp::BACKWARD_SEXP => self.move_over_expression(false),
             sexp::MARK_SEXP => self.mark_expression(),
+            sexp::KILL_SEXP => self.kill_expression(),
             _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }
