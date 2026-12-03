@@ -99,7 +99,12 @@ and the writer do not exist yet.
 
 ### `radium-face`
 
-The crate has only the `Face` and `Run` types. It has no functions to prove.
+The crate has the `Face` and `Run` types and the spec function `total`, the sum of the lengths
+of the runs.
+
+| Function | What the proof shows |
+| --- | --- |
+| `lemma_total_append` | The total of two joined lists of runs is the sum of their totals. |
 
 ### `radium-completion`
 
@@ -131,6 +136,17 @@ The proofs do not show that the matches are the result of the filter for the cur
 proof of the filter in `radium-completion` shows that the filter is exact, and the tests check
 the minibuffer.
 
+### `radium-mode`
+
+| Function | What the proof shows |
+| --- | --- |
+| `highlight` | For each mode, the lengths of the runs add up to the length of the text in bytes. |
+| `mode_of` | The function stops and does not overflow. The proof does not show which mode a name gets. The tests check this. |
+
+The proof of `highlight` trusts the contract of `piece`: the slice of the text from `start` to
+`end` has exactly the bytes from `start` to `end`. `vstd` has no postcondition for the `str`
+slice operator.
+
 ### Plan
 
 | Part | Crate | Property to prove |
@@ -151,5 +167,6 @@ the minibuffer.
 | `radium-r-sys` and the kernel | The R frontend API and R itself are C code. |
 | Files and processes | Input and output. `radium-files` reads and writes files. Tests check it with a temporary folder and with files in memory. |
 | `xtask` | The project tools are not part of radium. Tests and the coverage gate check the library of `xtask`. |
+| `radium-mode` `piece` | The proof trusts the contract of one `str` slice. See `radium-mode`. |
 | `vstd` specifications of the standard library | The proofs trust the specifications of `vstd` for `Vec`, `String` and `str`. |
 | Verus and Z3 | The proofs trust the Verus tool and the Z3 solver. |

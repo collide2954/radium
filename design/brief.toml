@@ -125,3 +125,4 @@ find_file = "C-x C-f lists the folder in the minibuffer; RET visits the selectio
 twin_names = "a second buffer with the same file name gets <2>, <3> and so on; the Emacs default adds the folder names in angle brackets; that can come later (ADR 0029)"
 save_without_file = "C-x C-s in a buffer without a file shows a message; Emacs asks for a file name; C-x C-w comes later (ADR 0029)"
 start_folder = "radium starts in the current folder of the process; a project folder from pixi.toml comes with radium-env"
+major_modes = "the major mode comes from the file name as in ESS and Emacs: R, TOML, Markdown (md, Rmd, qmd) and Text; fence lines use the comment face; Markdown prose has no faces yet (ADR 0030)"

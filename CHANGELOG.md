@@ -48,5 +48,7 @@ All notable changes to radium are in this file. The format follows
 - `radium-files`: the file system trait, with files on disk and files in memory for tests.
 - `find-file`, `save-buffer` and `switch-to-buffer` with the minibuffer. The mode line shows
   `**` for a changed buffer.
+- `radium-mode`: the major mode from the file name, and highlighting for R, TOML, Markdown with
+  R cells, and plain text. Verus proves that the faces cover the text.
 - The bundled fonts JetBrains Mono 2.304 and Inter 4.1 (SIL Open Font License 1.1), recorded in
   `design/assets.toml`.

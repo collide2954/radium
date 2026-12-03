@@ -34,3 +34,4 @@ the next number. A change to a decision gets a new record.
 | [0027](0027-translate-window-keys-into-emacs-keys.md) | Translate window system keys into Emacs keys |
 | [0028](0028-show-the-minibuffer-as-a-vertical-list.md) | Show the minibuffer as a vertical list |
 | [0029](0029-visit-files-through-a-file-system-trait.md) | Visit files through a file system trait |
+| [0030](0030-choose-the-major-mode-by-the-file-name.md) | Choose the major mode by the file name |
