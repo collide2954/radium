@@ -14,3 +14,6 @@ All notable changes to radium are in this file. The format follows
 - The git hooks in `.githooks` and the Claude Code hooks.
 - `cargo xtask tools`: it installs the pinned gate tools and Verus in `.tools`.
 - CI on Windows, macOS and Linux.
+- `radium-text`: a Verus-proved rope of UTF-8 chunks with edits, slices, char boundaries,
+  lines and columns.
+- `radium-text`: a Verus-proved document with a tree of states for undo and redo.
