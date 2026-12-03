@@ -61,3 +61,4 @@ the next number. A change to a decision gets a new record.
 | [0054](0054-move-over-top-level-expressions.md) | Move over top-level expressions |
 | [0055](0055-kill-the-whole-line.md) | Kill the whole line |
 | [0056](0056-delete-blank-lines.md) | Delete blank lines |
+| [0057](0057-delete-trailing-whitespace.md) | Delete trailing whitespace |

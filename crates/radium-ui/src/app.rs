@@ -44,6 +44,7 @@ mod prompt;
 mod replace;
 mod scroll;
 mod sexp;
+mod trailing;
 mod view;
 mod visits;
 mod whole_line;
