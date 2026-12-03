@@ -1,0 +1,94 @@
+[meta]
+owner = "collide2954"
+started = "2026-12-03"
+interview = "2026-12-03, 8 question rounds"
+sources = "rules of analemma, lodestar, post, sibilant, oxmacs, arity, ttymud, vespera, apollo and genie; the Emacs configuration of the owner"
+
+[identity]
+name = "Radium"
+kind = "an integrated development environment for R in the style of Emacs"
+idea = "make as much of the language interface as possible our own: runtime, analysis, parser, tools and environments"
+language = "Rust"
+gui = "Iced"
+license = "Apache-2.0"
+repository = "public GitHub repository collide2954/radium"
+default_branch = "master"
+relation_to_oxmacs = "a new codebase; ideas and code from oxmacs come over only test-first and under these rules"
+
+[platforms]
+first_class = ["windows", "macos", "linux"]
+now = "build and test all three in CI from the start"
+rule = "design every platform part behind a trait; put the FFI in -sys crates"
+reference_machine = "Windows laptop, Intel UHD 620, 8 logical CPUs, 24 GB memory; wgpu on DirectX 12; 4 build jobs"
+installs = "the work computer of the owner installs only through scoop; tools need no admin rights"
+
+[rules]
+baseline = "the analemma rules and the post additions"
+comments = "no comments in code; no doc comments; no comments in TOML"
+dependencies = "very few dependencies; ask the owner before each one; allowlist with a reason and an ADR"
+verification = "Verus proves all code without input or output; docs/verification.md names each hole"
+agents = "no agents"
+questions = "ask many questions with the question prompt tool; recommended option first"
+research = "do research before each technical decision; show a short table with sources"
+checks = "rustfmt and Clippy before each commit; proofs, coverage, cargo deny and cargo machete before each push"
+ci = "GitHub Actions runs cargo xtask ci on Windows, macOS and Linux"
+commits = "small commits directly on master; one-line Conventional Commits; no body, no trailers, no co-authors"
+testing = "test-driven development; deterministic tests; a fuzz target for each parser and reader"
+coverage = "95% lines and 90% regions or more for each crate"
+budgets = "no performance budgets yet; add them after milestone 1 from measured values"
+text = "all interface text in string tables; English only for now"
+docs = "ASD-STE100 for all documentation"
+
+[language]
+runtime = "own radium-kernel child process; loads libR from the pixi environment at run time; uses the R frontend C API; unsafe only in radium-r-sys"
+protocol = "own binary protocol between the IDE and the kernel; ready for kernels in WSL or over SSH"
+remote = "WSL and SSH kernels come in a later milestone"
+analysis = "in-process radium-query crate in the style of apollo-query; a Session and an Analysis; no LSP protocol; an LSP adapter is possible later"
+parser = "own hand-written R lexer and parser; lossless, error-tolerant and incremental"
+own_tools = ["formatter", "linter", "debugger", "Rd help viewer", "data viewer"]
+plots = "own R graphics device in the kernel; it sends drawing operations; radium draws them live"
+
+[environments]
+manager = "rattler crates in one isolated crate, radium-env, on its own thread with a current-thread tokio runtime; channels to the UI"
+compatibility = "full pixi compatibility: pixi.toml, pyproject.toml with [tool.pixi], pixi.lock and .pixi/envs/<name>"
+r_source = "R comes only from pixi environments; radium makes an environment when a project has none"
+r_packages = "conda-forge r-* packages first; install.packages() into the environment library only for a package that conda-forge does not have; radium shows that such a package is outside the lock file"
+license_exceptions = ["libbz2-rs-sys: bzip2-1.0.6", "webpki-root-certs: CDLA-Permissive-2.0", "xxhash-rust: BSL-1.0"]
+
+[editor]
+model = "the full Emacs model: buffers, windows, minibuffer, M-x, kill ring, mark and region, keyboard macros, Emacs keys by default"
+completion = "a minibuffer in the style of vertico, orderless, marginalia and consult; a popup in buffers in the style of corfu"
+layout = "an r-layout command arranges the script, console, plots and environment windows"
+text_model = "own rope of UTF-8 chunks with line and UTF-16 indexes; Verus proves it"
+undo = "Emacs undo by default; the history is a tree with a tree view"
+extension = "none in v1; commands in Rust; settings and keymaps in TOML; choose an extension language later"
+formats = "own lossless TOML reader and writer; own binary codec for the protocol; Verus proves both; no serde outside radium-env"
+
+[ui]
+iced = "0.14.0 from crates.io; move to 0.15 when it is released"
+look = "dark graphite theme; one accent color; all values are design tokens"
+accent = "radium glow green #6EE7A8"
+fonts = ["JetBrains Mono", "Inter"]
+title_bar = "a custom title bar that radium draws on all three systems"
+idle = "no frames when nothing moves"
+
+[distribution]
+installers = "native installers: MSI or MSIX on Windows, a signed DMG on macOS, AppImage, RPM or Flatpak on Linux"
+network = "update checks and crash reports are off by default; radium tells the user about them"
+
+[milestones]
+m1 = "Emacs-style editor core; own R lexer with highlighting; find file and project files; a directory buffer; TOML highlighting; Markdown and Quarto view with highlighted R chunks"
+m2 = "pixi environments through radium-env, the kernel and the console"
+m3 = "analysis: diagnostics, completion, definitions, references and help"
+m4 = "plots, the data viewer and the help viewer"
+m5 = "the debugger, and R Markdown and Quarto runs"
+first_step = "the workspace, the xtask gates, the hooks and CI before the first feature"
+
+[pending_review]
+verus_release = "Verus 0.2026.11.22.1ce6a59 with Rust 1.100.0, as in analemma; vstd 0.0.0-2026-11-29-0413 exists, so check for a newer binary release before the first proof"
+network_notice = "the owner answered 'Off by default but notify user'; interpretation: the first start shows one notice that tells about the update check and crash reports and how to turn them on; a crash report stays on the computer until the user reads it and sends it"
+installer_rights = "the installers install for the current user and need no admin rights, because the work computer installs only through scoop"
+code_signing = "the signed DMG and signed Windows installers need certificates; decide when the installers start"
+tls_backend = "rattler uses rustls with aws-lc-rs, and aws-lc-sys needs CMake on Windows; check if ring can replace it"
+accent_contrast = "check that #6EE7A8 has enough contrast on the graphite surfaces"
+r_tests = "tests that need a real R from pixi run only with cargo xtask r-tests; CI runs them in a pixi environment"
