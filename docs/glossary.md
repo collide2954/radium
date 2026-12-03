@@ -74,7 +74,8 @@ Add a name here before you use a new concept.
 | major mode | The kind of a buffer, for example R, TOML, Markdown or Text. It sets the highlighting. |
 | echo area | The line at the bottom of the frame that shows messages and the keys of an unfinished key sequence. It is the minibuffer when no prompt is active. |
 | project | A folder with a workspace manifest or a `.git` folder, and all files below it. |
-| directory buffer | A special buffer that lists a folder and changes its files. |
+| directory buffer | A special buffer that lists a folder and changes its files. `C-x d` opens it. |
+| read-only buffer | A buffer whose text the commands cannot change, for example a directory buffer. |
 | layout | An arrangement of windows. `r-layout` makes the R layout. |
 | setting | A value that the user can change in the settings file. |
 | string table | The list of all interface texts, with one key for each text. |
