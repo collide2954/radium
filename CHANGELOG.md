@@ -56,5 +56,7 @@ All notable changes to radium are in this file. The format follows
   edges. macOS keeps the native traffic lights.
 - `M-x` lists and runs the file and window commands.
 - `kill-buffer` (`C-x k`), `write-file` (`C-x C-w`) and mouse wheel scrolling.
+- `radium-search` and incremental search with `C-s` and `C-r`. Verus proves that each shown
+  match is a true match and that the search functions skip no match.
 - The bundled fonts JetBrains Mono 2.304 and Inter 4.1 (SIL Open Font License 1.1), recorded in
   `design/assets.toml`.

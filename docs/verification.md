@@ -64,6 +64,8 @@ The proofs do not show that the faces are correct. The tests check them.
 | `delete_char`, `delete_backward_char`, `kill_region`, `kill_line` | The text gets shorter by the removed text. The point and the mark move by the rule of `lemma_moved_boundary`. |
 | `yank`, `yank_pop` | The mark goes to the start of the inserted kill. |
 | `undo`, `redo` | The text is the text of the target state. The point and the mark move to the nearest char boundary at or before them. |
+| `rename` | The text, the point and the mark do not change. |
+| `goto` | When the result is true, the point is at the offset. When it is false, the point does not change. The text and the mark do not change. |
 | `KillRing` | The ring never has more kills than its limit, and the limit is 1 or more. The current kill is always a kill of the ring. `rotate` moves the current kill by the given count, modulo the number of kills. `append` and `prepend` join the text to the newest kill. |
 
 The proofs do not show that line motion goes to the correct column. The tests check it.
@@ -156,6 +158,22 @@ slice operator.
 | `Window::place` | The line is in the window after the call, at each place. |
 | `Window::scroll_forward` and `Window::scroll_backward` | A scroll that moves changes the top in the correct direction, and the top stays before the line count. A scroll that does not move does not change the window. |
 | `Window::nearest` | The result is a line in the window. A line in the window gives itself. |
+
+### `radium-search`
+
+| Function | What the proof shows |
+| --- | --- |
+| `find` | The result is true exactly when the part occurs in the text, with case folding when asked. `radium-completion` uses this function. |
+| `insensitive` | The result is true exactly when the string has no ASCII upper-case letter. |
+| `find_forward` | A result is a match at or after the start offset, and no match is between the start offset and the result. No result means that no match starts at or after the start offset. |
+| `find_backward` | A result is a match that ends at or before the limit, and no later match ends at or before the limit. No result means that no match ends at or before the limit. |
+| `Isearch::add` | When the new step shows a match, the match is a true match of the search string in the given text, with smart case, and the point is at the correct end of the match. |
+| `Isearch::repeat` | The same as `add`, when the step changes and the search string is not empty. |
+| `Isearch::back` | The call goes back one step exactly when there is an earlier step. |
+
+The proofs do not show that the steps follow the order of the Emacs keys. The tests check this.
+The proofs take the text as an argument; when the text changes during a search, an earlier step
+can point to an old match. The text does not change during a search.
 
 ### Plan
 

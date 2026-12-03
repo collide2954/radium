@@ -54,6 +54,10 @@ Add a name here before you use a new concept.
 | candidate | One possible answer in a completion list. |
 | prompt | The text before the input in the minibuffer, for example `M-x `. |
 | selection | The candidate that `RET` accepts. |
+| incremental search | A search that moves to a match after each typed character. `C-s` starts it. |
+| search string | The text that an incremental search looks for. |
+| match | A place in the text where the search string occurs. |
+| step | One state of an incremental search. `DEL` goes back to the step before. |
 | visit | A buffer together with the file that it shows and the text of the last save. |
 | file system | The trait that reads, writes and lists files. Tests use files in memory. |
 | pattern | The input of the user in the minibuffer, split at spaces into components. |
@@ -65,7 +69,6 @@ Add a name here before you use a new concept.
 | mode line | The status line at the bottom of each window. |
 | major mode | The kind of a buffer, for example R, TOML, Markdown or Text. It sets the highlighting. |
 | echo area | The line at the bottom of the frame that shows messages and the keys of an unfinished key sequence. It is the minibuffer when no prompt is active. |
-| title bar | The bar at the top of a frame. radium draws it. |
 | project | A folder with a workspace manifest or a `.git` folder, and all files below it. |
 | directory buffer | A special buffer that lists a folder and changes its files. |
 | layout | An arrangement of windows. `r-layout` makes the R layout. |

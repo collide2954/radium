@@ -131,3 +131,5 @@ title_bar_layout = "title bar 32 pixels high with the frame title on the left an
 mouse_wheel = "the mouse wheel scrolls 3 lines for each step; Emacs scrolls 1 line with progressive speed (ADR 0033)"
 kill_buffer = "C-x k asks yes or no before it kills a changed file buffer; Emacs 29 also offers to save; killing the last buffer makes a new *scratch* (ADR 0033)"
 write_file = "C-x C-w writes the buffer and visits the new file with its name and mode (ADR 0033)"
+incremental_search = "C-s and C-r search as in Emacs with smart case, wrap, turn around, DEL, C-g in two steps and other keys that end the search and run; no lazy highlight of other matches, no regular expressions and only the last search string (ADR 0034)"
+search_crate = "the byte matcher moved from radium-completion into the new crate radium-search, so that completion and search share it (ADR 0034)"
