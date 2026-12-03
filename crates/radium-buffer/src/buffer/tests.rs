@@ -207,3 +207,12 @@ fn replaces_the_yank_with_an_older_kill() {
     assert!(buffer.yank_pop(&mut ring));
     assert_eq!(text(&buffer), "new");
 }
+
+#[test]
+fn takes_a_new_name_and_keeps_the_text() {
+    let mut buffer = at("abc", 2);
+    buffer.rename("b.R");
+    assert_eq!(buffer.name(), "b.R");
+    assert_eq!(text(&buffer), "abc");
+    assert_eq!(buffer.point(), 2);
+}

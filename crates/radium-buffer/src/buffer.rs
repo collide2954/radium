@@ -167,6 +167,19 @@ impl Buffer {
         self.name.as_str()
     }
 
+    #[allow(clippy::assigning_clones, reason = "Verus has no specification for clone_into")]
+    pub fn rename(&mut self, name: &str)
+        ensures
+            final(self).spec_text() == old(self).spec_text(),
+            final(self).spec_point() == old(self).spec_point(),
+            final(self).spec_mark() == old(self).spec_mark(),
+    {
+        proof {
+            use_type_invariant(&*self);
+        }
+        self.name = name.to_owned();
+    }
+
     #[must_use]
     pub fn document(&self) -> (result: &Document)
         ensures
