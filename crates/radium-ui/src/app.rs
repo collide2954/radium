@@ -117,7 +117,9 @@ impl Default for App {
 
 fn refusal(command: Command) -> Text {
     match command {
-        Command::BackwardChar | Command::PreviousLine => Text::BeginningOfBuffer,
+        Command::BackwardChar | Command::PreviousLine | Command::TransposeChars => {
+            Text::BeginningOfBuffer
+        }
         Command::ForwardChar | Command::NextLine => Text::EndOfBuffer,
         Command::KillRegion | Command::ExchangePointAndMark => Text::NoMark,
         Command::Yank => Text::EmptyKillRing,

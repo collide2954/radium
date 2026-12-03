@@ -12,6 +12,7 @@ mod killing;
 mod marking;
 mod motion;
 mod spacing;
+mod transpose;
 mod words;
 
 #[cfg(test)]

@@ -66,6 +66,7 @@ All notable changes to radium are in this file. The format follows
 - `kill-ring-save` (`M-w`) and `mark-whole-buffer` (`C-x h`).
 - Word commands: `M-f`, `M-b`, `M-d` and `M-DEL`.
 - `upcase-word` (`M-u`), `downcase-word` (`M-l`) and `capitalize-word` (`M-c`).
+- `transpose-chars` (`C-t`).
 - `back-to-indentation` (`M-m`), `delete-horizontal-space` (`M-\`), `just-one-space`
   (`M-SPC`), `open-line` (`C-o`) and `delete-indentation` (`M-^`).
 - A drag with the mouse sets the region.

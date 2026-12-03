@@ -113,6 +113,7 @@ fn has_the_emacs_keys_by_default() {
         ("M-u", "upcase-word"),
         ("M-l", "downcase-word"),
         ("M-c", "capitalize-word"),
+        ("C-t", "transpose-chars"),
     ] {
         assert_eq!(
             find(&keymap, keys),

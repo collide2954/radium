@@ -38,6 +38,7 @@ pub enum Command {
     JustOneSpace,
     OpenLine,
     DeleteIndentation,
+    TransposeChars,
     SelfInsert(char),
 }
 
@@ -63,7 +64,7 @@ impl Command {
                 | Command::KillLine | Command::Yank | Command::YankPop | Command::Undo
                 | Command::UndoRedo | Command::KillWord | Command::BackwardKillWord
                 | Command::DeleteHorizontalSpace | Command::JustOneSpace | Command::OpenLine
-                | Command::DeleteIndentation
+                | Command::DeleteIndentation | Command::TransposeChars
                 | Command::SelfInsert(_)
         )
     }
@@ -138,12 +139,14 @@ fn edit_named(name: &[u8]) -> Option<Command> {
         Some(Command::OpenLine)
     } else if name == b"delete-indentation".as_slice() {
         Some(Command::DeleteIndentation)
+    } else if name == b"transpose-chars".as_slice() {
+        Some(Command::TransposeChars)
     } else {
         None
     }
 }
 
-pub const COMMAND_NAMES: [&str; 31] = [
+pub const COMMAND_NAMES: [&str; 32] = [
     "forward-char",
     "backward-char",
     "next-line",
@@ -175,6 +178,7 @@ pub const COMMAND_NAMES: [&str; 31] = [
     "just-one-space",
     "open-line",
     "delete-indentation",
+    "transpose-chars",
 ];
 
 #[must_use]

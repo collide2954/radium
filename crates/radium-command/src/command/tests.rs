@@ -34,6 +34,7 @@ fn finds_commands_by_name() {
         ("just-one-space", Command::JustOneSpace),
         ("open-line", Command::OpenLine),
         ("delete-indentation", Command::DeleteIndentation),
+        ("transpose-chars", Command::TransposeChars),
     ];
     for (name, command) in names {
         assert_eq!(command_named(name), Some(command), "{name}");
@@ -61,6 +62,7 @@ fn groups_kills_and_yanks() {
     assert!(Command::JustOneSpace.edits());
     assert!(Command::OpenLine.edits());
     assert!(Command::DeleteIndentation.edits());
+    assert!(Command::TransposeChars.edits());
 }
 
 #[test]
