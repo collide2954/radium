@@ -1,0 +1,182 @@
+use super::Buffer;
+
+fn text(buffer: &Buffer) -> String {
+    buffer.document().rope().to_text()
+}
+
+fn at(text: &str, point: usize) -> Buffer {
+    let mut buffer = Buffer::new("test", text);
+    while buffer.point() < point {
+        assert!(buffer.forward_char());
+    }
+    buffer
+}
+
+#[test]
+fn starts_at_the_beginning_without_a_mark() {
+    let buffer = Buffer::new("notes.R", "x <- 1\n");
+    assert_eq!(buffer.name(), "notes.R");
+    assert_eq!(buffer.point(), 0);
+    assert_eq!(buffer.mark(), None);
+    assert_eq!(text(&buffer), "x <- 1\n");
+}
+
+#[test]
+fn moves_by_characters() {
+    let mut buffer = Buffer::new("test", "aé😀b");
+    let mut points = vec![buffer.point()];
+    while buffer.forward_char() {
+        points.push(buffer.point());
+    }
+    assert_eq!(points, [0, 1, 3, 7, 8]);
+    let mut back = vec![buffer.point()];
+    while buffer.backward_char() {
+        back.push(buffer.point());
+    }
+    assert_eq!(back, [8, 7, 3, 1, 0]);
+}
+
+#[test]
+fn moves_to_the_ends_of_lines() {
+    let mut buffer = at("ab\ncd\n", 4);
+    buffer.beginning_of_line();
+    assert_eq!(buffer.point(), 3);
+    buffer.end_of_line();
+    assert_eq!(buffer.point(), 5);
+    buffer.end_of_line();
+    assert_eq!(buffer.point(), 5);
+}
+
+#[test]
+fn moves_to_the_ends_of_the_buffer_and_sets_the_mark() {
+    let mut buffer = at("ab\ncd", 1);
+    buffer.end_of_buffer();
+    assert_eq!((buffer.point(), buffer.mark()), (5, Some(1)));
+    buffer.beginning_of_buffer();
+    assert_eq!((buffer.point(), buffer.mark()), (0, Some(5)));
+}
+
+#[test]
+fn keeps_the_goal_column_across_lines() {
+    let mut buffer = at("abcd\nx\nabcd", 3);
+    assert!(buffer.next_line());
+    assert_eq!(buffer.point(), 6);
+    assert!(buffer.next_line());
+    assert_eq!(buffer.point(), 10);
+    assert!(!buffer.next_line());
+    assert_eq!(buffer.point(), 10);
+    assert!(buffer.previous_line());
+    assert_eq!(buffer.point(), 6);
+    assert!(buffer.previous_line());
+    assert_eq!(buffer.point(), 3);
+    assert!(!buffer.previous_line());
+}
+
+#[test]
+fn counts_the_goal_column_in_characters() {
+    let mut buffer = at("éé\nabc", 4);
+    assert!(buffer.next_line());
+    assert_eq!(buffer.point(), 7);
+}
+
+#[test]
+fn forgets_the_goal_column_after_other_commands() {
+    let mut buffer = at("abcd\nx\nabcd", 3);
+    assert!(buffer.next_line());
+    assert!(buffer.backward_char());
+    assert!(buffer.next_line());
+    assert_eq!(buffer.point(), 7);
+}
+
+#[test]
+fn inserts_at_the_point() {
+    let mut buffer = at("ac", 1);
+    assert_eq!(buffer.insert("b"), Ok(()));
+    assert_eq!(text(&buffer), "abc");
+    assert_eq!(buffer.point(), 2);
+}
+
+#[test]
+fn moves_the_mark_with_the_text() {
+    let mut buffer = at("abc", 2);
+    buffer.set_mark();
+    buffer.beginning_of_line();
+    assert_eq!(buffer.insert("xy"), Ok(()));
+    assert_eq!(buffer.mark(), Some(4));
+    buffer.end_of_line();
+    assert_eq!(buffer.insert("z"), Ok(()));
+    assert_eq!(buffer.mark(), Some(4));
+}
+
+#[test]
+fn deletes_whole_characters() {
+    let mut buffer = at("aé😀", 1);
+    assert!(buffer.delete_char());
+    assert_eq!(text(&buffer), "a😀");
+    assert!(buffer.forward_char());
+    assert!(buffer.delete_backward_char());
+    assert_eq!(text(&buffer), "a");
+    assert_eq!(buffer.point(), 1);
+    assert!(!buffer.delete_char());
+    assert!(buffer.delete_backward_char());
+    assert!(!buffer.delete_backward_char());
+    assert_eq!(text(&buffer), "");
+}
+
+#[test]
+fn gives_the_region_in_order() {
+    let mut buffer = at("abcdef", 4);
+    assert_eq!(buffer.region(), None);
+    buffer.set_mark();
+    buffer.beginning_of_line();
+    let region = buffer.region().map(|span| (span.start(), span.end()));
+    assert_eq!(region, Some((0, 4)));
+    assert!(buffer.exchange_point_and_mark());
+    assert_eq!((buffer.point(), buffer.mark()), (4, Some(0)));
+}
+
+#[test]
+fn kills_the_region() {
+    let mut buffer = at("abcdef", 1);
+    assert_eq!(buffer.kill_region(), None);
+    buffer.set_mark();
+    assert!(buffer.forward_char());
+    assert!(buffer.forward_char());
+    assert!(buffer.forward_char());
+    assert_eq!(buffer.kill_region().as_deref(), Some("bcd"));
+    assert_eq!(text(&buffer), "aef");
+    assert_eq!((buffer.point(), buffer.mark()), (1, Some(1)));
+}
+
+#[test]
+fn kills_to_the_end_of_the_line_and_then_the_line_feed() {
+    let mut buffer = Buffer::new("test", "ab\ncd");
+    assert_eq!(buffer.kill_line().as_deref(), Some("ab"));
+    assert_eq!(buffer.kill_line().as_deref(), Some("\n"));
+    assert_eq!(buffer.kill_line().as_deref(), Some("cd"));
+    assert_eq!(buffer.kill_line(), None);
+    assert_eq!(text(&buffer), "");
+}
+
+#[test]
+fn undoes_and_redoes_with_a_valid_point() {
+    let mut buffer = at("ab", 2);
+    assert_eq!(buffer.insert("é"), Ok(()));
+    assert_eq!(buffer.point(), 4);
+    assert!(buffer.undo());
+    assert_eq!(text(&buffer), "ab");
+    assert_eq!(buffer.point(), 2);
+    assert!(!buffer.undo());
+    assert!(buffer.redo());
+    assert_eq!(text(&buffer), "abé");
+    assert!(!buffer.redo());
+}
+
+#[test]
+fn keeps_a_valid_mark_after_undo() {
+    let mut buffer = at("a", 1);
+    assert_eq!(buffer.insert("😀"), Ok(()));
+    buffer.set_mark();
+    assert!(buffer.undo());
+    assert_eq!(buffer.mark(), Some(1));
+}

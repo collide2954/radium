@@ -12,7 +12,7 @@ use self::joined::{
 #[cfg(verus_only)]
 use self::pieces::chunks_fit;
 
-pub(crate) use self::pieces::byte_length;
+pub use self::pieces::byte_length;
 use self::pieces::push_pieces;
 
 mod columns;

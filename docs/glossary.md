@@ -34,6 +34,7 @@ Add a name here before you use a new concept.
 | point | The position of the cursor in a buffer. |
 | mark | A saved position in a buffer. |
 | region | The text between the point and the mark. |
+| goal column | The column that line motion tries to keep across lines of different length. |
 | kill | Text that a command removes and keeps for a later yank. |
 | kill ring | The list of the most recent kills. |
 | yank | Insert the most recent kill, or an earlier kill from the kill ring. |

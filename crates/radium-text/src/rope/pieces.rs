@@ -65,6 +65,7 @@ pub proof fn lemma_fit_take(chunks: Seq<String>, count: int)
 }
 
 #[allow(clippy::needless_as_bytes, reason = "Verus knows the bound of a slice length, not of str::len")]
+#[must_use]
 pub fn byte_length(text: &str) -> (result: usize)
     ensures
         result == text.spec_bytes().len(),

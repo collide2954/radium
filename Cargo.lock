@@ -49,6 +49,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "radium-buffer"
+version = "0.1.0"
+dependencies = [
+ "radium-text",
+ "vstd",
+]
+
+[[package]]
 name = "radium-syntax"
 version = "0.1.0"
 dependencies = [

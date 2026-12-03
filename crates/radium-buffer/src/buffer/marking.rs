@@ -1,0 +1,75 @@
+use vstd::prelude::*;
+
+use super::Buffer;
+use radium_text::span::Span;
+
+verus! {
+
+impl Buffer {
+    pub fn set_mark(&mut self)
+        ensures
+            final(self).spec_text() == old(self).spec_text(),
+            final(self).spec_point() == old(self).spec_point(),
+            final(self).spec_mark() == Some(old(self).spec_point()),
+    {
+        proof {
+            use_type_invariant(&*self);
+        }
+        self.goal = None;
+        self.mark = Some(self.point);
+    }
+
+    pub fn exchange_point_and_mark(&mut self) -> (result: bool)
+        ensures
+            final(self).spec_text() == old(self).spec_text(),
+            match old(self).spec_mark() {
+                Some(mark) => result && final(self).spec_point() == mark && final(self).spec_mark()
+                    == Some(old(self).spec_point()),
+                None => !result && final(self).spec_point() == old(self).spec_point()
+                    && final(self).spec_mark() == None::<int>,
+            },
+    {
+        proof {
+            use_type_invariant(&*self);
+        }
+        self.goal = None;
+        let Some(mark) = self.mark else {
+            return false;
+        };
+        self.mark = Some(self.point);
+        self.point = mark;
+        true
+    }
+
+    #[must_use]
+    pub fn region(&self) -> (result: Option<Span>)
+        ensures
+            match result {
+                Some(span) => match self.spec_mark() {
+                    Some(mark) => {
+                        &&& span.spec_start() == if mark < self.spec_point() {
+                            mark
+                        } else {
+                            self.spec_point()
+                        }
+                        &&& span.spec_end() == if mark < self.spec_point() {
+                            self.spec_point()
+                        } else {
+                            mark
+                        }
+                    },
+                    None => false,
+                },
+                None => self.spec_mark() == None::<int>,
+            },
+    {
+        let mark = self.mark?;
+        if mark < self.point {
+            Span::new(mark, self.point)
+        } else {
+            Span::new(self.point, mark)
+        }
+    }
+}
+
+}
