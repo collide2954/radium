@@ -111,3 +111,4 @@ key_notation = "the key notation knows the modifiers C, M, S and s; A (alt) and 
 self_insert = "a plain key without a binding inserts its character; a shifted letter comes from the window system as the capital letter, so S- with a character does not insert"
 command_names = "commands use the Emacs names, for example forward-char and kill-line"
 yank_pop = "yank-pop works only directly after yank or yank-pop, as in Emacs"
+toml_version = "radium reads TOML 1.1.0, the newest version (ADR 0024)"

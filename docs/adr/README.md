@@ -28,3 +28,4 @@ the next number. A change to a decision gets a new record.
 | [0021](0021-native-installers-and-no-traffic.md) | Ship native installers and send nothing by default |
 | [0022](0022-pin-the-gate-tools.md) | Pin the gate tools in xtask |
 | [0023](0023-keep-the-syntax-tree-flat.md) | Keep the syntax tree as a flat list of entries |
+| [0024](0024-read-toml-1-1-with-small-tokens.md) | Read TOML 1.1.0 with small tokens |
