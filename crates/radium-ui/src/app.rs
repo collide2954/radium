@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use iced::keyboard;
 use iced::theme::Palette;
 use iced::{Subscription, Theme};
@@ -5,6 +7,9 @@ use radium_buffer::buffer::Buffer;
 use radium_buffer::kill_ring::KillRing;
 use radium_command::command::Command;
 use radium_command::dispatcher::{Dispatcher, Outcome};
+use radium_files::FileSystem;
+use radium_files::disk::DiskFiles;
+use radium_files::memory::MemoryFiles;
 use radium_keymap::key::Key;
 use radium_keymap::keymap::Keymap;
 use radium_minibuffer::minibuffer::Minibuffer;
@@ -15,6 +20,7 @@ use crate::tokens::{ACCENT, BACKGROUND, DANGER, TEXT, WARNING};
 
 mod prompt;
 mod view;
+mod visits;
 
 #[cfg(test)]
 mod tests;
@@ -24,13 +30,35 @@ pub enum Message {
     Key(keyboard::Event),
 }
 
-pub struct App {
+struct Visit {
     buffer: Buffer,
+    path: Option<PathBuf>,
+    saved: String,
+}
+
+impl Visit {
+    fn modified(&self) -> bool {
+        self.buffer.document().rope().to_text() != self.saved
+    }
+}
+
+enum Asking {
+    Command,
+    File(PathBuf),
+    Buffer,
+}
+
+pub struct App {
+    current: Visit,
+    others: Vec<Visit>,
     ring: KillRing,
     keymap: Keymap,
     dispatcher: Dispatcher,
     echo: String,
     minibuffer: Option<Minibuffer>,
+    asking: Asking,
+    files: Box<dyn FileSystem>,
+    directory: PathBuf,
 }
 
 impl Default for App {
@@ -66,19 +94,43 @@ fn echo_of(outcome: &Outcome) -> String {
 impl App {
     #[must_use]
     pub fn new() -> App {
+        App::with_files(Box::new(MemoryFiles::new()), PathBuf::new())
+    }
+
+    #[must_use]
+    pub fn on_disk(directory: PathBuf) -> App {
+        App::with_files(Box::new(DiskFiles), directory)
+    }
+
+    #[must_use]
+    pub fn with_files(files: Box<dyn FileSystem>, directory: PathBuf) -> App {
+        let scratch = english(Text::ScratchText);
         App {
-            buffer: Buffer::new(english(Text::ScratchName), english(Text::ScratchText)),
+            current: Visit {
+                buffer: Buffer::new(english(Text::ScratchName), scratch),
+                path: None,
+                saved: scratch.to_owned(),
+            },
+            others: Vec::new(),
             ring: KillRing::new(),
             keymap: Keymap::emacs(),
             dispatcher: Dispatcher::new(),
             echo: String::new(),
             minibuffer: None,
+            asking: Asking::Command,
+            files,
+            directory,
         }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn files(&self) -> &dyn FileSystem {
+        self.files.as_ref()
     }
 
     #[must_use]
     pub fn text(&self) -> String {
-        self.buffer.document().rope().to_text()
+        self.current.buffer.document().rope().to_text()
     }
 
     #[must_use]
@@ -91,7 +143,7 @@ impl App {
         fill(
             english(Text::Title),
             &[
-                ("buffer", self.buffer.name()),
+                ("buffer", self.current.buffer.name()),
                 ("app", english(Text::AppName)),
             ],
         )
@@ -99,14 +151,21 @@ impl App {
 
     #[must_use]
     pub fn mode_line(&self) -> String {
-        let rope = self.buffer.document().rope();
-        let point = self.buffer.point();
+        let buffer = &self.current.buffer;
+        let rope = buffer.document().rope();
+        let point = buffer.point();
+        let state = if self.current.modified() {
+            english(Text::Modified)
+        } else {
+            english(Text::Unmodified)
+        };
         let line = rope.line_of(point).unwrap_or(0).saturating_add(1);
         let column = rope.column_of(point).unwrap_or(0);
         fill(
             english(Text::ModeLine),
             &[
-                ("buffer", self.buffer.name()),
+                ("state", state),
+                ("buffer", buffer.name()),
                 ("line", &line.to_string()),
                 ("column", &column.to_string()),
                 ("mode", english(Text::RMode)),
@@ -115,17 +174,26 @@ impl App {
     }
 
     pub fn press(&mut self, key: Key) {
-        if self.minibuffer.is_some() {
-            self.press_in_minibuffer(key);
+        if let Some(minibuffer) = self.minibuffer.take() {
+            self.press_in_minibuffer(minibuffer, key);
             return;
         }
-        let outcome = self
-            .dispatcher
-            .press(key, &self.keymap, &mut self.buffer, &mut self.ring);
-        if matches!(&outcome, Outcome::Other(name) if name == prompt::EXTENDED_COMMAND) {
-            self.open_extended_command();
-        } else {
-            self.echo = echo_of(&outcome);
+        let outcome =
+            self.dispatcher
+                .press(key, &self.keymap, &mut self.current.buffer, &mut self.ring);
+        match outcome {
+            Outcome::Other(name) => self.run_other(&name),
+            outcome => self.echo = echo_of(&outcome),
+        }
+    }
+
+    fn run_other(&mut self, name: &str) {
+        match name {
+            prompt::EXTENDED_COMMAND => self.open_extended_command(),
+            visits::FIND_FILE => self.open_find_file(self.default_directory()),
+            visits::SAVE_BUFFER => self.save(),
+            visits::SWITCH_TO_BUFFER => self.open_switch_buffer(),
+            _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }
 

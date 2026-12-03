@@ -1,0 +1,179 @@
+use std::path::{MAIN_SEPARATOR, Path, PathBuf};
+
+use radium_buffer::buffer::Buffer;
+use radium_files::FileError;
+
+use super::{App, Asking, Visit};
+use crate::strings::{Text, english, fill};
+
+#[cfg(test)]
+mod tests;
+
+pub const FIND_FILE: &str = "find-file";
+pub const SAVE_BUFFER: &str = "save-buffer";
+pub const SWITCH_TO_BUFFER: &str = "switch-to-buffer";
+const PARENT: &str = "../";
+const FOLDER_MARK: char = '/';
+
+fn shown(path: &Path) -> String {
+    path.display().to_string()
+}
+
+fn folder_text(directory: &Path) -> String {
+    let text = shown(directory);
+    if text.is_empty() || text.ends_with(['/', '\\']) {
+        text
+    } else {
+        format!("{text}{MAIN_SEPARATOR}")
+    }
+}
+
+fn problem(error: &FileError, path: &Path, failing: Text) -> String {
+    let path = shown(path);
+    let path = path.as_str();
+    match error {
+        FileError::NotFound => fill(english(Text::NoFolder), &[("path", path)]),
+        FileError::NotText => fill(english(Text::NotText), &[("path", path)]),
+        FileError::Denied => fill(english(Text::Denied), &[("path", path)]),
+        FileError::Other(reason) => fill(english(failing), &[("path", path), ("reason", reason)]),
+    }
+}
+
+impl App {
+    pub(super) fn default_directory(&self) -> PathBuf {
+        self.current
+            .path
+            .as_deref()
+            .and_then(Path::parent)
+            .map_or_else(|| self.directory.clone(), Path::to_path_buf)
+    }
+
+    pub(super) fn open_find_file(&mut self, directory: PathBuf) {
+        let parent = directory.parent().map(|_| PARENT.to_owned());
+        let entries = self.files.list(&directory).unwrap_or_default();
+        let names = entries.into_iter().map(|entry| {
+            if entry.directory {
+                format!("{}{FOLDER_MARK}", entry.name)
+            } else {
+                entry.name
+            }
+        });
+        let candidates = parent.into_iter().chain(names).collect();
+        let prompt = fill(
+            english(Text::FindFile),
+            &[("directory", &folder_text(&directory))],
+        );
+        self.ask(Asking::File(directory), &prompt, candidates);
+    }
+
+    pub(super) fn accept_file(&mut self, directory: &Path, name: &str) {
+        if name == PARENT {
+            let parent = directory.parent().unwrap_or(directory);
+            self.open_find_file(parent.to_path_buf());
+            return;
+        }
+        let path = directory.join(name.trim_end_matches(FOLDER_MARK));
+        if name.ends_with(FOLDER_MARK) {
+            self.open_find_file(path);
+        } else {
+            self.visit_file(path);
+        }
+    }
+
+    fn visit_file(&mut self, path: PathBuf) {
+        if self.current.path.as_ref() == Some(&path) {
+            return;
+        }
+        let found = self
+            .others
+            .iter()
+            .position(|visit| visit.path.as_ref() == Some(&path));
+        if let Some(index) = found {
+            let visit = self.others.remove(index);
+            self.make_current(visit);
+            return;
+        }
+        let text = match self.files.read(&path) {
+            Ok(text) => text,
+            Err(FileError::NotFound) => {
+                english(Text::NewFile).clone_into(&mut self.echo);
+                String::new()
+            }
+            Err(error) => {
+                self.echo = problem(&error, &path, Text::CannotOpen);
+                return;
+            }
+        };
+        let name = self.unique_name(&path);
+        let buffer = Buffer::new(&name, &text);
+        self.make_current(Visit {
+            buffer,
+            path: Some(path),
+            saved: text,
+        });
+    }
+
+    fn has_buffer(&self, name: &str) -> bool {
+        self.current.buffer.name() == name
+            || self.others.iter().any(|visit| visit.buffer.name() == name)
+    }
+
+    fn unique_name(&self, path: &Path) -> String {
+        let base = path
+            .file_name()
+            .map_or_else(|| shown(path), |name| name.to_string_lossy().into_owned());
+        let mut name = base.clone();
+        let mut count = 1_usize;
+        while self.has_buffer(&name) {
+            count = count.saturating_add(1);
+            let number = count.to_string();
+            name = fill(english(Text::Twin), &[("name", &base), ("count", &number)]);
+        }
+        name
+    }
+
+    fn make_current(&mut self, visit: Visit) {
+        let old = std::mem::replace(&mut self.current, visit);
+        self.others.insert(0, old);
+    }
+
+    pub(super) fn save(&mut self) {
+        let Some(path) = self.current.path.clone() else {
+            let name = self.current.buffer.name();
+            self.echo = fill(english(Text::NoFile), &[("buffer", name)]);
+            return;
+        };
+        if !self.current.modified() {
+            english(Text::NoChanges).clone_into(&mut self.echo);
+            return;
+        }
+        let text = self.current.buffer.document().rope().to_text();
+        match self.files.write(&path, &text) {
+            Ok(()) => {
+                self.current.saved = text;
+                self.echo = fill(english(Text::Wrote), &[("path", &shown(&path))]);
+            }
+            Err(error) => self.echo = problem(&error, &path, Text::CannotWrite),
+        }
+    }
+
+    pub(super) fn open_switch_buffer(&mut self) {
+        let others = self.others.iter().map(|visit| visit.buffer.name());
+        let names = others
+            .chain(std::iter::once(self.current.buffer.name()))
+            .map(str::to_owned)
+            .collect();
+        self.ask(Asking::Buffer, english(Text::SwitchBuffer), names);
+    }
+
+    pub(super) fn switch_to(&mut self, name: &str) {
+        let found = self
+            .others
+            .iter()
+            .position(|visit| visit.buffer.name() == name);
+        if let Some(index) = found {
+            let visit = self.others.remove(index);
+            self.make_current(visit);
+        }
+    }
+}

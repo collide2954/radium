@@ -23,10 +23,24 @@ pub enum Text {
     Pending,
     ExtendedCommand,
     Count,
+    Modified,
+    Unmodified,
+    FindFile,
+    SwitchBuffer,
+    NewFile,
+    Wrote,
+    NoChanges,
+    NoFile,
+    Denied,
+    NotText,
+    CannotOpen,
+    CannotWrite,
+    NoFolder,
+    Twin,
 }
 
 impl Text {
-    pub const ALL: [Text; 20] = [
+    pub const ALL: [Text; 34] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -47,6 +61,20 @@ impl Text {
         Text::Pending,
         Text::ExtendedCommand,
         Text::Count,
+        Text::Modified,
+        Text::Unmodified,
+        Text::FindFile,
+        Text::SwitchBuffer,
+        Text::NewFile,
+        Text::Wrote,
+        Text::NoChanges,
+        Text::NoFile,
+        Text::Denied,
+        Text::NotText,
+        Text::CannotOpen,
+        Text::CannotWrite,
+        Text::NoFolder,
+        Text::Twin,
     ];
 }
 
@@ -59,7 +87,7 @@ pub fn english(text: Text) -> &'static str {
         Text::ScratchText => {
             "# This buffer is for R code that is not saved.\n# Type C-x C-f to open a file.\n\n"
         }
-        Text::ModeLine => "{buffer}   ({line},{column})   {mode}",
+        Text::ModeLine => "{state}  {buffer}   ({line},{column})   {mode}",
         Text::RMode => "R",
         Text::Undefined => "{keys} is undefined",
         Text::NotReady => "{command} is not available yet",
@@ -75,6 +103,20 @@ pub fn english(text: Text) -> &'static str {
         Text::Pending => "{keys}-",
         Text::ExtendedCommand => "M-x ",
         Text::Count => "{index}/{total} ",
+        Text::Modified => "**",
+        Text::Unmodified => "--",
+        Text::FindFile => "Find file: {directory}",
+        Text::SwitchBuffer => "Switch to buffer: ",
+        Text::NewFile => "(New file)",
+        Text::Wrote => "Wrote {path}",
+        Text::NoChanges => "(No changes need to be saved)",
+        Text::NoFile => "Buffer {buffer} has no file",
+        Text::Denied => "Permission denied: {path}",
+        Text::NotText => "{path} is not UTF-8 text",
+        Text::CannotOpen => "Cannot open {path}: {reason}",
+        Text::CannotWrite => "Cannot write {path}: {reason}",
+        Text::NoFolder => "The folder of {path} does not exist",
+        Text::Twin => "{name}<{count}>",
     }
 }
 

@@ -4,10 +4,12 @@ use radium_ui::app::App;
 use radium_ui::fonts::{FILES, INTERFACE};
 
 fn main() -> iced::Result {
+    let directory = std::env::current_dir().unwrap_or_default();
+    let boot = move || App::on_disk(directory.clone());
     FILES
         .into_iter()
         .fold(
-            iced::application(App::new, App::update, App::view),
+            iced::application(boot, App::update, App::view),
             iced::Application::font,
         )
         .default_font(INTERFACE)

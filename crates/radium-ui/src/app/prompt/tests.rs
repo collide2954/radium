@@ -36,7 +36,7 @@ fn runs_a_command_from_m_x() {
     app.press(named(NamedKey::Return));
     assert_eq!(app.prompt_line(), None);
     assert_eq!(app.echo(), "");
-    assert!(app.mode_line().starts_with("*scratch*   (4,0)"));
+    assert!(app.mode_line().starts_with("--  *scratch*   (4,0)"));
 }
 
 #[test]

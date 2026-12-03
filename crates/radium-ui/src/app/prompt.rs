@@ -2,7 +2,7 @@ use radium_command::command::COMMAND_NAMES;
 use radium_keymap::key::{Key, KeyCode, Modifiers, NamedKey};
 use radium_minibuffer::minibuffer::Minibuffer;
 
-use super::{App, echo_of};
+use super::{App, Asking, echo_of};
 use crate::strings::{Text, english, fill};
 
 #[cfg(test)]
@@ -17,6 +17,7 @@ enum Action {
     Next,
     Previous,
     Accept,
+    AcceptInput,
     Quit,
     Ignore,
 }
@@ -30,6 +31,7 @@ fn action_of(key: Key) -> Action {
         KeyCode::Named(NamedKey::Backspace) => Action::DeleteBackward,
         KeyCode::Named(NamedKey::Down) => Action::Next,
         KeyCode::Named(NamedKey::Up) => Action::Previous,
+        KeyCode::Named(NamedKey::Return) if modifiers == Modifiers::META => Action::AcceptInput,
         KeyCode::Named(NamedKey::Return) => Action::Accept,
         KeyCode::Named(NamedKey::Escape) => Action::Quit,
         KeyCode::Char('n') if modifiers == Modifiers::CONTROL => Action::Next,
@@ -40,19 +42,46 @@ fn action_of(key: Key) -> Action {
 }
 
 impl App {
+    pub(super) fn ask(&mut self, asking: Asking, prompt: &str, candidates: Vec<String>) {
+        self.minibuffer = Some(Minibuffer::new(prompt, candidates));
+        self.asking = asking;
+        self.echo.clear();
+    }
+
     pub(super) fn open_extended_command(&mut self) {
         let names = COMMAND_NAMES
             .iter()
             .map(|name| (*name).to_owned())
             .collect();
-        self.minibuffer = Some(Minibuffer::new(english(Text::ExtendedCommand), names));
-        self.echo.clear();
+        self.ask(Asking::Command, english(Text::ExtendedCommand), names);
     }
 
-    pub(super) fn press_in_minibuffer(&mut self, key: Key) {
-        let Some(minibuffer) = self.minibuffer.as_mut() else {
-            return;
+    fn run_command(&mut self, name: &str) {
+        let outcome = self
+            .dispatcher
+            .run_named(name, &mut self.current.buffer, &mut self.ring);
+        self.echo = echo_of(&outcome);
+    }
+
+    fn accept(&mut self, minibuffer: Minibuffer, choice: Option<String>) {
+        let asking = std::mem::replace(&mut self.asking, Asking::Command);
+        let choice = if matches!(asking, Asking::File(_)) {
+            choice.or_else(|| Some(minibuffer.input().to_owned()).filter(|input| !input.is_empty()))
+        } else {
+            choice
         };
+        match (asking, choice) {
+            (Asking::Command, Some(name)) => self.run_command(&name),
+            (Asking::File(directory), Some(name)) => self.accept_file(&directory, &name),
+            (Asking::Buffer, Some(name)) => self.switch_to(&name),
+            (asking, None) => {
+                self.minibuffer = Some(minibuffer);
+                self.asking = asking;
+            }
+        }
+    }
+
+    pub(super) fn press_in_minibuffer(&mut self, mut minibuffer: Minibuffer, key: Key) {
         match action_of(key) {
             Action::Insert(letter) => minibuffer.insert(letter),
             Action::DeleteBackward => {
@@ -65,20 +94,23 @@ impl App {
                 minibuffer.select_previous();
             }
             Action::Accept => {
-                if let Some(name) = minibuffer.choice().map(str::to_owned) {
-                    self.minibuffer = None;
-                    let outcome =
-                        self.dispatcher
-                            .run_named(&name, &mut self.buffer, &mut self.ring);
-                    self.echo = echo_of(&outcome);
-                }
+                let choice = minibuffer.choice().map(str::to_owned);
+                self.accept(minibuffer, choice);
+                return;
+            }
+            Action::AcceptInput => {
+                let input = minibuffer.input().to_owned();
+                let choice = Some(input).filter(|input| !input.is_empty());
+                self.accept(minibuffer, choice);
+                return;
             }
             Action::Quit => {
-                self.minibuffer = None;
                 english(Text::Quit).clone_into(&mut self.echo);
+                return;
             }
             Action::Ignore => {}
         }
+        self.minibuffer = Some(minibuffer);
     }
 
     #[must_use]

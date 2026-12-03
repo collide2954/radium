@@ -26,7 +26,13 @@ fn starts_with_the_scratch_buffer() {
     assert_eq!(app.text(), english(Text::ScratchText));
     assert_eq!(app.echo(), "");
     assert_eq!(app.title(), "*scratch* - radium");
-    assert_eq!(app.mode_line(), "*scratch*   (1,0)   R");
+    assert_eq!(app.mode_line(), "--  *scratch*   (1,0)   R");
+}
+
+#[test]
+fn starts_on_the_disk_with_the_scratch_buffer() {
+    let app = App::on_disk(std::path::PathBuf::new());
+    assert_eq!(app.title(), "*scratch* - radium");
 }
 
 #[test]
@@ -50,8 +56,8 @@ fn tells_about_prefixes_and_undefined_keys() {
     app.press(control('q'));
     assert_eq!(app.echo(), "C-x C-q is undefined");
     app.press(control('x'));
-    app.press(control('f'));
-    assert_eq!(app.echo(), "find-file is not available yet");
+    app.press(Key::plain(KeyCode::Char('k')));
+    assert_eq!(app.echo(), "kill-buffer is not available yet");
     app.press(Key::new(Modifiers::META, KeyCode::Char('>')));
     app.press(control('b'));
     assert_eq!(app.echo(), "");
@@ -66,7 +72,7 @@ fn shows_the_line_and_column_of_the_point() {
     app.press(Key::new(Modifiers::META, KeyCode::Char('>')));
     typed(&mut app, "ab");
     let lines = app.text().lines().count();
-    assert_eq!(app.mode_line(), format!("*scratch*   ({lines},2)   R"));
+    assert_eq!(app.mode_line(), format!("**  *scratch*   ({lines},2)   R"));
 }
 
 #[test]

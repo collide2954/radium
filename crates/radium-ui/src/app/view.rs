@@ -76,7 +76,7 @@ impl App {
     pub fn view(&self) -> Element<'_, Message> {
         let content = self.text();
         let runs = highlight(&parse(&content));
-        let lines = layout(&content, &runs, self.buffer.point());
+        let lines = layout(&content, &runs, self.current.buffer.point());
         let body = column(lines.into_iter().map(line_view));
         let editor = container(scrollable(body).height(Length::Fill))
             .padding(SPACE_MEDIUM)

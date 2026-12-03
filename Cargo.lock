@@ -2057,6 +2057,7 @@ dependencies = [
  "radium-buffer",
  "radium-command",
  "radium-face",
+ "radium-files",
  "radium-keymap",
  "radium-minibuffer",
  "radium-syntax",

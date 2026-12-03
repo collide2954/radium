@@ -12,6 +12,7 @@ iced = { version = "=0.14.0", default-features = false, features = ["wgpu", "tin
 radium-buffer = { path = "../radium-buffer" }
 radium-command = { path = "../radium-command" }
 radium-face = { path = "../radium-face" }
+radium-files = { path = "../radium-files" }
 radium-keymap = { path = "../radium-keymap" }
 radium-minibuffer = { path = "../radium-minibuffer" }
 radium-syntax = { path = "../radium-syntax" }
