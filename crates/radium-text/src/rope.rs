@@ -3,9 +3,15 @@ use vstd::prelude::*;
 #[cfg(verus_only)]
 use vstd::string::StringSliceAdditionalSpecFns;
 #[cfg(verus_only)]
-use vstd::utf8::{
-    encode_utf8, is_char_boundary, length_of_first_scalar, pop_first_scalar, valid_utf8,
+use vstd::utf8::{encode_utf8, is_char_boundary, is_continuation_byte};
+
+#[cfg(verus_only)]
+use self::joined::{
+    chunk_bytes, joined, lemma_boundary_near, lemma_joined_around, lemma_joined_push,
+    lemma_joined_take, lemma_joined_valid,
 };
+
+mod joined;
 
 #[cfg(test)]
 mod tests;
@@ -15,65 +21,6 @@ verus! {
 broadcast use vstd::utf8::group_utf8_lib;
 
 pub const MAX_CHUNK: usize = 1024;
-
-pub open spec fn chunk_bytes(chunk: String) -> Seq<u8> {
-    encode_utf8(chunk@)
-}
-
-pub open spec fn joined(chunks: Seq<String>) -> Seq<u8>
-    decreases chunks.len(),
-{
-    if chunks.len() == 0 {
-        Seq::empty()
-    } else {
-        joined(chunks.drop_last()) + chunk_bytes(chunks.last())
-    }
-}
-
-pub proof fn lemma_joined_push(chunks: Seq<String>, chunk: String)
-    ensures
-        joined(chunks.push(chunk)) == joined(chunks) + chunk_bytes(chunk),
-{
-    assert(chunks.push(chunk).drop_last() =~= chunks);
-}
-
-pub proof fn lemma_joined_take(chunks: Seq<String>, count: int)
-    requires
-        0 <= count < chunks.len(),
-    ensures
-        joined(chunks.take(count + 1)) == joined(chunks.take(count)) + chunk_bytes(chunks[count]),
-{
-    assert(chunks.take(count + 1) =~= chunks.take(count).push(chunks[count]));
-    lemma_joined_push(chunks.take(count), chunks[count]);
-}
-
-pub proof fn lemma_boundary_near(bytes: Seq<u8>, index: int)
-    requires
-        valid_utf8(bytes),
-        0 <= index <= bytes.len(),
-    ensures
-        exists|boundary: int|
-            index - 3 <= boundary <= index && 0 <= boundary && is_char_boundary(
-                bytes,
-                boundary,
-            ),
-    decreases bytes.len(),
-{
-    if index <= 3 {
-        assert(is_char_boundary(bytes, 0));
-    } else {
-        let width = length_of_first_scalar(bytes);
-        let tail = pop_first_scalar(bytes);
-        assert(tail.len() == bytes.len() - width);
-        lemma_boundary_near(tail, index - width);
-        let found = choose|found: int|
-            index - width - 3 <= found <= index - width && 0 <= found && is_char_boundary(
-                tail,
-                found,
-            );
-        assert(is_char_boundary(bytes, found + width));
-    }
-}
 
 #[allow(clippy::needless_as_bytes, reason = "Verus knows the bound of a slice length, not of str::len")]
 fn byte_length(text: &str) -> (result: usize)
@@ -228,6 +175,88 @@ impl Rope {
             assert(self.chunks@.take(index as int) =~= self.chunks@);
         }
         text
+    }
+
+    fn chunk_length(&self, index: usize) -> (result: usize)
+        requires
+            index < self.chunks@.len(),
+        ensures
+            result == chunk_bytes(self.chunks@[index as int]).len(),
+    {
+        byte_length(self.chunks[index].as_str())
+    }
+
+    fn locate(&self, offset: usize) -> (result: (usize, usize))
+        requires
+            offset <= self.spec_bytes().len(),
+        ensures
+            result.0 <= self.chunks@.len(),
+            joined(self.chunks@.take(result.0 as int)).len() + result.1 == offset,
+            result.0 < self.chunks@.len() ==> result.1 < chunk_bytes(
+                self.chunks@[result.0 as int],
+            ).len(),
+            result.0 == self.chunks@.len() ==> result.1 == 0,
+    {
+        let mut index: usize = 0;
+        let mut before: usize = 0;
+        while index < self.chunks.len() && offset - before >= self.chunk_length(index)
+            invariant
+                index <= self.chunks@.len(),
+                before == joined(self.chunks@.take(index as int)).len(),
+                before <= offset,
+                offset <= joined(self.chunks@).len(),
+            decreases self.chunks@.len() - index,
+        {
+            proof {
+                lemma_joined_take(self.chunks@, index as int);
+            }
+            before += self.chunk_length(index);
+            index += 1;
+        }
+        proof {
+            if index == self.chunks@.len() {
+                assert(self.chunks@.take(index as int) =~= self.chunks@);
+            }
+        }
+        (index, offset - before)
+    }
+
+    #[must_use]
+    pub fn is_char_boundary(&self, offset: usize) -> (result: bool)
+        ensures
+            result == is_char_boundary(self.spec_bytes(), offset as int),
+    {
+        proof {
+            use_type_invariant(self);
+            lemma_joined_valid(self.chunks@);
+        }
+        if offset > self.length {
+            return false;
+        }
+        let (index, inner) = self.locate(offset);
+        if index == self.chunks.len() {
+            proof {
+                assert(self.chunks@.take(index as int) =~= self.chunks@);
+                assert(is_char_boundary(joined(self.chunks@), joined(self.chunks@).len() as int));
+            }
+            return true;
+        }
+        let result = self.chunks[index].as_str().is_char_boundary(inner);
+        proof {
+            let chunks = self.chunks@;
+            let piece = chunk_bytes(chunks[index as int]);
+            lemma_joined_around(chunks, index as int);
+            assert(joined(chunks)[offset as int] == piece[inner as int]);
+            assert(is_char_boundary(piece, inner as int) <==> !is_continuation_byte(
+                piece[inner as int],
+            ));
+            if offset > 0 {
+                assert(is_char_boundary(joined(chunks), offset as int) <==> !is_continuation_byte(
+                    joined(chunks)[offset as int],
+                ));
+            }
+        }
+        result
     }
 }
 

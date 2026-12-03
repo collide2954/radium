@@ -58,3 +58,18 @@ fn divides_a_long_text_at_char_boundaries() {
 fn makes_no_chunk_for_the_empty_text() {
     assert_eq!(Rope::from_text("").chunks.len(), 0);
 }
+
+#[test]
+fn agrees_with_std_about_char_boundaries() {
+    let text = sample(3 * MAX_CHUNK + 5);
+    let rope = Rope::from_text(&text);
+    for offset in 0..=text.len() + 2 {
+        assert_eq!(
+            rope.is_char_boundary(offset),
+            text.is_char_boundary(offset),
+            "{offset}"
+        );
+    }
+    assert!(Rope::new().is_char_boundary(0));
+    assert!(!Rope::new().is_char_boundary(1));
+}
