@@ -58,5 +58,6 @@ All notable changes to radium are in this file. The format follows
 - `kill-buffer` (`C-x k`), `write-file` (`C-x C-w`) and mouse wheel scrolling.
 - `radium-search` and incremental search with `C-s` and `C-r`. Verus proves that each shown
   match is a true match and that the search functions skip no match.
+- A mouse click moves the point. The active region has a shade.
 - The bundled fonts JetBrains Mono 2.304 and Inter 4.1 (SIL Open Font License 1.1), recorded in
   `design/assets.toml`.

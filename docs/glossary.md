@@ -37,6 +37,7 @@ Add a name here before you use a new concept.
 | point | The position of the cursor in a buffer. |
 | mark | A saved position in a buffer. |
 | region | The text between the point and the mark. |
+| active mark | A mark that shows the region. `C-SPC` makes the mark active. An edit or `C-g` makes it inactive. |
 | goal column | The column that line motion tries to keep across lines of different length. |
 | kill | Text that a command removes and keeps for a later yank. |
 | kill ring | The list of the most recent kills. |
