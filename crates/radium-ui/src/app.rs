@@ -24,6 +24,7 @@ use crate::tokens::{ACCENT, BACKGROUND, DANGER, TEXT, WARNING};
 
 mod buffers;
 mod chrome;
+mod goto;
 mod isearch;
 mod pointer;
 mod prompt;
@@ -34,7 +35,7 @@ mod visits;
 #[cfg(test)]
 mod tests;
 
-const APP_COMMANDS: [&str; 10] = [
+const APP_COMMANDS: [&str; 11] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -45,6 +46,7 @@ const APP_COMMANDS: [&str; 10] = [
     scroll::RECENTER,
     isearch::ISEARCH_FORWARD,
     isearch::ISEARCH_BACKWARD,
+    goto::GOTO_LINE,
 ];
 
 #[derive(Debug, Clone)]
@@ -83,6 +85,7 @@ enum Asking {
     Buffer,
     Kill,
     KillChanged(String),
+    Line,
 }
 
 pub struct App {
@@ -270,6 +273,7 @@ impl App {
             scroll::SCROLL_UP | scroll::SCROLL_DOWN | scroll::RECENTER => self.scroll(name),
             isearch::ISEARCH_FORWARD => self.open_search(true),
             isearch::ISEARCH_BACKWARD => self.open_search(false),
+            goto::GOTO_LINE => self.open_goto_line(),
             _ => self.echo = echo_of(&Outcome::Other(name.to_owned())),
         }
     }

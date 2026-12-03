@@ -51,10 +51,12 @@ pub enum Text {
     FailingWrapped,
     Backward,
     MarkSaved,
+    GotoLine,
+    MarkSet,
 }
 
 impl Text {
-    pub const ALL: [Text; 48] = [
+    pub const ALL: [Text; 50] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -103,6 +105,8 @@ impl Text {
         Text::FailingWrapped,
         Text::Backward,
         Text::MarkSaved,
+        Text::GotoLine,
+        Text::MarkSet,
     ];
 }
 
@@ -159,6 +163,8 @@ pub fn english(text: Text) -> &'static str {
         Text::FailingWrapped => "Failing wrapped ",
         Text::Backward => " backward",
         Text::MarkSaved => "Mark saved where search started",
+        Text::GotoLine => "Goto line: ",
+        Text::MarkSet => "Mark set",
     }
 }
 

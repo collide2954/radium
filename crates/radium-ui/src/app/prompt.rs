@@ -70,7 +70,7 @@ impl App {
 
     fn accept(&mut self, minibuffer: Minibuffer, choice: Option<String>) {
         let asking = std::mem::replace(&mut self.asking, Asking::Command);
-        let choice = if matches!(asking, Asking::File(..)) {
+        let choice = if matches!(asking, Asking::File(..) | Asking::Line) {
             choice.or_else(|| Some(minibuffer.input().to_owned()).filter(|input| !input.is_empty()))
         } else {
             choice
@@ -83,6 +83,12 @@ impl App {
             (Asking::Buffer, Some(name)) => self.switch_to(&name),
             (Asking::Kill, Some(name)) => self.kill_buffer(&name),
             (Asking::KillChanged(name), Some(answer)) => self.confirm_kill(&name, &answer),
+            (Asking::Line, Some(input)) => {
+                if !self.goto_line(&input) {
+                    self.minibuffer = Some(minibuffer);
+                    self.asking = Asking::Line;
+                }
+            }
             (asking, None) => {
                 self.minibuffer = Some(minibuffer);
                 self.asking = asking;
@@ -125,6 +131,9 @@ impl App {
     #[must_use]
     pub fn prompt_line(&self) -> Option<String> {
         let minibuffer = self.minibuffer.as_ref()?;
+        if matches!(self.asking, Asking::Line) {
+            return Some(format!("{}{}", minibuffer.prompt(), minibuffer.input()));
+        }
         let total = minibuffer.matches().len();
         let index = minibuffer.selected().map_or(0, |selected| selected + 1);
         let count = fill(
