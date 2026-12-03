@@ -133,6 +133,16 @@ impl Dispatcher {
         }
     }
 
+    pub fn run_named(&mut self, name: &str, buffer: &mut Buffer, ring: &mut KillRing) -> Outcome {
+        self.pending.clear();
+        if let Some(command) = command_named(name) {
+            self.run(command, buffer, ring)
+        } else {
+            self.last = None;
+            Outcome::Other(name.to_owned())
+        }
+    }
+
     pub fn press(
         &mut self,
         key: Key,

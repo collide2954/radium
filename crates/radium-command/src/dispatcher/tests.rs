@@ -193,3 +193,18 @@ fn moves_over_lines_and_the_buffer() {
     assert_eq!(session.text(), "\ncd");
     session.press("TAB");
 }
+
+#[test]
+fn runs_a_command_by_its_name() {
+    let mut session = Session::new("ab");
+    let outcome =
+        session
+            .dispatcher
+            .run_named("forward-char", &mut session.buffer, &mut session.ring);
+    assert_eq!(outcome, Outcome::Ran(Command::ForwardChar));
+    assert_eq!(session.buffer.point(), 1);
+    let outcome = session
+        .dispatcher
+        .run_named("find-file", &mut session.buffer, &mut session.ring);
+    assert_eq!(outcome, Outcome::Other("find-file".to_owned()));
+}

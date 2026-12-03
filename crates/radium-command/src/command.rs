@@ -94,6 +94,29 @@ fn edit_named(name: &[u8]) -> Option<Command> {
     }
 }
 
+pub const COMMAND_NAMES: [&str; 20] = [
+    "forward-char",
+    "backward-char",
+    "next-line",
+    "previous-line",
+    "move-beginning-of-line",
+    "move-end-of-line",
+    "beginning-of-buffer",
+    "end-of-buffer",
+    "set-mark-command",
+    "exchange-point-and-mark",
+    "keyboard-quit",
+    "delete-char",
+    "delete-backward-char",
+    "newline",
+    "kill-region",
+    "kill-line",
+    "yank",
+    "yank-pop",
+    "undo",
+    "undo-redo",
+];
+
 #[must_use]
 pub fn command_named(name: &str) -> Option<Command> {
     let bytes = name.as_bytes();

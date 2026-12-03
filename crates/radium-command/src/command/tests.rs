@@ -39,3 +39,14 @@ fn groups_kills_and_yanks() {
     assert!(Command::YankPop.is_yank());
     assert!(!Command::Undo.is_yank());
 }
+
+#[test]
+fn knows_each_listed_name() {
+    for name in super::COMMAND_NAMES {
+        assert!(super::command_named(name).is_some(), "{name}");
+    }
+    let mut sorted = super::COMMAND_NAMES.to_vec();
+    sorted.sort_unstable();
+    sorted.dedup();
+    assert_eq!(sorted.len(), super::COMMAND_NAMES.len());
+}
