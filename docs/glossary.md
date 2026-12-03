@@ -17,6 +17,8 @@ Add a name here before you use a new concept.
 | span | A range of offsets. It contains its start offset but not its end offset. |
 | edit | One change to the text: a span to remove and a text to insert. |
 | history | All edits of a buffer, kept as a tree. |
+| state | One version of the text in the history. Each state after the first comes from an edit of its parent state. |
+| document | The text of a buffer together with its history. |
 | undo | An edit that reverses an earlier edit. An undo is also an edit in the history. |
 | history view | The view that shows the history tree and moves to any earlier state. |
 
