@@ -6,6 +6,8 @@ use radium_search::search::find_forward;
 use super::{App, Asking};
 use crate::strings::{Text, english, fill};
 
+mod casing;
+
 #[cfg(test)]
 mod tests;
 
@@ -109,11 +111,17 @@ impl App {
 
     fn act(&mut self, replace: &mut Replace) -> usize {
         let (start, end) = replace.span;
-        if !self.current.buffer.change(start, end, &replace.to) {
+        let replacement = if replace.insensitive {
+            let text = self.text();
+            casing::transferred(text.get(start..end).unwrap_or(""), &replace.to)
+        } else {
+            replace.to.clone()
+        };
+        if !self.current.buffer.change(start, end, &replacement) {
             return end;
         }
         replace.count += 1;
-        let after = start + replace.to.len();
+        let after = start + replacement.len();
         let _moved = self.current.buffer.goto(after);
         after
     }

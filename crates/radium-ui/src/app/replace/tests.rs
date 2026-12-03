@@ -97,3 +97,26 @@ fn refuses_a_read_only_buffer() {
     assert_eq!(app.echo(), "Buffer is read-only");
     assert_eq!(app.prompt_line(), None);
 }
+
+#[test]
+fn copies_the_case_of_each_match() {
+    let mut app = App::new();
+    app.press(Key::new(Modifiers::META, KeyCode::Char('>')));
+    assert!(app.current.buffer.insert("Cat cat CAT").is_ok());
+    app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('a')));
+    query_replace(&mut app, "cat", "dog");
+    app.press(plain('!'));
+    assert!(app.text().ends_with("\nDog dog DOG"));
+    assert_eq!(app.current.buffer.point(), app.text().len());
+}
+
+#[test]
+fn keeps_the_case_when_the_string_has_capitals() {
+    let mut app = App::new();
+    app.press(Key::new(Modifiers::META, KeyCode::Char('>')));
+    assert!(app.current.buffer.insert("Cat cat").is_ok());
+    app.press(Key::new(Modifiers::CONTROL, KeyCode::Char('a')));
+    query_replace(&mut app, "Cat", "dog");
+    app.press(plain('!'));
+    assert!(app.text().ends_with("\ndog cat"));
+}
