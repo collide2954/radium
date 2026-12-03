@@ -14,7 +14,6 @@ radium-command = { path = "../radium-command" }
 radium-face = { path = "../radium-face" }
 radium-keymap = { path = "../radium-keymap" }
 radium-syntax = { path = "../radium-syntax" }
-radium-text = { path = "../radium-text" }
 
 [lints]
 workspace = true

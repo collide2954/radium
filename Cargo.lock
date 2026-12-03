@@ -2047,7 +2047,6 @@ dependencies = [
  "radium-face",
  "radium-keymap",
  "radium-syntax",
- "radium-text",
 ]
 
 [[package]]
