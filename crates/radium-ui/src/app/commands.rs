@@ -2,10 +2,10 @@ use radium_command::dispatcher::Outcome;
 
 use super::{
     App, Purpose, assign, buffers, case, comment, dired, echo_of, goto, indent, isearch, project,
-    prompt, replace, scroll, sexp, visits,
+    prompt, replace, scroll, sexp, visits, zap,
 };
 
-pub(super) const APP_COMMANDS: [&str; 28] = [
+pub(super) const APP_COMMANDS: [&str; 29] = [
     visits::FIND_FILE,
     visits::SAVE_BUFFER,
     buffers::WRITE_FILE,
@@ -34,11 +34,12 @@ pub(super) const APP_COMMANDS: [&str; 28] = [
     case::UPCASE_WORD,
     case::DOWNCASE_WORD,
     case::CAPITALIZE_WORD,
+    zap::ZAP_TO_CHAR,
 ];
 
 impl App {
     pub(super) fn run_other(&mut self, name: &str) {
-        if name != sexp::KILL_SEXP {
+        if name != sexp::KILL_SEXP && name != zap::ZAP_TO_CHAR {
             self.dispatcher.forget();
         }
         match name {
@@ -66,6 +67,7 @@ impl App {
             sexp::DOWN_LIST => self.move_by_group(sexp::Motion::Down),
             assign::INSERT_ASSIGN => self.insert_assign(),
             assign::INSERT_PIPE => self.insert_pipe(),
+            zap::ZAP_TO_CHAR => self.open_zap(),
             case::UPCASE_WORD | case::DOWNCASE_WORD | case::CAPITALIZE_WORD => {
                 self.change_word_case(name);
             }

@@ -54,3 +54,4 @@ the next number. A change to a decision gets a new record.
 | [0047](0047-change-the-case-of-words.md) | Change the case of words |
 | [0048](0048-transpose-characters.md) | Transpose characters |
 | [0049](0049-move-over-paragraphs.md) | Move over paragraphs |
+| [0050](0050-zap-to-a-character.md) | Zap to a character |

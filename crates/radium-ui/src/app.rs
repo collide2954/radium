@@ -41,6 +41,7 @@ mod scroll;
 mod sexp;
 mod view;
 mod visits;
+mod zap;
 
 #[cfg(test)]
 mod tests;
@@ -107,6 +108,7 @@ pub struct App {
     pointer: Option<Point>,
     drag: Option<usize>,
     replace: Option<replace::Replace>,
+    zapping: bool,
 }
 
 impl Default for App {
@@ -194,6 +196,7 @@ impl App {
             last_search: Vec::new(),
             pointer: None,
             drag: None,
+            zapping: false,
             replace: None,
         }
     }
@@ -254,7 +257,8 @@ impl App {
             self.press_in_minibuffer(minibuffer, key);
         } else if let Some(search) = self.search.take() {
             self.press_in_search(search, key);
-        } else if !self.press_in_replace(key)
+        } else if !self.press_in_zap(key)
+            && !self.press_in_replace(key)
             && !self.press_in_dired(key)
             && !self.press_electric(key)
         {

@@ -63,10 +63,12 @@ pub enum Text {
     ReplacedMany,
     EndsPrematurely,
     Unbalanced,
+    ZapToChar,
+    SearchFailed,
 }
 
 impl Text {
-    pub const ALL: [Text; 60] = [
+    pub const ALL: [Text; 62] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -127,6 +129,8 @@ impl Text {
         Text::ReplacedMany,
         Text::EndsPrematurely,
         Text::Unbalanced,
+        Text::ZapToChar,
+        Text::SearchFailed,
     ];
 }
 
@@ -201,6 +205,8 @@ fn command_english(text: Text) -> &'static str {
         Text::ReplacedMany => "Replaced {count} occurrences",
         Text::EndsPrematurely => "Containing expression ends prematurely",
         Text::Unbalanced => "Unbalanced parentheses",
+        Text::ZapToChar => "Zap to char: ",
+        Text::SearchFailed => "Search failed: \"{string}\"",
         _ => "",
     }
 }

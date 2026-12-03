@@ -67,6 +67,7 @@ All notable changes to radium are in this file. The format follows
 - Word commands: `M-f`, `M-b`, `M-d` and `M-DEL`.
 - `upcase-word` (`M-u`), `downcase-word` (`M-l`) and `capitalize-word` (`M-c`).
 - `transpose-chars` (`C-t`).
+- `zap-to-char` (`M-z`).
 - `forward-paragraph` (`M-}`) and `backward-paragraph` (`M-{`) move over blocks between blank
   lines.
 - `back-to-indentation` (`M-m`), `delete-horizontal-space` (`M-\`), `just-one-space`
