@@ -42,6 +42,7 @@ mod pointer;
 mod position;
 mod project;
 mod prompt;
+mod quoted;
 mod replace;
 mod scroll;
 mod sexp;
@@ -120,6 +121,7 @@ pub struct App {
     replace: Option<replace::Replace>,
     zapping: bool,
     describing: Option<Vec<Key>>,
+    quoting: bool,
 }
 
 impl Default for App {
@@ -209,6 +211,7 @@ impl App {
             drag: None,
             zapping: false,
             describing: None,
+            quoting: false,
             replace: None,
         }
     }
@@ -269,7 +272,8 @@ impl App {
             self.press_in_minibuffer(minibuffer, key);
         } else if let Some(search) = self.search.take() {
             self.press_in_search(search, key);
-        } else if !self.press_in_describe(key)
+        } else if !self.press_in_quoted(key)
+            && !self.press_in_describe(key)
             && !self.press_in_zap(key)
             && !self.press_in_replace(key)
             && !self.press_in_dired(key)

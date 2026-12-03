@@ -166,3 +166,4 @@ delete_blank_lines = "C-x C-o follows delete-blank-lines of Emacs in all modes; 
 trailing_whitespace = "M-x delete-trailing-whitespace removes spaces and tabs at line ends and the blank lines at the end of the buffer as in Emacs; no run before a save yet (ADR 0057)"
 goto_char = "M-g c reads a character position from 1 with the prompt Go to char: and does not set the mark, as in Emacs; no default from the number at the point (ADR 0058)"
 indent_region = "C-M-\\ indents the lines of the region with the R rules and keeps the lines outside R code; no message (ADR 0036)"
+quoted_insert = "C-q inserts the next key as one character with the control characters of Emacs; Meta keys quit; no octal codes yet (ADR 0059)"

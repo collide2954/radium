@@ -148,6 +148,7 @@ fn has_the_emacs_help_and_count_keys() {
         ("M-g c", "goto-char"),
         ("M-t", "transpose-words"),
         ("C-M-\\", "indent-region"),
+        ("C-q", "quoted-insert"),
     ] {
         assert_eq!(
             find(&keymap, keys),
