@@ -167,7 +167,7 @@ pub fn highlight(mode: Mode, text: &str) -> (runs: Vec<Run>)
         Mode::R => r_runs(text),
         Mode::Toml => toml_runs(text),
         Mode::Markdown => markdown_runs(text),
-        Mode::Text => plain(byte_length(text)),
+        Mode::Text | Mode::Directory => plain(byte_length(text)),
     }
 }
 

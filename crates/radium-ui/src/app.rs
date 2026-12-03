@@ -148,6 +148,7 @@ fn mode_name(mode: Mode) -> Text {
         Mode::Toml => Text::TomlMode,
         Mode::Markdown => Text::MarkdownMode,
         Mode::Text => Text::TextMode,
+        Mode::Directory => Text::DiredMode,
     }
 }
 

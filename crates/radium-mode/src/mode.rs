@@ -11,6 +11,7 @@ pub enum Mode {
     Toml,
     Markdown,
     Text,
+    Directory,
 }
 
 #[allow(clippy::manual_is_ascii_check, reason = "Verus has no specification for is_ascii_uppercase")]

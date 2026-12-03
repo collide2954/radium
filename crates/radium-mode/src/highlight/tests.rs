@@ -11,6 +11,10 @@ fn run(face: Face, length: usize) -> Run {
 fn paints_plain_text_with_one_face() {
     assert_eq!(highlight(Mode::Text, "abc"), [run(Face::Default, 3)]);
     assert_eq!(highlight(Mode::Text, ""), []);
+    assert_eq!(
+        highlight(Mode::Directory, "  a/\n"),
+        [run(Face::Default, 5)]
+    );
 }
 
 #[test]
