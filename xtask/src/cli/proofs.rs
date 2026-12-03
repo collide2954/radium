@@ -43,7 +43,7 @@ pub fn install_verus() -> ExitCode {
     let unpacked = if cfg!(target_os = "linux") {
         run("unzip", &["-q", "-o", &file, "-d", &folder])
     } else {
-        run("tar", &["-xf", &file, "-C", &folder])
+        run(&archive_tool(), &["-xf", &file, "-C", &folder])
     };
     if unpacked != ExitCode::SUCCESS {
         return failure("cannot unpack Verus");
@@ -52,6 +52,14 @@ pub fn install_verus() -> ExitCode {
         report(&format!("cannot remove {file}"));
     }
     ExitCode::SUCCESS
+}
+
+fn archive_tool() -> String {
+    if !cfg!(windows) {
+        return "tar".to_owned();
+    }
+    let system = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_owned());
+    format!("{system}\\System32\\tar.exe")
 }
 
 pub fn verus() -> ExitCode {
