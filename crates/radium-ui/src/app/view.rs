@@ -39,6 +39,33 @@ pub(super) fn surface(_theme: &iced::Theme) -> container::Style {
     }
 }
 
+pub(super) fn chosen(_theme: &iced::Theme) -> container::Style {
+    container::Style {
+        background: Some(Background::Color(SURFACE)),
+        text_color: Some(ACCENT),
+        ..container::Style::default()
+    }
+}
+
+fn candidate_view((name, selected): (String, bool)) -> Element<'static, Message> {
+    let row = container(text(name).size(INTERFACE_SIZE).font(Font::MONOSPACE))
+        .padding([0.0, SPACE_MEDIUM])
+        .width(Length::Fill);
+    if selected {
+        row.style(chosen).into()
+    } else {
+        row.into()
+    }
+}
+
+fn prompt_view(line: String) -> Element<'static, Message> {
+    let spans: Vec<Span<'static, (), Font>> = vec![
+        span(line).color(TEXT),
+        span(" ").color(ON_ACCENT).background(ACCENT),
+    ];
+    rich_text(spans).size(INTERFACE_SIZE).into()
+}
+
 pub(super) fn backdrop(_theme: &iced::Theme) -> container::Style {
     container::Style {
         background: Some(Background::Color(BACKGROUND)),
@@ -61,10 +88,18 @@ impl App {
             .padding([SPACE_SMALL, SPACE_MEDIUM])
             .width(Length::Fill)
             .style(surface);
-        let echo = container(text(self.echo.clone()).size(INTERFACE_SIZE).color(MUTED))
+        let message: Element<'_, Message> = match self.prompt_line() {
+            Some(line) => prompt_view(line),
+            None => text(self.echo.clone())
+                .size(INTERFACE_SIZE)
+                .color(MUTED)
+                .into(),
+        };
+        let echo = container(message)
             .padding([SPACE_SMALL, SPACE_MEDIUM])
             .width(Length::Fill);
-        container(column![editor, mode, echo])
+        let candidates = column(self.shown_candidates().into_iter().map(candidate_view));
+        container(column![editor, mode, candidates, echo])
             .width(Length::Fill)
             .height(Length::Fill)
             .style(backdrop)

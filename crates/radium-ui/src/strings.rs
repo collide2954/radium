@@ -21,10 +21,12 @@ pub enum Text {
     Refused,
     NotYank,
     Pending,
+    ExtendedCommand,
+    Count,
 }
 
 impl Text {
-    pub const ALL: [Text; 18] = [
+    pub const ALL: [Text; 20] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -43,6 +45,8 @@ impl Text {
         Text::Refused,
         Text::NotYank,
         Text::Pending,
+        Text::ExtendedCommand,
+        Text::Count,
     ];
 }
 
@@ -69,6 +73,8 @@ pub fn english(text: Text) -> &'static str {
         Text::Refused => "Cannot do this here",
         Text::NotYank => "Previous command was not a yank",
         Text::Pending => "{keys}-",
+        Text::ExtendedCommand => "M-x ",
+        Text::Count => "{index}/{total} ",
     }
 }
 

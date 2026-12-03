@@ -7,11 +7,13 @@ use radium_command::command::Command;
 use radium_command::dispatcher::{Dispatcher, Outcome};
 use radium_keymap::key::Key;
 use radium_keymap::keymap::Keymap;
+use radium_minibuffer::minibuffer::Minibuffer;
 
 use crate::keys::translate;
 use crate::strings::{Text, english, fill};
 use crate::tokens::{ACCENT, BACKGROUND, DANGER, TEXT, WARNING};
 
+mod prompt;
 mod view;
 
 #[cfg(test)]
@@ -28,6 +30,7 @@ pub struct App {
     keymap: Keymap,
     dispatcher: Dispatcher,
     echo: String,
+    minibuffer: Option<Minibuffer>,
 }
 
 impl Default for App {
@@ -69,6 +72,7 @@ impl App {
             keymap: Keymap::emacs(),
             dispatcher: Dispatcher::new(),
             echo: String::new(),
+            minibuffer: None,
         }
     }
 
@@ -111,10 +115,18 @@ impl App {
     }
 
     pub fn press(&mut self, key: Key) {
+        if self.minibuffer.is_some() {
+            self.press_in_minibuffer(key);
+            return;
+        }
         let outcome = self
             .dispatcher
             .press(key, &self.keymap, &mut self.buffer, &mut self.ring);
-        self.echo = echo_of(&outcome);
+        if matches!(&outcome, Outcome::Other(name) if name == prompt::EXTENDED_COMMAND) {
+            self.open_extended_command();
+        } else {
+            self.echo = echo_of(&outcome);
+        }
     }
 
     pub fn update(&mut self, message: Message) {

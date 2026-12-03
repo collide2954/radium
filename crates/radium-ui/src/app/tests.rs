@@ -5,7 +5,7 @@ use radium_keymap::key::{Key, KeyCode, Modifiers};
 use iced::Background;
 use radium_command::command::Command;
 
-use super::view::{backdrop, surface};
+use super::view::{backdrop, chosen, surface};
 use super::{App, Message, refusal};
 use crate::strings::{Text, english};
 use crate::tokens::{BACKGROUND, SURFACE};
@@ -134,4 +134,5 @@ fn paints_the_surfaces_with_the_tokens() {
         backdrop(&theme).background,
         Some(Background::Color(BACKGROUND))
     );
+    assert_eq!(chosen(&theme).text_color, Some(crate::tokens::ACCENT));
 }
