@@ -143,7 +143,7 @@ impl App {
         }
     }
 
-    fn refresh_dired(&mut self, directory: &Path) {
+    pub(super) fn refresh_dired(&mut self, directory: &Path) {
         let text = self.listing_of(directory);
         let point = self.current.buffer.point();
         let mut buffer = Buffer::new(self.current.buffer.name(), &text);

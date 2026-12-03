@@ -168,3 +168,4 @@ goto_char = "M-g c reads a character position from 1 with the prompt Go to char:
 indent_region = "C-M-\\ indents the lines of the region with the R rules and keeps the lines outside R code; no message (ADR 0036)"
 quoted_insert = "C-q inserts the next key as one character with the control characters of Emacs; Meta keys quit; no octal codes yet (ADR 0059)"
 fill_paragraph = "M-q fills R comments and roxygen fields as ESS does, and prose in text and Markdown buffers, at column 70; no fill of R code or call arguments, and no set-fill-column yet (ADR 0060)"
+revert_buffer = "M-x revert-buffer asks yes or no; C-x x g asks only for a changed buffer, as revert-buffer-quick of Emacs 29; one undo brings back the old text; no auto-revert yet (ADR 0061)"

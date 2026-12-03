@@ -84,6 +84,7 @@ impl App {
             (Asking::Buffer, Some(name)) => self.switch_to(&name),
             (Asking::Kill, Some(name)) => self.kill_buffer(&name),
             (Asking::KillChanged(name), Some(answer)) => self.confirm_kill(&name, &answer),
+            (Asking::Revert, Some(answer)) => self.confirm_revert(&answer),
             (Asking::ProjectFile(root), Some(name)) => {
                 self.accept_file(&root, &name, Purpose::Visit);
             }

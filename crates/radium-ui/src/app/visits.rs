@@ -31,7 +31,7 @@ fn folder_text(directory: &Path) -> String {
     }
 }
 
-fn problem(error: &FileError, path: &Path, failing: Text) -> String {
+pub(super) fn problem(error: &FileError, path: &Path, failing: Text) -> String {
     let path = shown(path);
     let path = path.as_str();
     match error {

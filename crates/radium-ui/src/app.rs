@@ -45,6 +45,7 @@ mod project;
 mod prompt;
 mod quoted;
 mod replace;
+mod revert;
 mod scroll;
 mod sexp;
 mod trailing;
@@ -94,6 +95,7 @@ enum Asking {
     Buffer,
     Kill,
     KillChanged(String),
+    Revert,
     Line,
     Char,
     ProjectFile(PathBuf),

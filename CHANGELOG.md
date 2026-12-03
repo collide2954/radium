@@ -58,6 +58,7 @@ All notable changes to radium are in this file. The format follows
   edges. macOS keeps the native traffic lights.
 - `M-x` lists and runs the file and window commands.
 - `kill-buffer` (`C-x k`), `write-file` (`C-x C-w`) and mouse wheel scrolling.
+- `revert-buffer` and `revert-buffer-quick` (`C-x x g`) load the file again.
 - `radium-search` and incremental search with `C-s` and `C-r`. Verus proves that each shown
   match is a true match and that the search functions skip no match.
 - A mouse click moves the point. The active region has a shade.

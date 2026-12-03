@@ -81,10 +81,13 @@ pub enum Text {
     EndPosition,
     GotoChar,
     NothingToTranspose,
+    RevertBuffer,
+    FileGone,
+    NoRevertFile,
 }
 
 impl Text {
-    pub const ALL: [Text; 78] = [
+    pub const ALL: [Text; 81] = [
         Text::AppName,
         Text::Title,
         Text::ScratchName,
@@ -163,6 +166,9 @@ impl Text {
         Text::EndPosition,
         Text::GotoChar,
         Text::NothingToTranspose,
+        Text::RevertBuffer,
+        Text::FileGone,
+        Text::NoRevertFile,
     ];
 }
 
@@ -257,6 +263,9 @@ fn command_english(text: Text) -> &'static str {
         Text::EndPosition => "point={point} of {total} (EOB) column={column}",
         Text::GotoChar => "Go to char: ",
         Text::NothingToTranspose => "Don't have two things to transpose",
+        Text::RevertBuffer => "Revert buffer from file {path}? ",
+        Text::FileGone => "File {path} no longer exists!",
+        Text::NoRevertFile => "Buffer does not seem to be associated with any file",
         _ => "",
     }
 }

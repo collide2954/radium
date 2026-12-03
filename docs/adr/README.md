@@ -65,3 +65,4 @@ the next number. A change to a decision gets a new record.
 | [0058](0058-go-to-a-character-position.md) | Go to a character position |
 | [0059](0059-insert-a-quoted-character.md) | Insert a quoted character |
 | [0060](0060-fill-paragraphs.md) | Fill paragraphs |
+| [0061](0061-revert-a-buffer.md) | Revert a buffer |
