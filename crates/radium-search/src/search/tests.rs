@@ -1,4 +1,4 @@
-use super::{find_backward, find_forward};
+use super::{find_all, find_backward, find_forward};
 
 #[test]
 fn finds_the_first_match_at_or_after_an_offset() {
@@ -34,4 +34,14 @@ fn ignores_case_only_when_asked() {
     assert_eq!(find_forward(text, b"read", false, 0), None);
     assert_eq!(find_forward(text, b"README", false, 0), Some(9));
     assert_eq!(find_backward(text, b"read", true, 15), Some(9));
+}
+
+#[test]
+fn finds_all_matches_inside_a_range() {
+    let text = b"an apple and a pear";
+    assert_eq!(find_all(text, b"a", false, 0, 19), [0, 3, 9, 13, 17]);
+    assert_eq!(find_all(text, b"a", false, 1, 14), [3, 9, 13]);
+    assert_eq!(find_all(b"aaaa", b"aa", false, 0, 4), [0, 2]);
+    assert_eq!(find_all(text, b"an", false, 0, 10), [0]);
+    assert_eq!(find_all(text, b"", false, 0, 19), []);
 }

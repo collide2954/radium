@@ -84,4 +84,40 @@ pub fn find_backward(text: &[u8], part: &[u8], insensitive: bool, limit: usize) 
     }
 }
 
+#[must_use]
+pub fn find_all(text: &[u8], part: &[u8], insensitive: bool, from: usize, to: usize) -> (result: Vec<usize>)
+    ensures
+        forall|index: int| 0 <= index < result@.len() ==> {
+            &&& from <= #[trigger] result@[index]
+            &&& result@[index] + part@.len() <= to
+            &&& occurs_at(text@, part@, insensitive, result@[index] as int)
+        },
+{
+    let mut found: Vec<usize> = Vec::new();
+    if part.is_empty() {
+        return found;
+    }
+    let mut at = from;
+    while at < to
+        invariant
+            from <= at,
+            part@.len() > 0,
+            forall|index: int| 0 <= index < found@.len() ==> {
+                &&& from <= #[trigger] found@[index]
+                &&& found@[index] + part@.len() <= to
+                &&& occurs_at(text@, part@, insensitive, found@[index] as int)
+            },
+        decreases to - at,
+    {
+        match find_forward(text, part, insensitive, at) {
+            Some(next) if next + part.len() <= to => {
+                found.push(next);
+                at = next + part.len();
+            },
+            _ => return found,
+        }
+    }
+    found
+}
+
 }
